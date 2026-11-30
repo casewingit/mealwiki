@@ -1,0 +1,62 @@
+services:
+  mealwiki:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: hyojin-mealwiki:1.0.0
+    container_name: hyojin-mealwiki
+    restart: unless-stopped
+
+    # 반드시 127.0.0.1로만 바인딩 (Cloudflare Tunnel: mealwiki.wingcraft.co -> 127.0.0.1:9004)
+    ports:
+      - "127.0.0.1:9004:8000"
+
+    user: "1000:1000"
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    read_only: true
+    tmpfs:
+      - /tmp:noexec,nosuid,size=32m
+
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      - TZ=Asia/Seoul
+      - APP_PORT=8000
+      - PUBLIC_BASE_URL=${PUBLIC_BASE_URL:-https://mealwiki.wingcraft.co}
+      - DATABASE_PATH=/app/data/mealwiki.db
+      - MEALWIKI_STATIC_DIR=/app/static
+      - MEALWIKI_AFFILIATES_PATH=/app/config/affiliates.json
+      - AUTH_PEPPER=${AUTH_PEPPER:-}
+      - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID:-}
+      - GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET:-}
+      - KAKAO_JS_KEY=${KAKAO_JS_KEY:-}
+      - GA4_MEASUREMENT_ID=${GA4_MEASUREMENT_ID:-}
+      - CLARITY_PROJECT_ID=${CLARITY_PROJECT_ID:-}
+      - ADS_TXT_CONTENT=${ADS_TXT_CONTENT:-}
+
+    volumes:
+      - ./data:/app/data
+      - ./config/affiliates.json:/app/config/affiliates.json:ro
+
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 256M
+
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+    networks:
+      - mealwiki-net
+
+networks:
+  mealwiki-net:
+    driver: bridge

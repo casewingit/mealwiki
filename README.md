@@ -1,0 +1,91 @@
+# 밀위키 · MealWiki (`mealwiki.wingcraft.co`)
+
+자취생·1인 가구·주부가 **예산에 맞춰 밀프랩을 계획하고, 재료 그램 수를 쿠팡 실제 판매 단위(500g·1kg 팩) 최저가 조합으로 자동 환산**하며, 같은 메뉴의 **밀키트 가격과 나란히 비교**하고 **요리가계부·식단 캘린더**까지 관리할 수 있는 초경량 풀스택 웹 앱입니다.
+
+---
+
+## 1. 기술 스택 선정 이유 (Rust + SQLite + React 19)
+
+- **Backend: Rust (`axum 0.8` + `sqlx` SQLite WAL + `rustls`)**
+  - 메모리 안전성·컴파일 타임 타입 검증으로 취약점 표면을 최소화하고, 단일 바이너리로 2015 MacBook Pro 홈서버에서 **약 25MB RAM** 이내로 안정 동작합니다.
+  - 별도 DB 컨테이너가 필요 없는 SQLite WAL 모드(`./data/mealwiki.db`, `chmod 600`)로 공격 표면과 메모리 부담을 동시에 줄였습니다.
+- **Frontend: React 19 + TypeScript + Vite 6 + Tailwind CSS v4**
+  - 자매 사이트인 `tripwiki.wingcraft.co`와 통일된 Pretendard 기반 에디토리얼 라이트 UI 톤을 유지하면서 MealWiki 전용 에메랄드/앰버 컬러를 적용했습니다.
+  - 서버(Rust)가 `/`, `/menu/{id}`, `/share/{code}` 경로에 동적 `<title>`·`og:*` 메타 태그를 직접 주입하므로 카카오톡·네이버·구글 미리보기와 SEO가 완벽하게 동작합니다.
+
+---
+
+## 2. 보안 & 개인정보 최소보관 (Zero-PII) 설계
+
+1. **비로그인 즉시 사용**: 계산기, 밀키트 비교, 장보기 체크리스트, 로컬 요리가계부는 로그인 없이 브라우저(`localStorage`)에서 바로 동작합니다.
+2. **Google OAuth 2.0 + PKCE(S256) + 개인정보 최소화 (`openid email profile`)**:
+   - 표시 이름·프로필 사진·**마스킹된 이메일(`ab***@gmail.com`)**만 계정 식별 표시용으로 저장합니다.
+   - **원문 이메일·Google 고유 ID(`sub`)·OAuth 액세스/리프레시 토큰·IP 주소는 DB에 일절 저장하지 않으며**, 계정 키는 서버 비밀키(`AUTH_PEPPER`)로 **HMAC-SHA256 단방향 해시**해 보호합니다.
+   - 세션 쿠키는 `HttpOnly; SameSite=Lax; Secure`로 발급되고 DB에는 세션 토큰의 SHA-256 해시만 보관합니다.
+   - 계정 설정 모달에서 클릭 한 번으로 모든 클라우드 데이터(`users`, `sessions`, `ledger_entries`, `saved_plans`)를 `ON DELETE CASCADE`로 영구 삭제할 수 있습니다.
+3. **웹·컨테이너 하드닝**:
+   - 모든 변경 API(`POST`/`PUT`/`DELETE`)에 `Origin`/`Referer` 검증 + `X-Requested-With: MealWiki` CSRF 이중 방어 적용.
+   - 엄격한 CSP(`script-src`에 `'unsafe-inline'` 미허용), `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, HSTS, IP별 Rate Limit, 64KiB 바디 크기 제한.
+   - Docker: `127.0.0.1:9004:8000` 루프백 전용, `user: "1000:1000"`, `read_only: true`, `cap_drop: ALL`, `no-new-privileges: true`, 메모리 제한 `256M`.
+
+---
+
+## 3. 홈서버 배포 방법 (`127.0.0.1:9004` → `mealwiki.wingcraft.co`)
+
+```bash
+cd /srv/users/hyojin/mealwiki
+mkdir -p data
+cp .env.example .env
+
+# 필수: 64자리 랜덤 AUTH_PEPPER 생성 후 .env에 입력
+openssl rand -hex 32
+nano .env
+chmod 600 .env
+
+# 빌드 및 실행
+docker compose up -d --build
+
+# 헬스체크 확인
+docker compose ps
+curl -s http://127.0.0.1:9004/api/health
+```
+
+### Cloudflare Tunnel 연결
+- `mealwiki.wingcraft.co` → `HTTP` → `127.0.0.1:9004`
+
+---
+
+## 4. 선택 연동 설정 (`.env`)
+
+### A. Google 로그인 (캘린더/요리가계부 기기 간 동기화)
+1. Google Cloud Console → **API 및 서비스 → 사용자 인증 정보 → OAuth 2.0 클라이언트 ID (웹 애플리케이션)** 생성
+2. **승인된 리디렉션 URI**에 아래 주소 등록:
+   ```text
+   https://mealwiki.wingcraft.co/api/auth/google/callback
+   ```
+3. `.env`에 `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` 입력 후 `docker compose up -d`
+
+### B. GA4 & Microsoft Clarity (트래픽 · 계산기 행동 분석)
+- `.env`에 아래 두 값을 넣으면 CSP를 유지한 채 안전하게 자동 로드됩니다 (비워두면 외부 스크립트 0개 로드).
+  ```env
+  GA4_MEASUREMENT_ID=G-XXXXXXXXXX
+  CLARITY_PROJECT_ID=abcdefghij
+  ```
+- 개인 메모/닉네임 입력 영역은 `data-clarity-mask="true"`로 마스킹되어 프라이버시를 보호합니다.
+- 자동 추적 이벤트: `page_view`, `select_preset`, `calculate_plan`, `toggle_owned_ingredient`, `click_coupang_link`, `share_plan`, `ledger_add_entry`.
+
+### C. 카카오톡 공유 강화 (선택)
+- 기본 상태에서도 **모바일 네이티브 공유 시트 + 카톡용 장보기 요약 텍스트 복사 + 동적 OG 카드 링크(`/share/{code}`)**가 즉시 동작합니다.
+- `.env`에 Kakao Developers **JavaScript 키(`KAKAO_JS_KEY`)**를 넣으면 카카오톡 피드 카드 직접 전송으로 자동 업그레이드됩니다.
+
+---
+
+## 5. 쿠팡 파트너스 링크 교체 방법 (재빌드 불필요)
+
+[config/affiliates.json](config/affiliates.json)은 컨테이너에 읽기 전용으로 마운트되어 매 요청 시 즉시 반영됩니다.
+
+- `products.<key>.url`: 각 식재료 팩(`pkg-*`) 및 밀키트(`mk-*`)의 쿠팡 파트너스 단축 링크(`https://link.coupang.com/a/...`) 입력
+- `products.<key>.fallback_url`: 품절 대비 대체 상품 링크
+- `kitchen_essentials`: 객단가가 높은 밀프랩 주방 필수템(도시락 용기·주방 저울·소분 큐브·지퍼백) 교차 추천 링크
+- `coupang_banner.enabled`: `true`로 변경 시 하단 쿠팡 파트너스 다이내믹 캐러셀 배너 활성화
+- `price_updated_at`: 가격 기준일 갱신

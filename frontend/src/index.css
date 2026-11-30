@@ -1,0 +1,166 @@
+@import "tailwindcss";
+
+:root {
+  --mw-paper: #ffffff;
+  --mw-wash: #f2f4f6;
+  --mw-wash-2: #f8fafc;
+  --mw-ink: #191f28;
+  --mw-body: #333d4b;
+  --mw-muted: #6b7684;
+  --mw-line: rgba(0, 27, 55, 0.09);
+  --mw-brand: #0f766e;
+  --mw-brand-hover: #0d625b;
+  --mw-brand-soft: #ecfdf5;
+  --mw-amber: #b45309;
+  --mw-amber-soft: #fffbeb;
+  --mw-danger: #be123c;
+  --mw-danger-soft: #fff1f2;
+  --mw-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont,
+    system-ui, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--mw-paper);
+  color: var(--mw-body);
+  font-family: var(--mw-sans);
+  font-size: 15px;
+  line-height: 1.6;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+summary {
+  cursor: pointer;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.mw-surface {
+  background: var(--mw-wash);
+  border-radius: 20px;
+}
+
+.mw-card {
+  background: var(--mw-paper);
+  border: 1px solid var(--mw-line);
+  border-radius: 18px;
+}
+
+.mw-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 11px;
+  background: var(--mw-brand);
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 14.5px;
+  border: 0;
+  transition: background-color 0.15s ease, transform 0.1s ease;
+}
+
+.mw-btn-primary:hover:not(:disabled) {
+  background: var(--mw-brand-hover);
+}
+
+.mw-btn-primary:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.mw-btn-soft {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 10px;
+  background: var(--mw-wash);
+  color: var(--mw-ink);
+  font-weight: 600;
+  font-size: 13.5px;
+  border: 0;
+  transition: background-color 0.15s ease;
+}
+
+.mw-btn-soft:hover:not(:disabled) {
+  background: #e5e8eb;
+}
+
+.mw-btn-coupang {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 9px;
+  background: var(--mw-brand-soft);
+  color: var(--mw-brand);
+  font-weight: 700;
+  font-size: 13px;
+  text-decoration: none;
+  border: 1px solid rgba(15, 118, 110, 0.16);
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.mw-btn-coupang:hover {
+  background: var(--mw-brand);
+  color: #ffffff;
+}
+
+.mw-btn-amber {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 38px;
+  padding: 0 14px;
+  border-radius: 10px;
+  background: var(--mw-amber-soft);
+  color: var(--mw-amber);
+  font-weight: 700;
+  font-size: 13.5px;
+  text-decoration: none;
+  border: 1px solid rgba(180, 83, 9, 0.22);
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.mw-btn-amber:hover {
+  background: var(--mw-amber);
+  color: #ffffff;
+}
+
+.mw-input {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 13px;
+  border-radius: 11px;
+  border: 1px solid rgba(0, 27, 55, 0.18);
+  background: #ffffff;
+  color: var(--mw-ink);
+  font-size: 14.5px;
+  font-weight: 500;
+}
+
+.mw-input:focus {
+  outline: 2px solid var(--mw-brand);
+  outline-offset: 1px;
+}
+
+.mw-range {
+  accent-color: var(--mw-brand);
+}

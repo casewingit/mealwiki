@@ -1,0 +1,10 @@
+.env
+data/
+backend/target/
+frontend/node_modules/
+frontend/dist/
+*.tsbuildinfo
+*.db
+*.db-wal
+*.db-shm
+.DS_Store
