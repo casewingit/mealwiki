@@ -25,7 +25,7 @@ import type {
   SavedPlan,
   SharedPlanSnapshot,
 } from "./types";
-import { initAnalytics, trackEvent, trackPageView } from "./utils/analytics";
+import { initAnalytics, trackEvent } from "./utils/analytics";
 import { currentMonthIso, todayIso } from "./utils/format";
 import {
   clearLocalLedger,
@@ -135,7 +135,6 @@ export default function App() {
     setSharedSnapshot(null);
     setActiveTab(tab);
     setFocusedMenuId(menuId);
-    trackPageView(path);
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
@@ -147,7 +146,6 @@ export default function App() {
       setFocusedMenuId(r.menuId);
       setShareCode(r.shareCode);
       setPolicyModalOpen(r.openPrivacy);
-      trackPageView(window.location.pathname);
     };
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
