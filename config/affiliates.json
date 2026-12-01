@@ -14,8 +14,8 @@
       "description": "5일치 한 번에 소분하고 뚜껑만 열어 전자레인지 2분 완성 (BPA Free)",
       "price_hint": "1만원대",
       "tags": ["밀프랩", "도시락", "다이어트"],
-      "url": "https://www.coupang.com/np/search?q=%EB%B0%80%ED%94%84%EB%9E%A9+%EB%8F%84%EC%8B%9C%EB%9D%BD+%EC%9A%A9%EA%B8%B0",
-      "fallback_url": "https://www.coupang.com/np/search?q=%EC%A0%84%EC%9E%90%EB%A0%88%EC%9D%B8%EC%A7%80+%EB%B0%80%ED%8F%90%EC%9A%A9%EA%B8%B0"
+      "url": "https://link.coupang.com/a/i68uDVeAfY",
+      "fallback_url": "https://link.coupang.com/a/i68ywlnoD6"
     },
     {
       "id": "kitchen-scale",
@@ -24,8 +24,8 @@
       "description": "닭가슴살 150g·쌀 100g 감으로 넣다 예산 초과 방지, 다이어트 필수템",
       "price_hint": "1만원 이하",
       "tags": ["다이어트", "밀프랩", "가성비"],
-      "url": "https://www.coupang.com/np/search?q=%EB%94%94%EC%A7%80%ED%84%B8+%EC%A3%BC%EB%B0%A9+%EC%A0%80%EC%9A%B8+1g",
-      "fallback_url": "https://www.coupang.com/np/search?q=%EC%A0%84%EC%9E%90+%EC%A3%BC%EB%B0%A9+%EC%A0%80%EC%9A%B8"
+      "url": "https://link.coupang.com/a/i68yk2gLAW",
+      "fallback_url": "https://link.coupang.com/a/i68wl7FQwS"
     },
     {
       "id": "silicone-freezer-cube",
@@ -34,8 +34,8 @@
       "description": "남은 야채와 육수를 1인분씩 얼려두면 재료 버릴 일 0원",
       "price_hint": "1만원대",
       "tags": ["자취필수", "집밥", "4인가족"],
-      "url": "https://www.coupang.com/np/search?q=%EC%8B%A4%EB%A6%AC%EC%BD%98+%EB%83%89%EB%8F%99+%EC%86%8C%EB%B6%84+%ED%81%90%EB%B8%8C",
-      "fallback_url": "https://www.coupang.com/np/search?q=%EC%95%BC%EC%B1%84+%EC%86%8C%EB%B6%84+%EB%83%89%EB%8F%99%EC%9A%A9%EA%B8%B0"
+      "url": "https://link.coupang.com/a/i68BiH9kK4",
+      "fallback_url": "https://link.coupang.com/a/i68DxRYxUa"
     },
     {
       "id": "zipper-bags",
@@ -44,270 +44,270 @@
       "description": "대패삼겹·닭가슴살·카레 1회분 소분 보관으로 냉동실 공간 2배 절약",
       "price_hint": "1만원 이하",
       "tags": ["자취필수", "대량조리", "4인가족"],
-      "url": "https://www.coupang.com/np/search?q=%EB%83%89%EB%8F%99+%EC%A7%80%ED%8D%BC%EB%B0%B1+%EC%86%8C%EB%B6%84",
-      "fallback_url": "https://www.coupang.com/np/search?q=%EC%A7%80%ED%8D%BC%EB%B0%B1+%EB%8C%80%EC%9A%A9%EB%9F%89"
+      "url": "https://link.coupang.com/a/i68BBy9QEC",
+      "fallback_url": "https://link.coupang.com/a/i68BKSel5M"
     }
   ],
   "products": {
     "pkg-chicken-breast-500": {
-      "url": "https://www.coupang.com/np/search?q=%EB%83%89%EC%9E%A5+%EB%8B%AD%EA%B0%80%EC%8A%B4%EC%82%B4+500g",
-      "fallback_url": "https://www.coupang.com/np/search?q=%EB%8B%AD%EA%B0%80%EC%8A%B4%EC%82%B4+%EB%A1%9C%EC%BC%93%ED%94%84%EB%A0%88%EC%8B%9C"
+      "url": "https://link.coupang.com/a/i68Kmyhkaq",
+      "fallback_url": "https://link.coupang.com/a/i68IhFxtue"
     },
     "pkg-chicken-breast-1000": {
-      "url": "https://www.coupang.com/np/search?q=%EB%83%89%EB%8F%99+%EB%8B%AD%EA%B0%80%EC%8A%B4%EC%82%B4+1kg",
-      "fallback_url": "https://www.coupang.com/np/search?q=%EB%8B%AD%EA%B0%80%EC%8A%B4%EC%82%B4+1kg+%EB%A1%9C%EC%BC%93%ED%94%84%EB%A0%88%EC%8B%9C"
+      "url": "https://link.coupang.com/a/i68ImTHYf6",
+      "fallback_url": "https://link.coupang.com/a/i68Iq0BK32"
     },
     "pkg-pork-belly-500": {
-      "url": "https://www.coupang.com/np/search?q=%EB%8C%80%ED%8C%A8%EC%82%BC%EA%B2%B9%EC%82%B4+500g",
-      "fallback_url": "https://www.coupang.com/np/search?q=%EB%8C%80%ED%8C%A8+%EC%95%9E%EB%8B%A4%EB%A6%AC%EC%82%B4+500g"
+      "url": "https://link.coupang.com/a/i68IvO247M",
+      "fallback_url": "https://link.coupang.com/a/i68KiD9udo"
     },
     "pkg-pork-belly-1000": {
-      "url": "https://www.coupang.com/np/search?q=%EB%8C%80%ED%8C%A8%EC%82%BC%EA%B2%B9%EC%82%B4+1kg",
-      "fallback_url": "https://www.coupang.com/np/search?q=%EB%83%89%EB%8F%99+%EB%8C%80%ED%8C%A8%EC%82%BC%EA%B2%B9%EC%82%B4+1kg"
+      "url": "https://link.coupang.com/a/i68UM93Vsq",
+      "fallback_url": "https://link.coupang.com/a/i68NvwIuzY"
     },
     "pkg-pork-shoulder-500": {
-      "url": "https://www.coupang.com/np/search?q=%EB%8F%BC%EC%A7%80+%EC%95%9E%EB%8B%A4%EB%A6%AC%EC%82%B4+500g",
-      "fallback_url": "https://www.coupang.com/np/search?q=%EC%B0%8C%EA%B0%9C%EC%9A%A9+%EB%8F%BC%EC%A7%80%EA%B3%A0%EA%B8%B0+500g"
+      "url": "https://link.coupang.com/a/i68NzBDFHE",
+      "fallback_url": "https://link.coupang.com/a/i68NEx0C4W"
     },
     "pkg-pork-shoulder-1000": {
-      "url": "https://www.coupang.com/np/search?q=%EB%8F%BC%EC%A7%80+%EC%95%9E%EB%8B%A4%EB%A6%AC%EC%82%B4+1kg",
-      "fallback_url": "https://www.coupang.com/np/search?q=%EB%8F%BC%EC%A7%80+%EC%95%9E%EB%8B%A4%EB%A6%AC%EC%82%B4+%EB%A1%9C%EC%BC%93%ED%94%84%EB%A0%88%EC%8B%9C"
+      "url": "https://link.coupang.com/a/i68NIEUpSS",
+      "fallback_url": "https://link.coupang.com/a/i68UT5pwFU"
     },
     "pkg-beef-soup-300": {
-      "url": "https://www.coupang.com/np/search?q=%EA%B5%AD%EA%B1%B0%EB%A6%AC+%EC%86%8C%EA%B3%A0%EA%B8%B0+300g",
-      "fallback_url": "https://www.coupang.com/np/search?q=%EC%96%91%EC%A7%80+%EA%B5%AD%EA%B1%B0%EB%A6%AC+300g"
+      "url": "https://link.coupang.com/a/i68P5BVeV2",
+      "fallback_url": "https://link.coupang.com/a/i68U1gcXu0"
     },
     "pkg-beef-soup-600": {
-      "url": "https://www.coupang.com/np/search?q=%EA%B5%AD%EA%B1%B0%EB%A6%AC+%EC%86%8C%EA%B3%A0%EA%B8%B0+600g",
-      "fallback_url": "https://www.coupang.com/np/search?q=%EC%86%8C%EA%B3%A0%EA%B8%B0+%EA%B5%AD%EA%B1%B0%EB%A6%AC+%EB%A1%9C%EC%BC%93%ED%94%84%EB%A0%88%EC%8B%9C"
+      "url": "https://link.coupang.com/a/i68QEmaQ5k",
+      "fallback_url": "https://link.coupang.com/a/i68QIb3QpE"
     },
     "pkg-tuna-can-4": {
-      "url": "https://www.coupang.com/np/search?q=%EC%B0%B8%EC%B9%98%EC%BA%94+100g+4%EA%B0%9C",
-      "fallback_url": "https://www.coupang.com/np/search?q=%EB%8F%99%EC%9B%90%EC%B0%B8%EC%B9%98+%EB%A1%9C%EC%BC%93%EB%B0%B0%EC%86%A1"
+      "url": "https://link.coupang.com/a/i68U7UKtKC",
+      "fallback_url": "https://link.coupang.com/a/i68VeAUmQ0"
     },
     "pkg-tuna-can-8": {
-      "url": "https://www.coupang.com/np/search?q=%EC%B0%B8%EC%B9%98%EC%BA%94+100g+8%EA%B0%9C",
-      "fallback_url": "https://www.coupang.com/np/search?q=%EC%B0%B8%EC%B9%98%EC%BA%94+%EB%AC%B6%EC%9D%8C"
+      "url": "https://link.coupang.com/a/i68WZbdvzg",
+      "fallback_url": "https://link.coupang.com/a/i68W5ZY8Bg"
     },
     "pkg-salmon-300": {
-      "url": "https://www.coupang.com/np/search?q=%EC%83%9D%EC%97%B0%EC%96%B4+%ED%95%84%EB%A0%9B+300g",
-      "fallback_url": "https://www.coupang.com/np/search?q=%ED%9A%8C%EC%9A%A9+%EC%97%B0%EC%96%B4+300g"
+      "url": "https://link.coupang.com/a/i68Xcu3xiS",
+      "fallback_url": "https://link.coupang.com/a/i68XjjjagK"
     },
     "pkg-salmon-600": {
-      "url": "https://www.coupang.com/np/search?q=%EC%83%9D%EC%97%B0%EC%96%B4+%ED%95%84%EB%A0%9B+600g",
-      "fallback_url": "https://www.coupang.com/np/search?q=%EB%85%B8%EB%A5%B4%EC%9B%A8%EC%9D%B4+%EC%83%9D%EC%97%B0%EC%96%B4+500g"
+      "url": "https://link.coupang.com/a/i68XpYY42C",
+      "fallback_url": "https://link.coupang.com/a/i68Y6li0No"
     },
     "pkg-eggs-15": {
-      "url": "https://www.coupang.com/np/search?q=%EA%B3%84%EB%9E%80+15%EA%B5%AC+%EB%A1%9C%EC%BC%93%ED%94%84%EB%A0%88%EC%8B%9C",
-      "fallback_url": "https://www.coupang.com/np/search?q=%EB%AC%B4%ED%95%AD%EC%83%9D%EC%A0%9C+%EA%B3%84%EB%9E%80+15%EA%B5%AC"
+      "url": "https://link.coupang.com/a/i68Ze21XEa",
+      "fallback_url": "https://link.coupang.com/a/i68Zl7ht9w"
     },
     "pkg-eggs-30": {
-      "url": "https://www.coupang.com/np/search?q=%EA%B3%84%EB%9E%80+30%EA%B5%AC+%EB%A1%9C%EC%BC%93%ED%94%84%EB%A0%88%EC%8B%9C",
-      "fallback_url": "https://www.coupang.com/np/search?q=%EB%AC%B4%ED%95%AD%EC%83%9D%EC%A0%9C+%EA%B3%84%EB%9E%80+30%EA%B5%AC"
+      "url": "https://link.coupang.com/a/i68ZsVn8TI",
+      "fallback_url": "https://link.coupang.com/a/i68Zzwp7kG"
     },
     "pkg-tofu-300": {
-      "url": "https://www.coupang.com/np/search?q=%EB%B6%80%EC%B9%A8%EC%9A%A9+%EB%91%90%EB%B6%80+300g",
-      "fallback_url": "https://www.coupang.com/np/search?q=%EA%B5%AD%EC%82%B0%EC%BD%A9+%EB%91%90%EB%B6%80+300g"
+      "url": "https://link.coupang.com/a/i6809IW02C",
+      "fallback_url": "https://link.coupang.com/a/i681gvafT2"
     },
     "pkg-tofu-600": {
-      "url": "https://www.coupang.com/np/search?q=%EB%91%90%EB%B6%80+300g+2%EC%9E%85",
-      "fallback_url": "https://www.coupang.com/np/search?q=%EB%91%90%EB%B6%80+%EB%A1%9C%EC%BC%93%ED%94%84%EB%A0%88%EC%8B%9C"
+      "url": "https://link.coupang.com/a/i681nmmeqq",
+      "fallback_url": "https://link.coupang.com/a/i681uPMPzU"
     },
     "pkg-soft-tofu-350": {
-      "url": "https://www.coupang.com/np/search?q=%EC%88%9C%EB%91%90%EB%B6%80+350g",
-      "fallback_url": "https://www.coupang.com/np/search?q=%EC%88%9C%EB%91%90%EB%B6%80+2%EC%9E%85"
+      "url": "https://link.coupang.com/a/i681BzaFmT",
+      "fallback_url": "https://link.coupang.com/a/i683eqIhFY"
     },
     "pkg-soft-tofu-700": {
-      "url": "https://www.coupang.com/np/search?q=%EC%88%9C%EB%91%90%EB%B6%80+350g+2%EC%9E%85",
-      "fallback_url": "https://www.coupang.com/np/search?q=%EC%88%9C%EB%91%90%EB%B6%80+%EB%A1%9C%EC%BC%93%ED%94%84%EB%A0%88%EC%8B%9C"
+      "url": "https://link.coupang.com/a/i683laQyBg",
+      "fallback_url": "https://link.coupang.com/a/i683sagTTw"
     },
     "pkg-rice-2000": {
-      "url": "https://www.coupang.com/np/search?q=%EB%B0%B1%EB%AF%B8+2kg",
-      "fallback_url": "https://www.coupang.com/np/search?q=%EC%8C%80+2kg+%EB%A1%9C%EC%BC%93%EB%B0%B0%EC%86%A1"
+      "url": "https://link.coupang.com/a/i683zEQtNs",
+      "fallback_url": "https://link.coupang.com/a/i683IbnzZA"
     },
     "pkg-rice-4000": {
-      "url": "https://www.coupang.com/np/search?q=%EB%B0%B1%EB%AF%B8+4kg",
-      "fallback_url": "https://www.coupang.com/np/search?q=%EC%8C%80+4kg+%EB%A1%9C%EC%BC%93%EB%B0%B0%EC%86%A1"
+      "url": "https://link.coupang.com/a/i685is7Aaq",
+      "fallback_url": "https://link.coupang.com/a/i685o9W1MO"
     },
     "pkg-pasta-500": {
-      "url": "https://www.coupang.com/np/search?q=%EC%8A%A4%ED%8C%8C%EA%B2%8C%ED%8B%B0%EB%A9%B4+500g",
-      "fallback_url": "https://www.coupang.com/np/search?q=%EB%B0%94%EB%A6%B4%EB%9D%BC+%ED%8C%8C%EC%8A%A4%ED%83%80%EB%A9%B4+500g"
+      "url": "https://link.coupang.com/a/i685vUN3p6",
+      "fallback_url": "https://link.coupang.com/a/i685DGjv3c"
     },
     "pkg-pasta-1000": {
-      "url": "https://www.coupang.com/np/search?q=%EC%8A%A4%ED%8C%8C%EA%B2%8C%ED%8B%B0%EB%A9%B4+1kg",
-      "fallback_url": "https://www.coupang.com/np/search?q=%ED%8C%8C%EC%8A%A4%ED%83%80%EB%A9%B4+500g+2%EA%B0%9C"
+      "url": "https://link.coupang.com/a/i685KpSAIm",
+      "fallback_url": "https://link.coupang.com/a/i687kT0Cuj"
     },
     "pkg-onion-1000": {
-      "url": "https://www.coupang.com/np/search?q=%EC%96%91%ED%8C%8C+1kg+%EB%A1%9C%EC%BC%93%ED%94%84%EB%A0%88%EC%8B%9C",
-      "fallback_url": "https://www.coupang.com/np/search?q=%EA%B5%AD%EC%82%B0+%EC%96%91%ED%8C%8C+1kg"
+      "url": "https://link.coupang.com/a/i687s0qCIu",
+      "fallback_url": "https://link.coupang.com/a/i687zg0TyC"
     },
     "pkg-onion-2000": {
-      "url": "https://www.coupang.com/np/search?q=%EC%96%91%ED%8C%8C+2kg+%EB%A1%9C%EC%BC%93%ED%94%84%EB%A0%88%EC%8B%9C",
-      "fallback_url": "https://www.coupang.com/np/search?q=%EA%B5%AD%EC%82%B0+%EC%96%91%ED%8C%8C+2kg"
+      "url": "https://link.coupang.com/a/i687FX7Wi4",
+      "fallback_url": "https://link.coupang.com/a/i687MQU9lY"
     },
     "pkg-green-onion-300": {
-      "url": "https://www.coupang.com/np/search?q=%EB%8C%80%ED%8C%8C+300g+%EB%A1%9C%EC%BC%93%ED%94%84%EB%A0%88%EC%8B%9C",
-      "fallback_url": "https://www.coupang.com/np/search?q=%EC%86%90%EC%A7%88+%EB%8C%80%ED%8C%8C"
+      "url": "https://link.coupang.com/a/i689qZFZhk",
+      "fallback_url": "https://link.coupang.com/a/i689xW8gZo"
     },
     "pkg-green-onion-500": {
-      "url": "https://www.coupang.com/np/search?q=%EB%8C%80%ED%8C%8C+500g+%EB%A1%9C%EC%BC%93%ED%94%84%EB%A0%88%EC%8B%9C",
-      "fallback_url": "https://www.coupang.com/np/search?q=%EA%B5%AD%EC%82%B0+%EB%8C%80%ED%8C%8C+1%EB%8B%A8"
+      "url": "https://link.coupang.com/a/i689EGNHUq",
+      "fallback_url": "https://link.coupang.com/a/i689LAgttk"
     },
     "pkg-broccoli-500": {
-      "url": "https://www.coupang.com/np/search?q=%EB%83%89%EB%8F%99+%EB%B8%8C%EB%A1%9C%EC%BD%9C%EB%A6%AC+500g",
-      "fallback_url": "https://www.coupang.com/np/search?q=%EB%B8%8C%EB%A1%9C%EC%BD%9C%EB%A6%AC+%EB%A1%9C%EC%BC%93%ED%94%84%EB%A0%88%EC%8B%9C"
+      "url": "https://link.coupang.com/a/i689R8l6lM",
+      "fallback_url": "https://link.coupang.com/a/i69bslhvxI"
     },
     "pkg-broccoli-1000": {
-      "url": "https://www.coupang.com/np/search?q=%EB%83%89%EB%8F%99+%EB%B8%8C%EB%A1%9C%EC%BD%9C%EB%A6%AC+1kg",
-      "fallback_url": "https://www.coupang.com/np/search?q=%EB%83%89%EB%8F%99+%EB%B8%8C%EB%A1%9C%EC%BD%9C%EB%A6%AC"
+      "url": "https://link.coupang.com/a/i69byYjf7k",
+      "fallback_url": "https://link.coupang.com/a/i69bFJPN8u"
     },
     "pkg-kimchi-1000": {
-      "url": "https://www.coupang.com/np/search?q=%EB%A7%9B%EA%B9%80%EC%B9%98+1kg",
-      "fallback_url": "https://www.coupang.com/np/search?q=%EC%A2%85%EA%B0%80%EC%A7%91+%EA%B9%80%EC%B9%98+1kg"
+      "url": "https://link.coupang.com/a/i69bMq7xE4",
+      "fallback_url": "https://link.coupang.com/a/i69bS9CRvo"
     },
     "pkg-kimchi-2000": {
-      "url": "https://www.coupang.com/np/search?q=%EB%A7%9B%EA%B9%80%EC%B9%98+2kg",
-      "fallback_url": "https://www.coupang.com/np/search?q=%EC%94%B0%EC%9D%80%EC%A7%80+%EA%B9%80%EC%B9%98+2kg"
+      "url": "https://link.coupang.com/a/i69dvlDOTs",
+      "fallback_url": "https://link.coupang.com/a/i69dBVgnUi"
     },
     "pkg-potato-1000": {
-      "url": "https://www.coupang.com/np/search?q=%EA%B0%90%EC%9E%90+1kg+%EB%A1%9C%EC%BC%93%ED%94%84%EB%A0%88%EC%8B%9C",
-      "fallback_url": "https://www.coupang.com/np/search?q=%EA%B5%AD%EC%82%B0+%EA%B0%90%EC%9E%90+1kg"
+      "url": "https://link.coupang.com/a/i69dICV2GG",
+      "fallback_url": "https://link.coupang.com/a/i69dSe0xvU"
     },
     "pkg-potato-2000": {
-      "url": "https://www.coupang.com/np/search?q=%EA%B0%90%EC%9E%90+2kg+%EB%A1%9C%EC%BC%93%ED%94%84%EB%A0%88%EC%8B%9C",
-      "fallback_url": "https://www.coupang.com/np/search?q=%EA%B5%AD%EC%82%B0+%EA%B0%90%EC%9E%90+2kg"
+      "url": "https://link.coupang.com/a/i69dZmRCMu",
+      "fallback_url": "https://link.coupang.com/a/i69fCIUWUS"
     },
     "pkg-carrot-500": {
-      "url": "https://www.coupang.com/np/search?q=%EB%8B%B9%EA%B7%BC+500g+%EB%A1%9C%EC%BC%93%ED%94%84%EB%A0%88%EC%8B%9C",
-      "fallback_url": "https://www.coupang.com/np/search?q=%EC%84%B8%EC%B2%99+%EB%8B%B9%EA%B7%BC+500g"
+      "url": "https://link.coupang.com/a/i69fJhF8jk",
+      "fallback_url": "https://link.coupang.com/a/i69fP5Wlvo"
     },
     "pkg-carrot-1000": {
-      "url": "https://www.coupang.com/np/search?q=%EB%8B%B9%EA%B7%BC+1kg+%EB%A1%9C%EC%BC%93%ED%94%84%EB%A0%88%EC%8B%9C",
-      "fallback_url": "https://www.coupang.com/np/search?q=%EC%A0%9C%EC%A3%BC+%EB%8B%B9%EA%B7%BC+1kg"
+      "url": "https://link.coupang.com/a/i69fW84BOK",
+      "fallback_url": "https://link.coupang.com/a/i69f4ATYrI"
     },
     "pkg-radish-900": {
-      "url": "https://www.coupang.com/np/search?q=%EA%B5%AD%EC%82%B0+%EB%AC%B4+1%ED%86%B5",
-      "fallback_url": "https://www.coupang.com/np/search?q=%EC%86%90%EC%A7%88+%EB%AC%B4+%EB%A1%9C%EC%BC%93%ED%94%84%EB%A0%88%EC%8B%9C"
+      "url": "https://link.coupang.com/a/i69hHsRey4",
+      "fallback_url": "https://link.coupang.com/a/i69hOdHFYa"
     },
     "pkg-cabbage-800": {
-      "url": "https://www.coupang.com/np/search?q=%EC%96%91%EB%B0%B0%EC%B6%94+%EB%B0%98%ED%86%B5+%EB%A1%9C%EC%BC%93%ED%94%84%EB%A0%88%EC%8B%9C",
-      "fallback_url": "https://www.coupang.com/np/search?q=%EC%B1%84%EC%8D%AC+%EC%96%91%EB%B0%B0%EC%B6%94"
+      "url": "https://link.coupang.com/a/i69hU15nKm",
+      "fallback_url": "https://link.coupang.com/a/i69h1M85Lg"
     },
     "pkg-cabbage-1600": {
-      "url": "https://www.coupang.com/np/search?q=%EC%96%91%EB%B0%B0%EC%B6%94+1%ED%86%B5+%EB%A1%9C%EC%BC%93%ED%94%84%EB%A0%88%EC%8B%9C",
-      "fallback_url": "https://www.coupang.com/np/search?q=%EA%B5%AD%EC%82%B0+%EC%96%91%EB%B0%B0%EC%B6%94"
+      "url": "https://link.coupang.com/a/i69h8ttFDM",
+      "fallback_url": "https://link.coupang.com/a/i69jLcCeoS"
     },
     "pkg-bean-sprouts-300": {
-      "url": "https://www.coupang.com/np/search?q=%EC%BD%A9%EB%82%98%EB%AC%BC+300g+%EB%A1%9C%EC%BC%93%ED%94%84%EB%A0%88%EC%8B%9C",
-      "fallback_url": "https://www.coupang.com/np/search?q=%EA%B5%AD%EC%82%B0+%EC%BD%A9%EB%82%98%EB%AC%BC+300g"
+      "url": "https://link.coupang.com/a/i69jScli9s",
+      "fallback_url": "https://link.coupang.com/a/i69jYVehcy"
     },
     "pkg-bean-sprouts-600": {
-      "url": "https://www.coupang.com/np/search?q=%EC%BD%A9%EB%82%98%EB%AC%BC+500g+%EB%A1%9C%EC%BC%93%ED%94%84%EB%A0%88%EC%8B%9C",
-      "fallback_url": "https://www.coupang.com/np/search?q=%EC%BD%A9%EB%82%98%EB%AC%BC+2%EB%B4%89"
+      "url": "https://link.coupang.com/a/i69j5PQzBY",
+      "fallback_url": "https://link.coupang.com/a/i69kdgOyCy"
     },
     "pkg-avocado-400": {
-      "url": "https://www.coupang.com/np/search?q=%EB%83%89%EB%8F%99+%EC%95%84%EB%B3%B4%EC%B9%B4%EB%8F%84+%EB%8B%A4%EC%9D%B4%EC%8A%A4+500g",
-      "fallback_url": "https://www.coupang.com/np/search?q=%EC%95%84%EB%B3%B4%EC%B9%B4%EB%8F%84+3%EC%9E%85"
+      "url": "https://link.coupang.com/a/i69lRBSvoy",
+      "fallback_url": "https://link.coupang.com/a/i69lYfbgR2"
     },
     "pkg-salad-mix-250": {
-      "url": "https://www.coupang.com/np/search?q=%EC%83%90%EB%9F%AC%EB%93%9C+%EC%B1%84%EC%86%8C+%EB%AF%B9%EC%8A%A4+250g",
-      "fallback_url": "https://www.coupang.com/np/search?q=%EC%96%91%EC%83%81%EC%B6%94+%EC%83%90%EB%9F%AC%EB%93%9C+%EB%A1%9C%EC%BC%93%ED%94%84%EB%A0%88%EC%8B%9C"
+      "url": "https://link.coupang.com/a/i69l4Xu2E0",
+      "fallback_url": "https://link.coupang.com/a/i69mbzbZnM"
     },
     "pkg-tomato-sauce-600": {
-      "url": "https://www.coupang.com/np/search?q=%ED%86%A0%EB%A7%88%ED%86%A0+%ED%8C%8C%EC%8A%A4%ED%83%80+%EC%86%8C%EC%8A%A4+600g",
-      "fallback_url": "https://www.coupang.com/np/search?q=%ED%86%A0%EB%A7%88%ED%86%A0%EC%86%8C%EC%8A%A4+%EB%A1%9C%EC%BC%93%EB%B0%B0%EC%86%A1"
+      "url": "https://link.coupang.com/a/i69milA3lA",
+      "fallback_url": "https://link.coupang.com/a/i69nVDfLCC"
     },
     "pkg-curry-block-100": {
-      "url": "https://www.coupang.com/np/search?q=%EA%B3%A0%ED%98%95+%EC%B9%B4%EB%A0%88+100g",
-      "fallback_url": "https://www.coupang.com/np/search?q=%EC%98%A4%EB%9A%9C%EA%B8%B0+%EC%B9%B4%EB%A0%88+100g"
+      "url": "https://link.coupang.com/a/i69n2lQyjs",
+      "fallback_url": "https://link.coupang.com/a/i69oajQWTA"
     },
     "pkg-curry-block-200": {
-      "url": "https://www.coupang.com/np/search?q=%EA%B3%A0%ED%98%95+%EC%B9%B4%EB%A0%88+200g",
-      "fallback_url": "https://www.coupang.com/np/search?q=%EB%B0%94%EB%AA%AC%EB%93%9C+%EC%B9%B4%EB%A0%88"
+      "url": "https://link.coupang.com/a/i69ohwEHXo",
+      "fallback_url": "https://link.coupang.com/a/i69ooBnEHc"
     },
     "pkg-jjajang-100": {
-      "url": "https://www.coupang.com/np/search?q=%EC%A7%9C%EC%9E%A5%EA%B0%80%EB%A3%A8+100g",
-      "fallback_url": "https://www.coupang.com/np/search?q=%EB%B3%B6%EC%9D%80+%EC%B6%98%EC%9E%A5"
+      "url": "https://link.coupang.com/a/i69pYkMb8e",
+      "fallback_url": "https://link.coupang.com/a/i69p42sq8O"
     },
     "pkg-jjajang-200": {
-      "url": "https://www.coupang.com/np/search?q=%EC%A7%9C%EC%9E%A5%EA%B0%80%EB%A3%A8+200g",
-      "fallback_url": "https://www.coupang.com/np/search?q=%EC%98%A4%EB%9A%9C%EA%B8%B0+%EC%A7%9C%EC%9E%A5+200g"
+      "url": "https://link.coupang.com/a/i69qbF1Fp6",
+      "fallback_url": "https://link.coupang.com/a/i69qiokQYS"
     },
     "pkg-sauce-basics-500": {
-      "url": "https://www.coupang.com/np/search?q=%EC%A7%84%EA%B0%84%EC%9E%A5+500ml",
-      "fallback_url": "https://www.coupang.com/np/search?q=%EC%96%91%EC%A1%B0%EA%B0%84%EC%9E%A5+500ml"
+      "url": "https://link.coupang.com/a/i69qpuSiQ0",
+      "fallback_url": "https://link.coupang.com/a/i69r2T145Q"
     },
     "pkg-mayo-300": {
-      "url": "https://www.coupang.com/np/search?q=%EB%A7%88%EC%9A%94%EB%84%A4%EC%A6%88+300g",
-      "fallback_url": "https://www.coupang.com/np/search?q=%ED%95%98%ED%94%84+%EB%A7%88%EC%9A%94%EB%84%A4%EC%A6%88"
+      "url": "https://link.coupang.com/a/i69saxdoVo",
+      "fallback_url": "https://link.coupang.com/a/i69sgXDRh6"
     },
     "pkg-gochujang-500": {
-      "url": "https://www.coupang.com/np/search?q=%EA%B3%A0%EC%B6%94%EC%9E%A5+500g",
-      "fallback_url": "https://www.coupang.com/np/search?q=%EC%A0%9C%EC%9C%A1%EB%B3%B6%EC%9D%8C+%EC%96%91%EB%85%90"
+      "url": "https://link.coupang.com/a/i69snHRl80",
+      "fallback_url": "https://link.coupang.com/a/i69suwYUPk"
     },
     "pkg-doenjang-500": {
-      "url": "https://www.coupang.com/np/search?q=%EC%9E%AC%EB%9E%98%EC%8B%9D+%EB%90%9C%EC%9E%A5+500g",
-      "fallback_url": "https://www.coupang.com/np/search?q=%EC%8C%88%EC%9E%A5+500g"
+      "url": "https://link.coupang.com/a/i69t88Hqfs",
+      "fallback_url": "https://link.coupang.com/a/i69ufWCfTg"
     },
     "mk-chicken-rice-bowl": {
-      "url": "https://www.coupang.com/np/search?q=%EB%8B%AD%EA%B0%80%EC%8A%B4%EC%82%B4+%EB%8D%AE%EB%B0%A5+%EB%B0%80%ED%82%A4%ED%8A%B8",
-      "fallback_url": "https://www.coupang.com/np/search?q=%EB%8B%AD%EA%B0%80%EC%8A%B4%EC%82%B4+%EB%8F%84%EC%8B%9C%EB%9D%BD"
+      "url": "https://link.coupang.com/a/i69umpGkma",
+      "fallback_url": "https://link.coupang.com/a/i69utzlmE0"
     },
     "mk-pork-kimchi-stew": {
-      "url": "https://www.coupang.com/np/search?q=%EB%8F%BC%EC%A7%80%EA%B3%A0%EA%B8%B0+%EA%B9%80%EC%B9%98%EC%B0%8C%EA%B0%9C+%EB%B0%80%ED%82%A4%ED%8A%B8",
-      "fallback_url": "https://www.coupang.com/np/search?q=%EA%B9%80%EC%B9%98%EC%B0%8C%EA%B0%9C+%EB%B0%80%ED%82%A4%ED%8A%B8+%EB%A1%9C%EC%BC%93%ED%94%84%EB%A0%88%EC%8B%9C"
+      "url": "https://link.coupang.com/a/i69uzMZSaO",
+      "fallback_url": "https://link.coupang.com/a/i69wfzuBfo"
     },
     "mk-tuna-mayo-bowl": {
-      "url": "https://www.coupang.com/np/search?q=%EC%B0%B8%EC%B9%98%EB%A7%88%EC%9A%94+%EB%8D%AE%EB%B0%A5+%EA%B0%84%ED%8E%B8%EC%8B%9D",
-      "fallback_url": "https://www.coupang.com/np/search?q=%EC%B0%B8%EC%B9%98%EB%A7%88%EC%9A%94+%EC%BB%B5%EB%B0%A5"
+      "url": "https://link.coupang.com/a/i69wmbnm4y",
+      "fallback_url": "https://link.coupang.com/a/i69wsKGCoS"
     },
     "mk-spicy-pork-stirfry": {
-      "url": "https://www.coupang.com/np/search?q=%EC%A0%9C%EC%9C%A1%EB%B3%B6%EC%9D%8C+%EB%B0%80%ED%82%A4%ED%8A%B8+%EB%A1%9C%EC%BC%93%ED%94%84%EB%A0%88%EC%8B%9C",
-      "fallback_url": "https://www.coupang.com/np/search?q=%EC%A0%9C%EC%9C%A1%EB%B3%B6%EC%9D%8C+%EB%B0%80%ED%82%A4%ED%8A%B8"
+      "url": "https://link.coupang.com/a/i69wzosdSC",
+      "fallback_url": "https://link.coupang.com/a/i69wGemPE4"
     },
     "mk-beef-radish-soup": {
-      "url": "https://www.coupang.com/np/search?q=%EC%86%8C%EA%B3%A0%EA%B8%B0+%EB%AD%87%EA%B5%AD+%EB%B0%80%ED%82%A4%ED%8A%B8",
-      "fallback_url": "https://www.coupang.com/np/search?q=%EB%B9%84%EB%B9%84%EA%B3%A0+%EC%86%8C%EA%B3%A0%EA%B8%B0%EB%AD%87%EA%B5%AD"
+      "url": "https://link.coupang.com/a/i69ylsoBpI",
+      "fallback_url": "https://link.coupang.com/a/i69ysg2bLw"
     },
     "mk-tofu-egg-scramble": {
-      "url": "https://www.coupang.com/np/search?q=%EB%91%90%EB%B6%80+%EB%B3%B6%EC%9D%8C%EB%B0%A5+%EB%8B%A4%EC%9D%B4%EC%96%B4%ED%8A%B8+%EB%8F%84%EC%8B%9C%EB%9D%BD",
-      "fallback_url": "https://www.coupang.com/np/search?q=%EB%8B%A4%EC%9D%B4%EC%96%B4%ED%8A%B8+%EB%B3%B6%EC%9D%8C%EB%B0%A5+%EA%B0%84%ED%8E%B8%EC%8B%9D"
+      "url": "https://link.coupang.com/a/i69yAGEyAe",
+      "fallback_url": "https://link.coupang.com/a/i69yHHCn6W"
     },
     "mk-curry-rice": {
-      "url": "https://www.coupang.com/np/search?q=%EC%B9%B4%EB%A0%88+%EB%B0%80%ED%82%A4%ED%8A%B8+%EB%A1%9C%EC%BC%93%ED%94%84%EB%A0%88%EC%8B%9C",
-      "fallback_url": "https://www.coupang.com/np/search?q=%EB%A0%88%ED%86%A0%EB%A5%B4%ED%8A%B8+%EC%B9%B4%EB%A0%88+%EB%AC%B6%EC%9D%8C"
+      "url": "https://link.coupang.com/a/i69yOr07P2",
+      "fallback_url": "https://link.coupang.com/a/i69AstXADQ"
     },
     "mk-soy-egg-rice": {
-      "url": "https://www.coupang.com/np/search?q=%EB%A7%88%EC%95%BD+%EA%B3%84%EB%9E%80%EC%9E%A5+%EB%A1%9C%EC%BC%93%ED%94%84%EB%A0%88%EC%8B%9C",
-      "fallback_url": "https://www.coupang.com/np/search?q=%EB%B0%98%EC%88%99+%EA%B3%84%EB%9E%80%EC%9E%A5"
+      "url": "https://link.coupang.com/a/i69AzdwFi0",
+      "fallback_url": "https://link.coupang.com/a/i69AFPQ8Ob"
     },
     "mk-chicken-curry-breast": {
-      "url": "https://www.coupang.com/np/search?q=%EB%8B%AD%EA%B0%80%EC%8A%B4%EC%82%B4+%EC%B9%B4%EB%A0%88+%EB%8F%84%EC%8B%9C%EB%9D%BD",
-      "fallback_url": "https://www.coupang.com/np/search?q=%EC%B9%98%ED%82%A8+%EC%BB%A4%EB%A6%AC+%EB%B0%80%ED%82%A4%ED%8A%B8"
+      "url": "https://link.coupang.com/a/i69AMAO4No",
+      "fallback_url": "https://link.coupang.com/a/i69ATdE0gC"
     },
     "mk-jjajang-rice": {
-      "url": "https://www.coupang.com/np/search?q=%EA%B0%84%EC%A7%9C%EC%9E%A5+%EB%B0%80%ED%82%A4%ED%8A%B8+%EB%A1%9C%EC%BC%93%ED%94%84%EB%A0%88%EC%8B%9C",
-      "fallback_url": "https://www.coupang.com/np/search?q=%EC%A7%9C%EC%9E%A5+%EB%8D%AE%EB%B0%A5+%EA%B0%84%ED%8E%B8%EC%8B%9D"
+      "url": "https://link.coupang.com/a/i69CAXZoqW",
+      "fallback_url": "https://link.coupang.com/a/i69CHKW6yO"
     },
     "mk-salmon-avocado-bowl": {
-      "url": "https://www.coupang.com/np/search?q=%EC%97%B0%EC%96%B4+%ED%8F%AC%EC%BC%80+%EB%B0%80%ED%82%A4%ED%8A%B8",
-      "fallback_url": "https://www.coupang.com/np/search?q=%EC%97%B0%EC%96%B4+%EC%83%90%EB%9F%AC%EB%93%9C+%EB%A1%9C%EC%BC%93%ED%94%84%EB%A0%88%EC%8B%9C"
+      "url": "https://link.coupang.com/a/i69COsUmtg",
+      "fallback_url": "https://link.coupang.com/a/i69CU5mkyy"
     },
     "mk-bean-sprout-bulgogi": {
-      "url": "https://www.coupang.com/np/search?q=%EC%BD%A9%EB%82%98%EB%AC%BC+%EB%B6%88%EA%B3%A0%EA%B8%B0+%EB%B0%80%ED%82%A4%ED%8A%B8",
-      "fallback_url": "https://www.coupang.com/np/search?q=%EC%BD%A9%EB%B6%88+%EB%B0%80%ED%82%A4%ED%8A%B8"
+      "url": "https://link.coupang.com/a/i69C3l9Z00",
+      "fallback_url": "https://link.coupang.com/a/i69EIZsEzA"
     },
     "mk-soft-tofu-stew": {
-      "url": "https://www.coupang.com/np/search?q=%EC%88%9C%EB%91%90%EB%B6%80%EC%B0%8C%EA%B0%9C+%EB%B0%80%ED%82%A4%ED%8A%B8+%EB%A1%9C%EC%BC%93%ED%94%84%EB%A0%88%EC%8B%9C",
-      "fallback_url": "https://www.coupang.com/np/search?q=%EC%88%9C%EB%91%90%EB%B6%80%EC%B0%8C%EA%B0%9C+%EB%B0%80%ED%82%A4%ED%8A%B8"
+      "url": "https://link.coupang.com/a/i69EPDqokS",
+      "fallback_url": "https://link.coupang.com/a/i69EWqhKcS"
     },
     "mk-pasta-aglio-chicken": {
-      "url": "https://www.coupang.com/np/search?q=%ED%86%A0%EB%A7%88%ED%86%A0+%ED%8C%8C%EC%8A%A4%ED%83%80+%EB%B0%80%ED%82%A4%ED%8A%B8+%EB%A1%9C%EC%BC%93%ED%94%84%EB%A0%88%EC%8B%9C",
-      "fallback_url": "https://www.coupang.com/np/search?q=%ED%8C%8C%EC%8A%A4%ED%83%80+%EB%B0%80%ED%82%A4%ED%8A%B8"
+      "url": "https://link.coupang.com/a/i69E22gh3I",
+      "fallback_url": "https://link.coupang.com/a/i69E9Lqg0G"
     },
     "mk-miso-pork-cabbage": {
-      "url": "https://www.coupang.com/np/search?q=%EC%96%91%EB%B0%B0%EC%B6%94+%EB%8C%80%ED%8C%A8%EC%82%BC%EA%B2%B9+%EB%B0%80%ED%82%A4%ED%8A%B8",
-      "fallback_url": "https://www.coupang.com/np/search?q=%EC%82%BC%EA%B2%B9%EC%82%B4+%EB%B3%B6%EC%9D%8C+%EB%B0%80%ED%82%A4%ED%8A%B8"
+      "url": "https://link.coupang.com/a/i69GcdByqO",
+      "fallback_url": "https://link.coupang.com/a/i69GiZBwGr"
     }
   }
 }

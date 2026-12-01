@@ -98,6 +98,18 @@ curl -s http://127.0.0.1:9004/api/health
 - `coupang_banner.enabled`: `true`로 변경 시 하단 쿠팡 파트너스 다이내믹 캐러셀 배너 활성화
 - `price_updated_at`: 가격 기준일 갱신
 
+### 새 항목의 파트너스 링크 만들기
+
+`url`·`fallback_url`에 쿠팡 검색 URL(`https://www.coupang.com/np/search?q=...`)을 넣은 뒤, 아직 파트너스 링크가 아닌 항목만 CSV로 뽑아 변환합니다.
+
+```bash
+python3 scripts/coupang_deeplinks.py --export-csv data/coupang-links.csv
+# 쿠팡 파트너스 > 링크 생성 > 간편 링크 만들기에서 "쿠팡 URL" 열을 하나씩 변환해 마지막 열에 기록
+python3 scripts/coupang_deeplinks.py --import-csv data/coupang-links.csv
+```
+
+파트너스 Open API 키가 발급되면 `python3 scripts/coupang_deeplinks.py` 한 번으로 일괄 변환할 수 있습니다(키는 실행 시 화면에 표시되지 않게 입력).
+
 ---
 
 ## 6. 상세 Setup · 배포 · 운영 가이드
