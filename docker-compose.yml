@@ -3,7 +3,9 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    image: hyojin-mealwiki:1.0.0
+    # 서버는 CI가 GHCR에 올린 이미지를 받아 씁니다(home-deployer가 IMAGE_TAG=sha-<커밋> 지정).
+    # build:는 로컬 개발과 비상 수동 빌드용으로 남겨 둡니다.
+    image: ghcr.io/casewingit/mealwiki:${IMAGE_TAG:-main}
     container_name: hyojin-mealwiki
     restart: unless-stopped
 

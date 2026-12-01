@@ -42,9 +42,13 @@ cd ../backend && cargo test --locked
 
 ---
 
-## 2. 홈서버 배포 절차 (수동 / 초기 배포)
+## 2. 홈서버 배포
 
-### A. 로컬 Mac에서 `main`을 동기화해 배포 (현재 방식)
+평소에는 자동 배포입니다. `main`에 머지하면 CI가 GHCR에 이미지를 올리고, 홈서버의 `home-deployer`가 5분 안에 받아서 교체합니다. 설명은 [linux-server-setting `deployer/`](https://github.com/casewingit/linux-server-setting/tree/main/deployer)에 있습니다. 아래 수동 절차는 자동 배포가 멈췄을 때 쓰는 비상용입니다.
+
+> 수동 배포 전에 자동 배포를 멈춥니다: `sudo systemctl stop home-deployer@hyojin.timer`. 끝나면 다시 켭니다: `sudo systemctl start home-deployer@hyojin.timer`.
+
+### A. 비상 수동 배포: 로컬 Mac에서 `main`을 동기화해 서버에서 빌드
 홈서버 폴더는 git 체크아웃이 아니라 파일 복사본입니다. 머지된 `main`을 뽑아 `.env`·`data/`를 남긴 채 덮어쓰고 컨테이너를 다시 빌드합니다.
 
 ```bash
@@ -88,14 +92,17 @@ curl -fsS https://mealwiki.wingcraft.co/api/health
 
 ---
 
-## 3. GitHub Actions CI (테스트만)
+## 3. GitHub Actions CI/CD
 
 워크플로 파일: [`.github/workflows/ci.yml`](../.github/workflows/ci.yml)
 
-- PR과 `main` 푸시 때 `ubuntu-latest`에서 실행됩니다.
+- **`verify`** (PR과 `main` 푸시, `ubuntu-latest`)
   - `frontend`: `npm ci && npm run build` (`tsc -b && vite build`)
   - `backend`: `cargo test --locked`
-- 홈서버 배포는 Actions로 하지 않습니다. PR의 CI가 통과하고 `main`에 머지되면 위 2-A 절차로 수동 배포합니다.
+- **`publish`** (`main` 푸시에서 `verify` 통과 후)
+  - `ghcr.io/casewingit/mealwiki:sha-<커밋>`, `:main` 이미지를 빌드해 올립니다. 인증은 기본 `GITHUB_TOKEN`이라 추가 비밀값이 없습니다.
+  - 패키지 버전은 최근 10개만 남깁니다.
+- **홈서버 반영:** `home-deployer`가 맡습니다. 백업 → 동기화 → 이미지 교체 → 헬스체크 순서로 진행하고, 실패하면 이전 버전으로 되돌립니다. 결과는 이 저장소 이슈로 남습니다.
 
 ---
 

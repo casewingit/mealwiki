@@ -53,10 +53,14 @@ curl -s http://127.0.0.1:9004/api/health
 ### Cloudflare Tunnel 연결
 - `mealwiki.wingcraft.co` → `HTTP` → `127.0.0.1:9004`
 
-### GitHub Actions CI (테스트만, 배포는 수동)
+### CI/CD (main 머지 → 5분 안에 자동 배포)
 - 워크플로: [`.github/workflows/ci.yml`](.github/workflows/ci.yml)
-  - PR·`main` 푸시 시 `ubuntu-latest`에서 프론트엔드 빌드(`tsc -b && vite build`) + Rust `cargo test`로 검증합니다.
-- 홈서버 배포는 자동으로 하지 않습니다. `main`에 머지한 뒤 [docs/SETUP-AND-DEPLOY.md](docs/SETUP-AND-DEPLOY.md)의 수동 배포 절차로 반영합니다.
+  - PR과 `main` 푸시 때 `ubuntu-latest`에서 프론트엔드 빌드(`tsc -b && vite build`)와 Rust `cargo test`로 검증합니다.
+  - `main` 푸시에서 테스트를 통과하면 Docker 이미지를 `ghcr.io/casewingit/mealwiki:sha-<커밋>`과 `:main`으로 GHCR에 올립니다.
+- 홈서버의 `home-deployer`가 5분마다 확인해, 새 이미지가 있으면 받아서 교체합니다. 서버에서는 빌드하지 않습니다.
+  - 결과는 이 저장소 이슈(`deploy:success` / `deploy:failed`)로 남습니다.
+  - 배포기 설명: [casewingit/linux-server-setting `deployer/`](https://github.com/casewingit/linux-server-setting/tree/main/deployer)
+- 비상시 수동 배포는 [docs/SETUP-AND-DEPLOY.md](docs/SETUP-AND-DEPLOY.md) 2장을 따릅니다.
 
 ---
 
