@@ -44,28 +44,39 @@ cd ../backend && cargo test --locked
 
 ## 2. 홈서버 배포 절차 (수동 / 초기 배포)
 
-### A. 로컬 Mac에서 아카이브 전송 후 배포 (현재 방식)
-```bash
-# 1. 로컬 Mac에서 최신 커밋 패키징 & 전송
-git -C /Users/case/Documents/my-project/home-server/mealwiki archive --format=tar.gz -o /tmp/mealwiki-deploy.tar.gz HEAD
-scp /tmp/mealwiki-deploy.tar.gz home-server:/tmp/mealwiki-deploy.tar.gz
+### A. 로컬 Mac에서 `main`을 동기화해 배포 (현재 방식)
+홈서버 폴더는 git 체크아웃이 아니라 파일 복사본입니다. 머지된 `main`을 뽑아 `.env`·`data/`를 남긴 채 덮어쓰고 컨테이너를 다시 빌드합니다.
 
-# 2. 홈서버 배포 및 헬스체크
+```bash
+# 1. 로컬 Mac에서 머지된 main 추출
+cd /Users/case/Documents/my-project/home-server/mealwiki
+git fetch origin && git switch main && git pull --ff-only
+rm -rf /tmp/mealwiki-export && mkdir -p /tmp/mealwiki-export
+git archive HEAD | tar -x -C /tmp/mealwiki-export
+
+# 2. DB 백업 (WAL-안전, sqlite3가 없으면 파일 복사)
 ssh home-server 'set -euo pipefail
-mkdir -p /srv/users/hyojin/mealwiki/data
-tar -xzf /tmp/mealwiki-deploy.tar.gz -C /srv/users/hyojin/mealwiki
-rm -f /tmp/mealwiki-deploy.tar.gz
-cd /srv/users/hyojin/mealwiki
-if [ ! -f .env ]; then
-  cp .env.example .env
-  pepper="$(openssl rand -hex 32)"
-  sed -i "s|^AUTH_PEPPER=.*|AUTH_PEPPER=${pepper}|" .env
-  chmod 600 .env
-fi
-docker compose up -d --build
-curl -fsS http://127.0.0.1:9004/api/health
-'
+d=/srv/users/hyojin/mealwiki; b=/srv/users/hyojin/mealwiki-backups; mkdir -p "$b"
+if [ -f "$d/data/mealwiki.db" ]; then
+  f="$b/pre-$(date +%Y%m%d-%H%M%S).db"
+  if command -v sqlite3 >/dev/null; then sqlite3 "$d/data/mealwiki.db" ".timeout 5000" ".backup $f"; else cp "$d/data/mealwiki.db" "$f"; fi
+  find "$b" -maxdepth 1 -name "pre-*.db" -mtime +14 -delete || true
+fi'
+
+# 3. 코드 동기화 (.env, data/, 빌드 산출물은 서버 것을 유지)
+rsync -a --delete \
+  --exclude='.git/' --exclude='.env' --exclude='data/' \
+  --exclude='frontend/node_modules/' --exclude='frontend/dist/' --exclude='backend/target/' \
+  /tmp/mealwiki-export/ home-server:/srv/users/hyojin/mealwiki/
+
+# 4. 빌드·재시작 (10분 이상 걸릴 수 있음) 및 헬스체크
+ssh home-server 'cd /srv/users/hyojin/mealwiki && docker compose up -d --build && docker image prune -f'
+ssh home-server 'curl -fsS http://127.0.0.1:9004/api/health'
+curl -fsS https://mealwiki.wingcraft.co/api/health
 ```
+
+- `npm ci` 단계가 네트워크 문제로 가끔 실패합니다. 실패해도 기존 컨테이너는 그대로 동작하므로 4단계를 다시 실행하면 됩니다.
+- 첫 배포라 `.env`가 없으면 `cp .env.example .env` 후 `AUTH_PEPPER`에 `openssl rand -hex 32` 값을 넣고 `chmod 600 .env` 합니다.
 
 ### B. Cloudflare Tunnel 라우팅 확인
 - Cloudflare 대시보드 → **Tunnels → `home-server` → Public Hostname**:
@@ -77,35 +88,14 @@ curl -fsS http://127.0.0.1:9004/api/health
 
 ---
 
-## 3. GitHub Actions 자동 배포 (`main` 머지 시 자동 실행)
+## 3. GitHub Actions CI (테스트만)
 
-워크플로 파일: [`.github/workflows/ci-deploy.yml`](../.github/workflows/ci-deploy.yml)
+워크플로 파일: [`.github/workflows/ci.yml`](../.github/workflows/ci.yml)
 
-### 동작 흐름
-1. **PR / `main` 푸시 시 (`verify` 잡, `ubuntu-latest`)**:
-   - `frontend`: `npm ci && npm run build` (`tsc -b && vite build`)
-   - `backend`: `cargo test --locked`
-2. **`main` 머지/푸시 통과 후 (`deploy` 잡, `self-hosted` 홈서버)**:
-   - 기존 SQLite DB를 `/srv/users/hyojin/mealwiki-backups/pre-<sha>-<시각>.db`로 WAL-안전 백업
-   - `.env`, `data/`를 유지한 채 최신 코드 `rsync`
-   - `docker compose up -d --build` + `docker image prune -f`
-   - `http://127.0.0.1:9004/api/health` 최대 40초 헬스체크
-
-### 최초 1회 설정 (체크리스트)
-1. **로컬 Mac에서 워크플로 푸시 권한 갱신** *(OAuth 토큰에 `workflow` 스코프 필요)*:
-   ```bash
-   gh auth refresh -s workflow
-   git -C /Users/case/Documents/my-project/home-server/mealwiki push origin main
-   ```
-2. **홈서버(`hyojin`)에 Self-Hosted Runner 등록** *(외부 SSH 포트 개방 불필요)*:
-   - GitHub 저장소 → **Settings → Actions → Runners → New self-hosted runner (Linux x64)**
-   - 홈서버에 접속해 안내 명령을 실행하고, 라벨 지정 단계에서 **`home-server`** 추가
-   - 상시 서비스 등록:
-     ```bash
-     sudo ./svc.sh install hyojin
-     sudo ./svc.sh start
-     ```
-   - *(보안 원칙)* 저장소를 **Private**으로 유지하고, `deploy` 잡은 `push` to `main` / `workflow_dispatch`에서만 실행됩니다.
+- PR과 `main` 푸시 때 `ubuntu-latest`에서 실행됩니다.
+  - `frontend`: `npm ci && npm run build` (`tsc -b && vite build`)
+  - `backend`: `cargo test --locked`
+- 홈서버 배포는 Actions로 하지 않습니다. PR의 CI가 통과하고 `main`에 머지되면 위 2-A 절차로 수동 배포합니다.
 
 ---
 
