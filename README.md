@@ -53,13 +53,10 @@ curl -s http://127.0.0.1:9004/api/health
 ### Cloudflare Tunnel 연결
 - `mealwiki.wingcraft.co` → `HTTP` → `127.0.0.1:9004`
 
-### GitHub Actions 자동 배포 (`main` 머지 시 자동 실행)
-- 워크플로: [`.github/workflows/ci-deploy.yml`](.github/workflows/ci-deploy.yml)
-  - PR·`main` 푸시 시 `ubuntu-latest`에서 프론트엔드 빌드(`tsc -b && vite build`) + Rust `cargo test` 자동 검증
-  - `main`에 머지되면 홈서버의 Self-Hosted Runner(`labels: home-server`)가 `.env`·`data/`를 보존한 채 자동 백업 → `docker compose up -d --build` → `/api/health` 헬스체크까지 수행합니다 (외부 SSH 포트 개방 불필요).
-- 홈서버에 Self-Hosted Runner 최초 1회 등록:
-  1. GitHub 저장소 → **Settings → Actions → Runners → New self-hosted runner (Linux x64)**
-  2. 홈서버(`hyojin`)에서 안내 명령 실행 시 라벨에 **`home-server`** 추가 후 `sudo ./svc.sh install && sudo ./svc.sh start`로 상시 서비스 등록.
+### GitHub Actions CI (테스트만, 배포는 수동)
+- 워크플로: [`.github/workflows/ci.yml`](.github/workflows/ci.yml)
+  - PR·`main` 푸시 시 `ubuntu-latest`에서 프론트엔드 빌드(`tsc -b && vite build`) + Rust `cargo test`로 검증합니다.
+- 홈서버 배포는 자동으로 하지 않습니다. `main`에 머지한 뒤 [docs/SETUP-AND-DEPLOY.md](docs/SETUP-AND-DEPLOY.md)의 수동 배포 절차로 반영합니다.
 
 ---
 
@@ -114,4 +111,4 @@ python3 scripts/coupang_deeplinks.py --import-csv data/coupang-links.csv
 
 ## 6. 상세 Setup · 배포 · 운영 가이드
 
-로컬 실행, GitHub Actions Self-Hosted Runner 등록, `.env` 키 관리, Google Drive 암호화 백업·복구, 장애 대응 명령어는 [`docs/SETUP-AND-DEPLOY.md`](docs/SETUP-AND-DEPLOY.md)에 정리되어 있습니다.
+로컬 실행, 수동 배포, `.env` 키 관리, Google Drive 암호화 백업·복구, 장애 대응 명령어는 [`docs/SETUP-AND-DEPLOY.md`](docs/SETUP-AND-DEPLOY.md)에 정리되어 있습니다.
