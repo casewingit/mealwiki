@@ -41,6 +41,7 @@ services:
     volumes:
       - ./data:/app/data
       - ./config/affiliates.json:/app/config/affiliates.json:ro
+      - ./config/direction_c_affiliates.json:/app/config/direction_c_affiliates.json:ro
 
     deploy:
       resources:
