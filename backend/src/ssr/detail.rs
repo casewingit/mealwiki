@@ -1,4 +1,4 @@
-use super::home::{bars, card, peers};
+use super::home::{bars, card, comparison_bars, peers};
 use super::*;
 fn crumb(title: &str, path: &str, base: &str) -> V {
     json!({"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":brand("name"),"item":format!("{base}/")},{"@type":"ListItem","position":2,"name":title,"item":format!("{base}{path}")}]})
@@ -23,15 +23,14 @@ fn purchase(v: &V) -> String {
     }
     if c["live"] == true {
         return format!(
-            r#"<div class="mw-hero-actions"><a class="mw-btn-primary" href="{}" rel="sponsored noopener noreferrer" target="_blank">{} →</a></div><p class="mw-disclosure">쿠팡 파트너스 활동의 일환으로 일정액의 수수료를 제공받을 수 있습니다.</p>"#,
-            field(c, "url"),
-            field(c, "cta_label")
+            r#"<div class="mw-hero-actions"><a class="mw-btn-primary" href="{}" rel="sponsored noopener noreferrer" target="_blank">쿠팡에서 가격과 후기 보기 →</a></div><p class="mw-disclosure">쿠팡 파트너스 활동의 일환으로 일정액의 수수료를 제공받을 수 있습니다.</p>"#,
+            field(c, "url")
         );
     }
     format!(
         r#"<div class="mw-hero-actions" data-copy="{}"><span class="mw-btn-primary">쿠팡 검색어: {}</span></div><p class="mw-disclosure">쿠팡 파트너스 링크 연결 준비 중 / 현재는 비제휴 안내입니다.</p>"#,
         field(c, "search_keyword"),
-        field(c, "search_keyword")
+        field(v, "display_name")
     )
 }
 fn evidence(v: &V, cost: bool) -> String {
@@ -75,6 +74,7 @@ fn evidence(v: &V, cost: bool) -> String {
             text(v, keys[4]),
         );
     }
+    rows.push(("자료 확인일", esc(&DATA.api_synced_at)));
     if !cost {
         rows.extend([
             (
@@ -112,6 +112,9 @@ fn evidence(v: &V, cost: bool) -> String {
         s += &drawer(
             "원물 환산 근거",
             &kv(&[
+                ("비교 메뉴", label(v, "title")),
+                ("비교 유형", label(v, "type_label")),
+                ("가격 확인일", label(v, "cost_verified_at")),
                 ("매장 기준량", label(v, "store_serving")),
                 ("비교 원물", label(v, "home_raw_name")),
                 ("원물 단위 기준가", label(v, "home_pack_spec")),
@@ -189,67 +192,58 @@ fn evidence(v: &V, cost: bool) -> String {
 pub(super) fn item(v: &V, cost: bool, path: &str, base: &str) -> Page {
     let title = name(v);
     let caution = brand(if cost { "engine1" } else { "engine2" });
-    let mode = if cost {
-        "매장가 vs 원물 환산"
+    let (mode, tag, date_key) = if cost {
+        (
+            "사 먹는 값 vs 집밥",
+            "display_type_label",
+            "cost_verified_at",
+        )
     } else {
-        "PB 같은 공장 DB"
-    };
-    let tag = if cost {
-        field(v, "type_label")
-    } else {
-        field(v, "pb_brand")
-    };
-    let date = if cost {
-        field(v, "cost_verified_at")
-    } else {
-        field(v, "api_synced_at")
+        ("마트 상품 공장", "pb_brand", "api_synced_at")
     };
     let headline = if cost {
         format!(
-            "{} <mark>약 {}% 절감</mark>",
-            field(v, "home_raw_name"),
+            "집에서 먹으면 {}원 <mark>약 {}% 절약</mark>",
+            format_krw(v["home_unit_cost_krw"].as_i64().unwrap_or_default() as i32),
             v["savings_pct"]
         )
     } else {
-        format!("<mark>=</mark> {}", field(v, "manufacturer"))
+        factory_line(v)
     };
-    let comp = if cost {
+    let comparison = if cost {
         format!(
-            "{}{}",
+            "<p>{}</p>{}{}",
+            field(v, "home_short_label"),
             bars(v),
             if v["cost_stale_warning"] == true {
-                "<strong>이전 기준가 / 검수 후 180일 초과 또는 기준일 없음</strong>"
+                "<strong>예전에 확인한 값이에요. 지금 가격과 다를 수 있어요.</strong>"
             } else {
                 ""
             }
         )
     } else {
-        let mut t = format!(
-            "<p>같은 공장 품목 / {}</p><small>{}</small>",
-            if peers(v, 2).is_empty() {
-                "대표 품목 미확인".into()
-            } else {
-                peers(v, 2)
-            },
-            field(v, "price_caveat")
-        );
+        let mut note = peer_note(v, "에서 만들어요");
         if v["savings_visible"] == true {
-            t += &format!(" <mark>기준가 {}% 절감</mark>", v["savings_pct"]);
+            if let (Some(nb), Some(pb)) = (
+                v["nb_baseline_price_100"].as_f64(),
+                v["pb_price_100"].as_f64(),
+            ) {
+                note += &comparison_bars("비교 상품", nb, "마트 상품", pb);
+                note += &format!("<mark>약 {}% 절약</mark>", v["savings_pct"]);
+                if v["price_age_days"].as_i64().is_some_and(|d| d >= 90) {
+                    note += "<small>지금 가격과 다를 수 있어요.</small>";
+                }
+            }
         }
-        t
+        note
     };
     let mut body = format!(
-        r##"<nav class="mw-crumb"><a href="/">홈</a> / {mode}</nav><section class="mw-hero-box"><div class="mw-hero-top"><span class="mw-soft-pill">{tag}</span><small>기준 스냅샷 {date}</small></div><h1 class="mw-hero-product">{}</h1><p class="mw-hero-big">{headline}</p>{comp}<p class="mw-hero-caveat">{caution}</p>{}<div class="mw-trust-seal"><strong>식약처 등록 확인 / {}</strong><a href="#evidence">근거 서랍 보기 ↓</a></div></section><section><div class="mw-block-head"><h2>함께 대조해 보세요</h2></div><div class="mw-card-grid">"##,
-        esc(title),
+        r##"<nav class="mw-crumb"><a href="/">홈</a> / {mode}</nav><section class="mw-hero-box"><div class="mw-hero-top"><span class="mw-soft-pill">{}</span><small>{} 확인</small></div><p class="mw-hero-product">{}</p><h1 class="mw-hero-big">{headline}</h1>{comparison}<p class="mw-hero-caveat">{caution}</p>{}<div class="mw-trust-seal"><strong>식약처 확인 / {}</strong><a href="#evidence">공식 근거 보기 ↓</a></div></section><section><div class="mw-block-head"><h2>함께 비교해 보세요</h2></div><div class="mw-card-grid">"##,
+        field(v, tag),
+        month(text(v, date_key)),
+        field(v, "display_name"),
         purchase(v),
-        label(
-            v,
-            if cost {
-                "mfds_manufacturer"
-            } else {
-                "manufacturer"
-            }
-        )
+        field(v, "display_factory")
     );
     for r in array(&v["related"]) {
         body += &card(r);
@@ -280,14 +274,35 @@ pub(super) fn item(v: &V, cost: bool, path: &str, base: &str) -> Page {
     }
     body += &drawer("자주 묻는 질문", &faq);
     body += "</section>";
-    let desc = if cost {
-        format!(
-            "매장가 {}원 / 원물 환산 {}원. {caution}",
-            v["store_price_krw"], v["home_unit_cost_krw"]
+    let (official, maker, report, category) = if cost {
+        (
+            "mfds_product_name",
+            "mfds_manufacturer",
+            "mfds_report_no",
+            text(v, "type_label"),
         )
     } else {
-        format!("제조원 {}. {caution}", text(v, "manufacturer"))
+        ("product_name", "manufacturer", "report_no", "PB")
     };
+    let number = text(v, report);
+    let report_label = if number.is_empty() {
+        String::new()
+    } else {
+        format!(" / 품목보고번호 {number}")
+    };
+    let desc = format!(
+        "{title} / {category}. {} / 제조원 {}{report_label}. {}",
+        text(v, official),
+        text(v, maker),
+        if cost {
+            format!(
+                "매장가 {}원 / 원물 환산 {}원",
+                v["store_price_krw"], v["home_unit_cost_krw"]
+            )
+        } else {
+            "동일 공장 ≠ 동일 레시피".into()
+        }
+    );
     Page {
         title: title.into(),
         desc: desc.clone(),
@@ -307,13 +322,34 @@ pub(super) fn factory(v: &V, path: &str, base: &str) -> Page {
         title,
         items.len()
     );
-    let mut body=format!("<nav class=\"mw-crumb\"><a href=\"/?tab=pb\">PB 같은 공장 DB</a> / 제조공장</nav><section class=\"mw-hero-box\"><small>공장 대조 기록</small><h1>{}</h1><p>{}</p>{}<p>{}</p></section><h2 class=\"mw-block-head\">이 공장의 PB {}건</h2><div class=\"mw-card-grid\">",esc(title),brand("engine2"),kv(&[("인허가번호",label(v,"lcns_no")),("제조국",label(v,"origin_country")),("HACCP 기록",v["haccp_count"].as_u64().map(|n|format!("{n}건")).unwrap_or_else(||"미확인".into()))]),peers(v,6),items.len());
+    let mut body = format!(
+        r#"<nav class="mw-crumb"><a href="/?tab=pb">마트 상품 공장</a> / 제조공장</nav><section class="mw-hero-box"><h1>{}</h1><p>{}</p><p>{}</p></section><h2 class="mw-block-head">이 공장에서 만드는 마트 상품 {}개</h2><div class="mw-card-grid">"#,
+        field(v, "display_factory"),
+        esc(title),
+        brand("engine2"),
+        items.len()
+    );
     let mut list = vec![];
     for (i, r) in items.iter().enumerate() {
         body += &card(r);
         list.push(json!({"@type":"ListItem","position":i+1,"url":format!("{base}{}",item_path(r)),"name":name(r)}));
     }
     body += "</div>";
+    body += &drawer(
+        "공장 등록 근거",
+        &kv(&[
+            ("인허가번호", label(v, "lcns_no")),
+            ("제조국", label(v, "origin_country")),
+            (
+                "HACCP 기록",
+                v["haccp_count"]
+                    .as_u64()
+                    .map(|n| format!("{n}건"))
+                    .unwrap_or_else(|| "미확인".into()),
+            ),
+            ("동일 공장 NB 품목", peers(v, usize::MAX)),
+        ]),
+    );
     Page {
         title: title.into(),
         desc,

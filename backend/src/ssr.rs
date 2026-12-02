@@ -34,6 +34,33 @@ fn name(v: &V) -> &str {
         .or(v["product_name"].as_str())
         .unwrap_or("")
 }
+fn month(date: &str) -> String {
+    chrono::NaiveDate::parse_from_str(date, "%Y-%m-%d")
+        .map(|d| d.format("%Y-%m").to_string())
+        .unwrap_or_default()
+}
+fn factory_line(v: &V) -> String {
+    format!(
+        r#"<span class="mw-eq-op">=</span>&nbsp;{}"#,
+        field(v, "display_factory")
+    )
+}
+fn peer_note(v: &V, ending: &str) -> String {
+    let peer = text(v, "display_peer");
+    if peer.is_empty() {
+        return String::new();
+    }
+    let consonant = peer
+        .chars()
+        .last()
+        .map(|ch| ch as u32)
+        .is_some_and(|n| (0xac00..=0xd7a3).contains(&n) && (n - 0xac00) % 28 != 0);
+    format!(
+        "<small>{}{} 같은 곳{ending}</small>",
+        esc(peer),
+        if consonant { "과" } else { "와" }
+    )
+}
 fn item_path(v: &V) -> String {
     format!(
         "/{}/{}",
@@ -74,7 +101,7 @@ fn document(p: Page, path: &str, base: &str, template: &str) -> String {
         esc(base)
     );
     let body = format!(
-        r#"<div id="root"><div class="dc-page"><header class="mw-header"><div class="mw-wrap mw-header-bar"><a class="mw-brand-mark" href="/"><span class="mw-brand-icon">M</span>{}<span class="mw-brand-tag">먹거리 대조소</span></a><nav aria-label="주 메뉴"><a class="mw-nav-link" href="/">홈</a><a class="mw-nav-link" href="/methodology">데이터 기준</a><a class="mw-nav-link" href="/about">소개</a></nav></div></header><main class="mw-wrap" tabindex="-1">{}</main><footer class="mw-footer"><div class="mw-wrap mw-footer-inner"><strong>{} / {}</strong><nav aria-label="이용 안내"><a href="/about">소개</a> <a href="/methodology">데이터 기준</a> <a href="/privacy">개인정보처리방침</a> <a href="/terms">이용약관</a></nav></div></footer></div></div>"#,
+        r#"<div id="root"><div class="dc-page"><header class="mw-header"><div class="mw-wrap mw-header-bar"><a class="mw-brand-mark" href="/"><span class="mw-brand-icon">M</span>{}<span class="mw-brand-tag">먹거리 가격, 공장 찾기</span></a><nav aria-label="주 메뉴"><a class="mw-nav-link" href="/">홈</a><a class="mw-nav-link" href="/methodology">데이터 기준</a><a class="mw-nav-link" href="/about">소개</a></nav></div></header><main class="mw-wrap" tabindex="-1">{}</main><footer class="mw-footer"><div class="mw-wrap mw-footer-inner"><strong>{} / {}</strong><nav aria-label="이용 안내"><a href="/about">소개</a> <a href="/methodology">데이터 기준</a> <a href="/privacy">개인정보처리방침</a> <a href="/terms">이용약관</a></nav></div></footer></div></div>"#,
         brand("name"),
         p.body,
         brand("name"),
@@ -151,7 +178,7 @@ pub async fn sitemap(State(s): State<Arc<AppState>>) -> impl IntoResponse {
 pub async fn llms(State(s): State<Arc<AppState>>) -> String {
     let b = &s.cfg.public_base_url;
     let mut out = format!(
-        "# {}\n\n> {}\n\n임의 레시피를 추정하지 않습니다. {}. {}.\n\n## 갱신 기준\n",
+        "# {}\n\n> {}\n\n동일 공장 ≠ 동일 레시피. 임의 레시피를 추정하지 않습니다. {}. {}.\n\n## 갱신 기준\n",
         brand("name"),
         brand("tagline"),
         brand("engine1"),
@@ -162,7 +189,15 @@ pub async fn llms(State(s): State<Arc<AppState>>) -> String {
     }
     out += "\n## 원물 환산\n";
     for v in &DATA.costs {
-        out += &format!("- [{}]({b}{})\n", name(v), item_path(v));
+        out += &format!(
+            "- [{}]({b}{}) / {} / {} / {} / {}\n",
+            name(v),
+            item_path(v),
+            text(v, "type_label"),
+            text(v, "mfds_product_name"),
+            text(v, "mfds_manufacturer"),
+            text(v, "mfds_report_no")
+        );
     }
     out += "\n## 대표 PB와 공장\n";
     for v in DATA
@@ -172,11 +207,12 @@ pub async fn llms(State(s): State<Arc<AppState>>) -> String {
         .take(12)
     {
         out += &format!(
-            "- [{}]({b}{}) / [{}]({b}/factory/{})\n",
+            "- [{}]({b}{}) / [{}]({b}/factory/{}) / {}\n",
             name(v),
             item_path(v),
             text(v, "manufacturer"),
-            text(v, "factory_key")
+            text(v, "factory_key"),
+            text(v, "report_no")
         );
     }
     out

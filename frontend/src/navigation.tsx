@@ -9,7 +9,7 @@ function CopyKeyword({keyword}: {keyword: string}) {
   async function copy() {
     try {
       await navigator.clipboard.writeText(keyword);
-      setMessage(`복사했습니다: ${keyword}`);
+      setMessage('검색어를 복사했어요. 쿠팡 검색창에 붙여 넣으세요.');
     } catch { setMessage(`이 검색어를 선택해 복사하세요: ${keyword}`); }
   }
   return <><button className="mw-btn-primary" onClick={copy}>쿠팡 검색용 상품명 복사</button><span role="status">{message}</span></>;

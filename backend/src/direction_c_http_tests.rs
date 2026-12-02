@@ -131,3 +131,88 @@ async fn v2_filters_detail_factory_and_real_404() {
     state.pool.close().await;
     std::fs::remove_file(db).unwrap();
 }
+
+#[tokio::test]
+async fn friendly_headlines_keep_verifiable_originals_in_the_document() {
+    let (app, state, db) = test_app().await;
+    for (path, headline, official, maker, id) in [
+        (
+            "/pb/gomgom-19860379001263",
+            "파스퇴르 공장",
+            "gomgom(곰곰) 프리바이오틱스 건강한 우유",
+            "롯데웰푸드(주)파스퇴르공장",
+            "19860379001263",
+        ),
+        (
+            "/cost/momstouch-cajun-fries",
+            "집에서 먹으면 550원",
+            "케이준 후라이-1000008941",
+            "MCCAIN FOODS USA, INC.",
+            "",
+        ),
+    ] {
+        let (_, html) = read_page(&app, path).await;
+        let (head, body) = html.split_once("</head>").unwrap();
+        let first = body
+            .split_once("class=\"mw-hero-box\"")
+            .unwrap()
+            .1
+            .split_once("</section>")
+            .unwrap()
+            .0;
+        let evidence = body.split_once("id=\"evidence\"").unwrap().1;
+        assert!(first.contains(headline));
+        assert!(
+            !first.contains("<mark>=")
+                && !first.contains("기준가 미검수")
+                && !first.contains(maker)
+        );
+        let ld = head.split_once("application/ld+json\">").unwrap().1;
+        let meta = head
+            .split_once("name=\"description\" content=\"")
+            .unwrap()
+            .1
+            .split_once('"')
+            .unwrap()
+            .0;
+        for original in [official, maker, id].into_iter().filter(|s| !s.is_empty()) {
+            for layer in [evidence, meta, ld] {
+                assert!(layer.contains(original), "{path}: {original}");
+            }
+        }
+    }
+    drop(app);
+    state.pool.close().await;
+    std::fs::remove_file(db).unwrap();
+}
+#[test]
+fn display_names_are_searchable_alongside_the_registration_names() {
+    use crate::direction_c::{Filters, DATA};
+    for query in [
+        "파스퇴르 공장",
+        "파스퇴르 후레쉬우유",
+        "롯데웰푸드(주)파스퇴르공장",
+    ] {
+        assert!(
+            DATA.pb(&Filters {
+                q: query.into(),
+                ..Default::default()
+            })["total"]
+                .as_u64()
+                .unwrap()
+                > 0
+        );
+    }
+    for query in [
+        "맘스터치 케이준 감자튀김",
+        "미국 맥케인 감자튀김 2kg 기준",
+        "MCCAIN FOODS USA",
+    ] {
+        assert!(!DATA
+            .costs(&Filters {
+                q: query.into(),
+                ..Default::default()
+            })
+            .is_empty());
+    }
+}

@@ -88,6 +88,10 @@ impl Catalog {
                     r,
                     &f.q,
                     &[
+                        "display_name",
+                        "display_factory",
+                        "home_short_label",
+                        "display_type_label",
                         "title",
                         "store_brand",
                         "home_raw_name",
@@ -111,6 +115,9 @@ impl Catalog {
                     r,
                     &f.q,
                     &[
+                        "display_name",
+                        "display_factory",
+                        "display_peer",
                         "product_name",
                         "pb_brand",
                         "manufacturer",
