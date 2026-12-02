@@ -60,7 +60,7 @@ jobs:
     name: Deploy to Home Server (127.0.0.1:9004)
     needs: verify
     # Security: ONLY deploy after merge/push to main (or manual dispatch), never on untrusted PRs
-    if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch'
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
     runs-on: [self-hosted, linux, home-server]
     steps:
       - name: Checkout main
@@ -85,15 +85,26 @@ jobs:
             find "$BACKUP_DIR" -maxdepth 1 -type f -name 'pre-*.db' -mtime +14 -delete || true
           fi
 
-          # Preserve server-managed .env, data/, and customized config/affiliates.json
+          # Preserve server-managed .env, data/, and both partner maps
           rsync -a --delete \
             --exclude='.git/' \
             --exclude='.env' \
-            --exclude='data/' \
+            --exclude='/data/' \
+            --exclude='config/affiliates.json' \
+            --exclude='config/direction_c_affiliates.json' \
+            --exclude='.local/' \
+            --exclude='.pi/' \
             --exclude='frontend/node_modules/' \
             --exclude='frontend/dist/' \
             --exclude='backend/target/' \
             ./ "$DEPLOY_DIR/"
+
+          mkdir -p "$DEPLOY_DIR/config"
+          for name in affiliates.json direction_c_affiliates.json; do
+            if [ ! -f "$DEPLOY_DIR/config/$name" ]; then
+              cp "./config/$name" "$DEPLOY_DIR/config/$name"
+            fi
+          done
 
           # Ensure .env exists with a persistent random AUTH_PEPPER on first deploy
           if [ ! -f "$DEPLOY_DIR/.env" ]; then

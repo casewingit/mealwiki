@@ -44,28 +44,8 @@ cd ../backend && cargo test --locked
 
 ## 2. 홈서버 배포 절차 (수동 / 초기 배포)
 
-### A. 로컬 Mac에서 아카이브 전송 후 배포 (현재 방식)
-```bash
-# 1. 로컬 Mac에서 최신 커밋 패키징 & 전송
-git -C /Users/case/Documents/my-project/home-server/mealwiki archive --format=tar.gz -o /tmp/mealwiki-deploy.tar.gz HEAD
-scp /tmp/mealwiki-deploy.tar.gz home-server:/tmp/mealwiki-deploy.tar.gz
-
-# 2. 홈서버 배포 및 헬스체크
-ssh home-server 'set -euo pipefail
-mkdir -p /srv/users/hyojin/mealwiki/data
-tar -xzf /tmp/mealwiki-deploy.tar.gz -C /srv/users/hyojin/mealwiki
-rm -f /tmp/mealwiki-deploy.tar.gz
-cd /srv/users/hyojin/mealwiki
-if [ ! -f .env ]; then
-  cp .env.example .env
-  pepper="$(openssl rand -hex 32)"
-  sed -i "s|^AUTH_PEPPER=.*|AUTH_PEPPER=${pepper}|" .env
-  chmod 600 .env
-fi
-docker compose up -d --build
-curl -fsS http://127.0.0.1:9004/api/health
-'
-```
+### A. 최초 배포와 수동 실행
+운영자의 배포 승인 후, 저장소 Actions에서 `CI & Deploy to Home Server`를 선택하고 `main`으로 수동 실행합니다. 아래 3절의 검증, 파일 보존 및 최초 시드 절차를 그대로 사용합니다. 기존 서버 폴더에 저장소 아카이브를 바로 풀면 제휴 설정을 덮어쓸 수 있으므로 사용하지 않습니다.
 
 ### B. Cloudflare Tunnel 라우팅 확인
 - Cloudflare 대시보드 → **Tunnels → `home-server` → Public Hostname**:
@@ -87,16 +67,12 @@ curl -fsS http://127.0.0.1:9004/api/health
    - `backend`: `cargo test --locked`
 2. **`main` 머지/푸시 통과 후 (`deploy` 잡, `self-hosted` 홈서버)**:
    - 기존 SQLite DB를 `/srv/users/hyojin/mealwiki-backups/pre-<sha>-<시각>.db`로 WAL-안전 백업
-   - `.env`, `data/`를 유지한 채 최신 코드 `rsync`
+   - `.env`, 루트 `data/` 및 두 제휴 설정 파일을 유지한 채 최신 코드 `rsync`
    - `docker compose up -d --build` + `docker image prune -f`
    - `http://127.0.0.1:9004/api/health` 최대 40초 헬스체크
 
 ### 최초 1회 설정 (체크리스트)
-1. **로컬 Mac에서 워크플로 푸시 권한 갱신** *(OAuth 토큰에 `workflow` 스코프 필요)*:
-   ```bash
-   gh auth refresh -s workflow
-   git -C /Users/case/Documents/my-project/home-server/mealwiki push origin main
-   ```
+1. **저장소 관리자**: `main` 보호 규칙과 워크플로 변경 권한을 확인합니다. 푸시는 자동 배포로 연결되므로 러너 설정을 시험하려고 `main`에 푸시하지 않습니다.
 2. **홈서버(`hyojin`)에 Self-Hosted Runner 등록** *(외부 SSH 포트 개방 불필요)*:
    - GitHub 저장소 → **Settings → Actions → Runners → New self-hosted runner (Linux x64)**
    - 홈서버에 접속해 안내 명령을 실행하고, 라벨 지정 단계에서 **`home-server`** 추가
@@ -105,7 +81,7 @@ curl -fsS http://127.0.0.1:9004/api/health
      sudo ./svc.sh install hyojin
      sudo ./svc.sh start
      ```
-   - *(보안 원칙)* 저장소를 **Private**으로 유지하고, `deploy` 잡은 `push` to `main` / `workflow_dispatch`에서만 실행됩니다.
+   - *(보안 원칙)* Public 저장소이므로 `.env`, 비밀값, 개인 로컬 경로를 커밋하지 않습니다. `deploy`는 `main` 푸시 또는 `main`에서의 수동 실행만 허용하며 PR 검증은 GitHub 호스팅 러너에서 실행합니다.
 
 ---
 
@@ -136,7 +112,11 @@ ssh home-server "cd /srv/users/hyojin/mealwiki && docker compose up -d"
 
 ---
 
-## 5. 쿠팡 파트너스 링크 관리 (`config/affiliates.json`)
+## 5. 쿠팡 파트너스 링크 관리
+
+기존 계산기는 `config/affiliates.json`, 가격 비교와 공장 페이지는 `config/direction_c_affiliates.json`을 사용합니다. 배포 시 두 파일을 `rsync`에서 제외하고, 각각 서버에 없을 때만 저장소 사본으로 초기화합니다. 새 매핑은 `costs`와 `pb_items`의 상품별 슬롯으로 관리합니다. 연결 승인 후 유효한 파트너스 URL을 입력하고 `pending_partner_link` 상태를 해제하면 구매 링크와 수수료 고지가 표시됩니다. 연결 전에는 검색어 복사만 제공합니다.
+
+기존 계산기 설정:
 
 - 위치: `/srv/users/hyojin/mealwiki/config/affiliates.json`
 - **제자리 수정(`nano` 등)** 시 매 요청마다 다시 읽으므로 **재빌드/재시작 없이 즉시 반영**됩니다.
@@ -154,7 +134,7 @@ ssh home-server "cd /srv/users/hyojin/mealwiki && docker compose up -d"
 
 ## 6. DB 백업 & 복구 (`db-backup` 통합 허브 연동)
 
-- `mealwiki.db`는 `/Users/case/Documents/my-project/home-server/db-backup` 컨테이너가 매일 새벽 `04:00 KST`에:
+- `mealwiki.db`는 홈서버 `db-backup` 컨테이너가 매일 새벽 `04:00 KST`에:
   1. `sqlite3 .backup` 온라인 스냅샷 → `PRAGMA integrity_check` 검증
   2. `age` 공개키 종단간 암호화 (비밀키는 개인 맥북 오프라인 보관)
   3. 로컬 7일 보관 + **Google Drive(`drive.file` 최소 권한) 30일 자동 복제**
