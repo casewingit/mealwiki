@@ -35,7 +35,7 @@ export function Header({
                 밀위키 <span className="font-semibold text-[var(--mw-brand)]">MealWiki</span>
               </span>
               <span className="hidden text-xs text-[var(--mw-muted)] sm:block">
-                밀프랩 계산기 · 밀키트 비교 · 요리가계부
+                밀프랩 계산기 / 밀키트 비교 / 요리가계부
               </span>
             </span>
           </button>
@@ -69,7 +69,7 @@ export function Header({
           <button
             type="button"
             onClick={onOpenPrivacy}
-            title="보안 · 개인정보 보호 원칙"
+            title="보안 / 개인정보 보호 원칙"
             className="hidden items-center gap-1 rounded-lg px-2.5 py-2 text-xs font-semibold text-[var(--mw-muted)] hover:bg-[var(--mw-wash)] hover:text-[var(--mw-ink)] md:inline-flex"
           >
             <ShieldCheck className="h-4 w-4 text-[var(--mw-brand)]" />

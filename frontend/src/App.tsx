@@ -282,7 +282,7 @@ export default function App() {
     : localBudget;
 
   function handleSelectTab(tab: ActiveTab) {
-    if (tab === "calculator") navigate("/", "calculator");
+    if (tab === "calculator") navigate("/calculator", "calculator");
     else if (tab === "ledger") navigate("/ledger", "ledger");
     else navigate("/menus", "menus");
   }
@@ -420,7 +420,7 @@ export default function App() {
     setBudgetKrw(plan.budget_krw);
     setItems(plan.items);
     setOwnedIds(plan.owned_ingredient_ids);
-    navigate("/", "calculator");
+    navigate("/calculator", "calculator");
     showToast(`"${plan.title}" 플랜을 불러왔어요.`);
   }
 
@@ -520,7 +520,7 @@ export default function App() {
                 <p className="text-base font-extrabold text-[var(--mw-ink)]">{shareLoadError}</p>
                 <button
                   type="button"
-                  onClick={() => navigate("/", "calculator")}
+                  onClick={() => navigate("/calculator", "calculator")}
                   className="mw-btn-primary"
                 >
                   밀프랩 계산기로 이동
@@ -535,10 +535,10 @@ export default function App() {
                   setBudgetKrw(snap.budget_krw);
                   setItems(snap.items);
                   setOwnedIds(snap.owned_ingredient_ids);
-                  navigate("/", "calculator");
+                  navigate("/calculator", "calculator");
                   showToast(`"${snap.title}" 장보기 리스트를 불러왔어요.`);
                 }}
-                onGoHome={() => navigate("/", "calculator")}
+                onGoHome={() => navigate("/calculator", "calculator")}
               />
             ) : (
               <div className="mw-surface grid min-h-[260px] place-items-center p-8 text-sm text-[var(--mw-muted)]">
@@ -607,7 +607,7 @@ export default function App() {
             onCalculateWithMenu={(menuId, servings) => {
               setItems([{ menu_id: menuId, servings }]);
               setOwnedIds([]);
-              navigate("/", "calculator");
+              navigate("/calculator", "calculator");
               showToast("선택한 메뉴로 5끼 장보기 계산을 시작합니다!");
             }}
           />
@@ -617,7 +617,7 @@ export default function App() {
       <footer className="mt-12 border-t border-[var(--mw-line)] bg-[var(--mw-wash-2)]">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-6 text-xs text-[var(--mw-muted)] sm:px-6">
           <div>
-            <strong className="text-[var(--mw-ink)]">밀위키 · MealWiki</strong>{" "}
+            <strong className="text-[var(--mw-ink)]">밀위키 / MealWiki</strong>{" "}
             <span>(mealwiki.wingcraft.co)</span>
             {bootstrap && (
               <p className="mt-1">{bootstrap.affiliates.coupang_disclosure}</p>
@@ -629,7 +629,7 @@ export default function App() {
               onClick={() => setPolicyModalOpen(true)}
               className="hover:text-[var(--mw-ink)] hover:underline"
             >
-              개인정보처리방침 · 보안 원칙
+              개인정보처리방침 / 보안 원칙
             </button>
             <a
               href="https://tripwiki.wingcraft.co"

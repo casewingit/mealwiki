@@ -132,7 +132,7 @@ export function CalculatorView({
   const overBudget = calculation ? remaining < 0 : false;
 
   // Group shopping list by category
-  const categories = ["단백질", "채소", "주식·면", "양념·소스"];
+  const categories = ["단백질", "채소", "주식, 면", "양념, 소스"];
   const groupedShopping = categories
     .map((cat) => ({
       category: cat,
@@ -187,14 +187,14 @@ export function CalculatorView({
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="max-w-2xl">
             <p className="text-xs font-extrabold tracking-wide text-[var(--mw-brand)]">
-              로그인 없이 3초 계산 · 자취생·주부 식비 방어 도구
+              로그인 없이 3초 계산 / 자취생, 주부 식비 방어 도구
             </p>
             <h1 className="mt-1 text-2xl font-extrabold leading-tight tracking-tight text-[var(--mw-ink)] sm:text-4xl">
               몇 끼 만들지 고르면,
               <br className="sm:hidden" /> 쿠팡 장보기 팩과 밀키트를 한눈에
             </h1>
             <p className="mt-2 text-sm text-[var(--mw-muted)] sm:text-base">
-              재료 그램 수를 실제 판매 단위(500g·1kg 팩) 최저가 조합으로 자동 환산하고, 같은 메뉴
+              재료 그램 수를 실제 판매 단위(500g, 1kg 팩) 최저가 조합으로 자동 환산하고, 같은 메뉴
               밀키트 가격과 나란히 비교해 드립니다.
             </p>
           </div>
@@ -207,7 +207,7 @@ export function CalculatorView({
               className="mw-btn-soft"
             >
               <Share2 className="h-4 w-4 text-[var(--mw-brand)]" />
-              카톡 · 링크 공유
+              카톡 / 링크 공유
             </button>
             <button
               type="button"
@@ -283,7 +283,7 @@ export function CalculatorView({
         {/* Left: Plan Controls */}
         <div className="mw-surface space-y-5 p-5 sm:p-6 lg:col-span-5">
           <div className="flex items-center justify-between">
-            <h2 className="text-base font-extrabold text-[var(--mw-ink)]">1. 인원 · 예산 설정</h2>
+            <h2 className="text-base font-extrabold text-[var(--mw-ink)]">1. 인원 / 예산 설정</h2>
             <span className="text-xs font-semibold text-[var(--mw-muted)]">
               여러 메뉴를 섞으면 공통 재료를 자동 합산!
             </span>
@@ -370,7 +370,7 @@ export function CalculatorView({
                         {menu.name}
                       </p>
                       <p className="text-[11.5px] text-[var(--mw-muted)]">
-                        조리 약 {menu.cook_time_min}분 · 1인분 {menu.kcal_per_serving}kcal · 단백질{" "}
+                        조리 약 {menu.cook_time_min}분 / 1인분 {menu.kcal_per_serving}kcal / 단백질{" "}
                         {menu.protein_g_per_serving}g
                       </p>
                     </div>
@@ -419,7 +419,7 @@ export function CalculatorView({
               >
                 {bootstrap.menus.map((m) => (
                   <option key={m.id} value={m.id}>
-                    {m.name} ({m.tags.slice(0, 2).join("·")})
+                    {m.name} ({m.tags.slice(0, 2).join(", ")})
                   </option>
                 ))}
               </select>
@@ -509,14 +509,14 @@ export function CalculatorView({
                       <strong className="rounded bg-white px-1.5 py-0.5 text-[var(--mw-brand)]">
                         {deliverySavePct}% 절약
                       </strong>{" "}
-                      · 평균 1끼 약 {avgKcal}kcal · 단백질 {avgProtein}g
+                      / 평균 1끼 약 {avgKcal}kcal / 단백질 {avgProtein}g
                     </p>
                     <p className="mt-1 text-lg font-extrabold text-[var(--mw-ink)]">
                       총{" "}
                       <span className="tabular-nums text-[var(--mw-brand)]">
                         {formatKrw(Math.max(0, calculation.savings_vs_delivery))}
                       </span>{" "}
-                      절약 · {savingsMetaphor(calculation.savings_vs_delivery)}
+                      절약 / {savingsMetaphor(calculation.savings_vs_delivery)}
                     </p>
                   </div>
                   <div className="flex items-center gap-2">
@@ -843,7 +843,7 @@ export function CalculatorView({
                           {cmp.menu_name}
                         </h3>
                         <p className="text-xs text-[var(--mw-muted)]">
-                          {cmp.servings}끼 기준 비교 · 배달 시 약{" "}
+                          {cmp.servings}끼 기준 비교 / 배달 시 약{" "}
                           {formatKrw(cmp.delivery_estimated_total)}
                         </p>
                       </div>
@@ -872,7 +872,7 @@ export function CalculatorView({
                               • 총 재료비(비중): <strong>{formatKrw(cmp.diy_estimated_total)}</strong>
                             </li>
                             <li>• 조리 시간: 한 번에 약 {cmp.diy_cook_time_min}분</li>
-                            <li>• 장점: 압도적 가성비, 간·단백질 양 조절 자유</li>
+                            <li>• 장점: 압도적 가성비, 간, 단백질 양 조절 자유</li>
                           </ul>
                         </div>
                         <button
@@ -902,7 +902,7 @@ export function CalculatorView({
                               {formatKrw(cmp.mealkit_total_price)})
                             </li>
                             <li>• 조리 시간: 약 {cmp.mealkit_cook_time_min}분 컷</li>
-                            <li>• 장점: 재료 손질·남은 야채 걱정 0%</li>
+                            <li>• 장점: 재료 손질, 남은 야채 걱정 0%</li>
                           </ul>
                         </div>
                         <div className="mt-4 flex items-center gap-2">
@@ -941,7 +941,7 @@ export function CalculatorView({
           <summary className="flex list-none items-center justify-between gap-2 text-sm font-extrabold text-[var(--mw-ink)]">
             <span className="flex items-center gap-2">
               <Refrigerator className="h-4 w-4 text-[var(--mw-brand)]" />
-              선택한 메뉴 소분 · 보관 · 조리 꿀팁 펼쳐보기 ({items.length}종)
+              선택한 메뉴 소분 / 보관 / 조리 꿀팁 펼쳐보기 ({items.length}종)
             </span>
             <span className="text-xs font-semibold text-[var(--mw-brand)] group-open:hidden">
               펼치기
@@ -987,7 +987,7 @@ export function CalculatorView({
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--mw-line)] bg-[var(--mw-wash-2)] px-5 py-4 text-xs text-[var(--mw-muted)]">
         <span className="flex items-center gap-2">
           <Sparkles className="h-4 w-4 text-[var(--mw-brand)]" />
-          영양 정보(칼로리·단백질)는 식품안전나라 표준 영양성분 기준 참고치이며, 실제 브랜드·조리법에
+          영양 정보(칼로리, 단백질)는 식품안전나라 표준 영양성분 기준 참고치이며, 실제 브랜드, 조리법에
           따라 달라질 수 있습니다.
         </span>
       </div>

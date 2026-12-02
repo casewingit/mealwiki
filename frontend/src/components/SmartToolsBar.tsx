@@ -241,7 +241,7 @@ export function SmartToolsBar({
                     </h4>
                     <p className="mt-1 text-xs text-[var(--mw-muted)]">{plan.reason}</p>
                     <p className="mt-2 tabular-nums text-xs font-bold text-[var(--mw-body)]">
-                      총 장보기 {formatKrw(plan.total_diy_cost)} · 배달 대비{" "}
+                      총 장보기 {formatKrw(plan.total_diy_cost)} / 배달 대비{" "}
                       <span className="text-[var(--mw-brand)]">
                         {formatKrw(Math.max(0, plan.savings_vs_delivery))} 절약
                       </span>

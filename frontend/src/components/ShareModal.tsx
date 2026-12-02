@@ -119,7 +119,7 @@ export function ShareModal({
       menuLine,
       "",
       `💰 직접 장보기: ${formatKrw(calculation.total_diy_cost)} (1끼 ${formatKrw(calculation.diy_per_serving)})`,
-      `📦 밀키트 대비 ${formatKrw(Math.max(0, calculation.savings_vs_mealkit))} 절약 · 배달 대비 ${formatKrw(Math.max(0, calculation.savings_vs_delivery))} 절약 (${savingsMetaphor(calculation.savings_vs_delivery)})`,
+      `📦 밀키트 대비 ${formatKrw(Math.max(0, calculation.savings_vs_mealkit))} 절약 / 배달 대비 ${formatKrw(Math.max(0, calculation.savings_vs_delivery))} 절약 (${savingsMetaphor(calculation.savings_vs_delivery)})`,
       "",
       "🛒 살 재료 목록:",
       buyLines || "- 집에 있는 재료로 해결 가능!",
@@ -156,7 +156,7 @@ export function ShareModal({
         objectType: "feed",
         content: {
           title: title.trim() || defaultTitle,
-          description: `총 ${calculation.total_servings}끼 · 직접 장보기 ${formatKrw(calculation.total_diy_cost)} (1끼 ${formatKrw(calculation.diy_per_serving)}) · 배달 대비 ${formatKrw(Math.max(0, calculation.savings_vs_delivery))} 절약`,
+          description: `총 ${calculation.total_servings}끼 / 직접 장보기 ${formatKrw(calculation.total_diy_cost)} (1끼 ${formatKrw(calculation.diy_per_serving)}) / 배달 대비 ${formatKrw(Math.max(0, calculation.savings_vs_delivery))} 절약`,
           imageUrl: `${window.location.origin}/og-card.svg`,
           link: { mobileWebUrl: url, webUrl: url },
         },
@@ -199,10 +199,10 @@ export function ShareModal({
         <div className="flex items-start justify-between gap-3">
           <div>
             <h2 id="share-modal-title" className="text-xl font-extrabold text-[var(--mw-ink)]">
-              지인 · 카카오톡으로 장보기 공유
+              지인 / 카카오톡으로 장보기 공유
             </h2>
             <p className="mt-1 text-xs text-[var(--mw-muted)]">
-              가족·룸메이트에게 장보기 리스트와 밀키트 비교표를 바로 보낼 수 있습니다.
+              가족, 룸메이트에게 장보기 리스트와 밀키트 비교표를 바로 보낼 수 있습니다.
             </p>
           </div>
           <button
@@ -240,7 +240,7 @@ export function ShareModal({
             </span>
           </div>
           <p className="mt-1.5 text-[var(--mw-muted)]">
-            배달 대비 {formatKrw(Math.max(0, calculation.savings_vs_delivery))} 절약 · 밀키트 대비{" "}
+            배달 대비 {formatKrw(Math.max(0, calculation.savings_vs_delivery))} 절약 / 밀키트 대비{" "}
             {formatKrw(Math.max(0, calculation.savings_vs_mealkit))} 절약
           </p>
         </div>
@@ -248,7 +248,7 @@ export function ShareModal({
         <div className="mt-3 flex items-start gap-2 rounded-xl bg-emerald-50/70 px-3.5 py-2.5 text-[11.5px] text-emerald-900">
           <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[var(--mw-brand)]" />
           <span>
-            공유 링크에는 <strong>이 장보기 계산 결과만</strong> 담기며, 개인 요리가계부·캘린더·계정
+            공유 링크에는 <strong>이 장보기 계산 결과만</strong> 담기며, 개인 요리가계부, 캘린더, 계정
             정보는 일절 포함되지 않습니다 (30일 후 자동 만료).
           </span>
         </div>

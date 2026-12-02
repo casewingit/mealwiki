@@ -176,7 +176,7 @@ export function LedgerCalendarView({
                 </strong>
                 님의 요리가계부가 클라우드에 안전하게 동기화 중입니다{" "}
                 <span data-clarity-mask="true" className="text-[var(--mw-muted)]">
-                  ({auth.email_masked ? `${auth.email_masked} · ` : ""}원문 이메일 미보관 · 비식별 키 보호)
+                  ({auth.email_masked ? `${auth.email_masked} / ` : ""}원문 이메일 미보관 / 비식별 키 보호)
                 </span>
               </span>
             </>
@@ -185,7 +185,7 @@ export function LedgerCalendarView({
               <CloudOff className="h-4 w-4 shrink-0 text-[var(--mw-muted)]" />
               <span className="text-[var(--mw-body)]">
                 <strong className="text-[var(--mw-ink)]">비로그인 로컬 모드</strong> — 지금 바로
-                기록 가능하며, Google 로그인 시 폰·PC 간 캘린더를 자동 동기화할 수 있어요.
+                기록 가능하며, Google 로그인 시 폰, PC 간 캘린더를 자동 동기화할 수 있어요.
               </span>
             </>
           )}
@@ -310,7 +310,7 @@ export function LedgerCalendarView({
               이번 달 식비 방어 리포트
             </span>
             <p className="mt-3 text-xs font-bold text-[var(--mw-body)]">
-              배달·외식 대신 직접 해결해 아낀 금액
+              배달, 외식 대신 직접 해결해 아낀 금액
             </p>
             <div className="mt-1 tabular-nums text-3xl font-extrabold text-[var(--mw-brand)]">
               {formatKrw(Math.max(0, totalSaved))}
@@ -420,14 +420,14 @@ export function LedgerCalendarView({
               <span className="h-2 w-2 rounded-full bg-sky-500" /> 집밥
             </span>
             <span className="inline-flex items-center gap-1">
-              <span className="h-2 w-2 rounded-full bg-slate-400" /> 외식·배달
+              <span className="h-2 w-2 rounded-full bg-slate-400" /> 외식, 배달
             </span>
           </div>
         </div>
 
         {/* Quick 10-second Add Entry Form */}
         <form onSubmit={(e) => void handleSubmit(e)} className="mw-surface space-y-3.5 p-5 lg:col-span-5">
-          <h2 className="text-base font-extrabold text-[var(--mw-ink)]">10초 식단·지출 기록</h2>
+          <h2 className="text-base font-extrabold text-[var(--mw-ink)]">10초 식단, 지출 기록</h2>
 
           <div className="grid grid-cols-2 gap-2.5">
             <div>
@@ -497,7 +497,7 @@ export function LedgerCalendarView({
                 <option value="mealprep">직접 밀프랩</option>
                 <option value="mealkit">밀키트</option>
                 <option value="homecook">일반 집밥</option>
-                <option value="eatout">외식·배달</option>
+                <option value="eatout">외식, 배달</option>
               </select>
             </div>
             <div>
@@ -644,7 +644,7 @@ export function LedgerCalendarView({
                 <div>
                   <p className="font-extrabold text-[var(--mw-ink)]">{plan.title}</p>
                   <p className="mt-1 text-xs text-[var(--mw-muted)]">
-                    {plan.people}인 · 예산 {formatKrw(plan.budget_krw)} · 메뉴 {plan.items.length}종
+                    {plan.people}인 / 예산 {formatKrw(plan.budget_krw)} / 메뉴 {plan.items.length}종
                   </p>
                 </div>
                 <div className="mt-3 flex items-center justify-between gap-2">

@@ -101,7 +101,7 @@ export function CoupangBannerBlock({
   return (
     <section className="rounded-2xl bg-[var(--mw-wash)] p-4 sm:p-5">
       <div className="mb-2 flex items-center justify-between gap-2 text-xs text-[var(--mw-muted)]">
-        <span className="font-semibold text-[var(--mw-body)]">쿠팡 로켓프레시 · 식품 추천</span>
+        <span className="font-semibold text-[var(--mw-body)]">쿠팡 로켓프레시 / 식품 추천</span>
         <span>{disclosure}</span>
       </div>
       <div
