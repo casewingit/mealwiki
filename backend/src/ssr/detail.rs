@@ -15,7 +15,7 @@ fn kv(entries: &[(&str, String)]) -> String {
 fn purchase(v: &V) -> String {
     let c = &v["cta"];
     if v["recall_flag"] == true {
-        return "<strong class=\"recall\">회수 기록이 있습니다. 구매 안내를 중단합니다.</strong>"
+        return "<strong class=\"mw-recall\">회수 기록이 있습니다. 구매 안내를 중단합니다.</strong>"
             .into();
     }
     if v["discontinued_flag"] == true {

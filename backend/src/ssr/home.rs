@@ -74,7 +74,7 @@ pub(super) fn card(v: &V) -> String {
         )
     };
     let badge = if v["recall_flag"] == true {
-        "<span class=\"recall\">회수 경고</span>".into()
+        "<span class=\"mw-recall\">회수 경고</span>".into()
     } else if cost && v["cost_stale_warning"] == true {
         "예전에 확인한 값".into()
     } else if (cost || v["savings_visible"] == true) && v["savings_pct"].is_number() {
@@ -167,7 +167,7 @@ pub(super) fn home(mut f: Filters, base: &str) -> Page {
     body += "</div>";
     if is_pb {
         let page = f.page.unwrap_or(1).max(1);
-        body += "<nav class=\"pages\" aria-label=\"결과 페이지\">";
+        body += "<nav class=\"mw-pages\" aria-label=\"결과 페이지\">";
         for (p, label) in [
             (page.saturating_sub(1), "이전 24건"),
             (page.saturating_add(1), "다음 24건"),

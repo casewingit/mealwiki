@@ -1177,7 +1177,7 @@ async fn ads_txt_handler(State(state): State<Arc<AppState>>) -> impl IntoRespons
 }
 
 async fn og_card_handler() -> impl IntoResponse {
-    let svg = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630"><rect width="1200" height="630" fill="#FFD400"/><g fill="#191F28" font-family="sans-serif" font-weight="bold"><text x="72" y="124" font-size="40">M / MEALWIKI</text><text x="72" y="320" font-size="78">먹기 전에 가격과 제조공장,</text><text x="72" y="420" font-size="78">한눈에 대조하고 사세요</text><text x="72" y="550" font-size="32">원물 환산 / PB 같은 공장 DB</text></g></svg>"##;
+    let svg = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630"><rect width="1200" height="630" fill="#FFD400"/><g fill="#191F28" font-family="sans-serif" font-weight="bold"><text x="72" y="124" font-size="40">M / MEALWIKI</text><text x="72" y="320" font-size="78">먹기 전에 가격과 공장,</text><text x="72" y="420" font-size="78">3초 만에 비교해요</text><text x="72" y="550" font-size="32">사 먹는 값 vs 집밥 / 마트 상품 공장</text></g></svg>"##;
     (
         [
             (header::CONTENT_TYPE, "image/svg+xml; charset=utf-8"),
@@ -1205,7 +1205,7 @@ async fn manifest_handler() -> impl IntoResponse {
     let body = json!({
         "name": "밀위키 / MealWiki",
         "short_name": "밀위키",
-        "description": "먹기 전에 가격과 제조공장, 한눈에 대조하고 사세요",
+        "description": "먹기 전에 가격과 공장, 3초 만에 비교해요",
         "start_url": "/",
         "display": "standalone",
         "background_color": "#ffffff",
