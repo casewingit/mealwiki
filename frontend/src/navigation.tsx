@@ -12,12 +12,23 @@ function CopyKeyword({keyword}: {keyword: string}) {
       setMessage('검색어를 복사했어요. 쿠팡 검색창에 붙여 넣으세요.');
     } catch { setMessage(`이 검색어를 선택해 복사하세요: ${keyword}`); }
   }
-  return <><button className="mw-btn-primary" onClick={copy}>쿠팡 검색용 상품명 복사</button><span role="status">{message}</span></>;
+  return <><button className="mw-btn-primary" onClick={copy}>쿠팡 검색용 상품명 복사</button><span role="status" hidden={!message}>{message}</span></>;
 }
 
 let island: Root | undefined;
 let pending: AbortController | undefined;
 function mount() {
+  document.querySelectorAll<HTMLImageElement>('.mw-cta-thumb img').forEach(img => {
+    img.addEventListener('error', () => { img.hidden = true; }, {once:true});
+    if (img.complete && !img.naturalWidth) img.hidden = true;
+  });
+  const toggle = document.querySelector<HTMLButtonElement>('.mw-ticker-toggle');
+  toggle?.addEventListener('click', () => {
+    const paused = toggle.getAttribute('aria-pressed') !== 'true';
+    toggle.setAttribute('aria-pressed', String(paused));
+    toggle.setAttribute('aria-label', paused ? '롤링 재생' : '롤링 일시정지');
+    toggle.closest<HTMLElement>('.mw-ticker-bar')!.dataset.paused = String(paused);
+  });
   const slot = document.querySelector<HTMLElement>('[data-copy]');
   if (slot?.dataset.copy) {
     island = createRoot(slot);

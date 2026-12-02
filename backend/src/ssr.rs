@@ -2,6 +2,7 @@
 mod detail;
 mod home;
 mod policies;
+mod visuals;
 use super::{escape_html as esc, format_krw, AppState};
 use crate::direction_c::{array, text, Filters, DATA};
 use axum::{
@@ -100,8 +101,17 @@ fn document(p: Page, path: &str, base: &str, template: &str) -> String {
         brand("name"),
         esc(base)
     );
+    let ticker = if path == "/"
+        || ["/cost/", "/pb/", "/factory/"]
+            .iter()
+            .any(|prefix| path.starts_with(prefix))
+    {
+        visuals::ticker()
+    } else {
+        String::new()
+    };
     let body = format!(
-        r#"<div id="root"><div class="dc-page"><header class="mw-header"><div class="mw-wrap mw-header-bar"><a class="mw-brand-mark" href="/"><span class="mw-brand-icon">M</span>{}<span class="mw-brand-tag">먹거리 가격, 공장 찾기</span></a><nav aria-label="주 메뉴"><a class="mw-nav-link" href="/">홈</a><a class="mw-nav-link" href="/methodology">데이터 기준</a><a class="mw-nav-link" href="/about">소개</a></nav></div></header><main class="mw-wrap" tabindex="-1">{}</main><footer class="mw-footer"><div class="mw-wrap mw-footer-inner"><strong>{} / {}</strong><nav aria-label="이용 안내"><a href="/about">소개</a> <a href="/methodology">데이터 기준</a> <a href="/privacy">개인정보처리방침</a> <a href="/terms">이용약관</a></nav></div></footer></div></div>"#,
+        r#"<div id="root"><div class="dc-page"><header class="mw-header"><div class="mw-wrap mw-header-bar"><a class="mw-brand-mark" href="/"><span class="mw-brand-icon">M</span>{}<span class="mw-brand-tag">먹거리 가격, 공장 찾기</span></a><nav aria-label="주 메뉴"><a class="mw-nav-link" href="/">홈</a><a class="mw-nav-link" href="/methodology">데이터 기준</a><a class="mw-nav-link" href="/about">소개</a></nav></div></header>{ticker}<main class="mw-wrap" tabindex="-1">{}</main><footer class="mw-footer"><div class="mw-wrap mw-footer-inner"><strong>{} / {}</strong><nav aria-label="이용 안내"><a href="/about">소개</a> <a href="/methodology">데이터 기준</a> <a href="/privacy">개인정보처리방침</a> <a href="/terms">이용약관</a></nav></div></footer></div></div>"#,
         brand("name"),
         p.body,
         brand("name"),

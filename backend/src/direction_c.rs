@@ -241,7 +241,14 @@ fn cta(slot: &V, row: &V) -> V {
         .or(row["search_query"].as_str())
         .or(row["product_name"].as_str())
         .unwrap_or("");
-    json!({"live":live,"url":if live{text(slot,"url")}else{""},"fallback_url":if live&&partner(text(slot,"fallback_url")){text(slot,"fallback_url")}else{""},"cta_label":slot["cta_label"].as_str().unwrap_or("쿠팡에서 현재가와 후기 보기"),"search_keyword":keyword})
+    let image_url = text(slot, "image_url");
+    let safe_image = url::Url::parse(image_url).is_ok_and(|u| {
+        u.scheme() == "https"
+            && u.host_str().is_some()
+            && u.username().is_empty()
+            && u.password().is_none()
+    });
+    json!({"image_url":if safe_image{image_url}else{""},"live":live,"url":if live{text(slot,"url")}else{""},"fallback_url":if live&&partner(text(slot,"fallback_url")){text(slot,"fallback_url")}else{""},"cta_label":slot["cta_label"].as_str().unwrap_or("쿠팡에서 현재가와 후기 보기"),"search_keyword":keyword})
 }
 #[derive(Default, Deserialize, serde::Serialize, Clone)]
 #[serde(default)]
@@ -327,6 +334,25 @@ mod tests {
             assert_eq!(r["savings_visible"], false);
             assert!(r["savings_pct"].is_null());
         }
+    }
+    #[test]
+    fn thumbnails_are_optional_and_https_only() {
+        for (input, expected) in [
+            (
+                "https://images.example.org/food.jpg",
+                "https://images.example.org/food.jpg",
+            ),
+            ("http://images.example.org/item", ""),
+            ("/x", ""),
+            ("https://user@example.org/x", ""),
+            ("", ""),
+        ] {
+            assert_eq!(
+                cta(&json!({"image_url":input}), &V::Null)["image_url"],
+                expected
+            );
+        }
+        assert_eq!(cta(&V::Null, &V::Null)["image_url"], "");
     }
     #[test]
     fn partner_slots_fail_closed_on_pending_missing_or_recalled() {

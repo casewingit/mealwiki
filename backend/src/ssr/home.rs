@@ -53,7 +53,7 @@ pub(super) fn card(v: &V) -> String {
         (
             field(v, "display_type_label"),
             bars(v),
-            field(v, "display_factory"),
+            format!("{} {}", visuals::flag(v), field(v, "display_factory")),
         )
     } else {
         let mut notes = Vec::new();
@@ -66,7 +66,8 @@ pub(super) fn card(v: &V) -> String {
         (
             field(v, "pb_brand"),
             format!(
-                r#"<p class="mw-eq-answer">{}</p>{}"#,
+                r#"<p class="mw-eq-answer">{} {}</p>{}"#,
+                visuals::flag(v),
                 factory_line(v),
                 peer_note(v, "")
             ),
@@ -86,8 +87,9 @@ pub(super) fn card(v: &V) -> String {
         String::new()
     };
     format!(
-        r#"<a class="mw-cost-card" href="{}"><div><div class="mw-card-top"><small>{k}</small>{badge}</div><h3 class="mw-card-title">{}</h3>{mid}</div><div class="mw-card-foot"><span>{foot}</span><b>자세히 보기 →</b></div></a>"#,
+        r#"<a class="mw-cost-card" href="{}"><div><div class="mw-card-top"><small class="mw-card-kind">{}{k}</small>{badge}</div><h3 class="mw-card-title">{}</h3>{mid}</div><div class="mw-card-foot"><span>{foot}</span><b>자세히 보기 →</b></div></a>"#,
         esc(&item_path(v)),
+        visuals::badge(v),
         field(v, "display_name")
     )
 }

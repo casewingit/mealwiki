@@ -21,16 +21,21 @@ fn purchase(v: &V) -> String {
     if v["discontinued_flag"] == true {
         return "<p>생산중단 기록이 있어 구매 안내를 중단합니다.</p>".into();
     }
-    if c["live"] == true {
-        return format!(
+    let action = if c["live"] == true {
+        format!(
             r#"<div class="mw-hero-actions"><a class="mw-btn-primary" href="{}" rel="sponsored noopener noreferrer" target="_blank">쿠팡에서 가격과 후기 보기 →</a></div><p class="mw-disclosure">쿠팡 파트너스 활동의 일환으로 일정액의 수수료를 제공받을 수 있습니다.</p>"#,
             field(c, "url")
-        );
-    }
+        )
+    } else {
+        format!(
+            r#"<div class="mw-hero-actions" data-copy="{}"><span class="mw-btn-primary">쿠팡 검색용 상품명 복사</span></div><noscript>쿠팡에서 이 상품명을 검색하세요: {}</noscript><p class="mw-disclosure">쿠팡 파트너스 링크 연결 준비 중 / 현재는 비제휴 안내입니다.</p>"#,
+            field(c, "search_keyword"),
+            field(v, "display_name")
+        )
+    };
     format!(
-        r#"<div class="mw-hero-actions" data-copy="{}"><span class="mw-btn-primary">쿠팡 검색어: {}</span></div><p class="mw-disclosure">쿠팡 파트너스 링크 연결 준비 중 / 현재는 비제휴 안내입니다.</p>"#,
-        field(c, "search_keyword"),
-        field(v, "display_name")
+        r#"<div class="mw-cta-box">{}<div>{action}</div></div>"#,
+        visuals::thumbnail(v)
     )
 }
 fn evidence(v: &V, cost: bool) -> String {
@@ -237,12 +242,18 @@ pub(super) fn item(v: &V, cost: bool, path: &str, base: &str) -> Page {
         }
         note
     };
+    let graphic = if cost {
+        visuals::units(v)
+    } else {
+        visuals::nutrients(v)
+    };
     let mut body = format!(
-        r##"<nav class="mw-crumb"><a href="/">홈</a> / {mode}</nav><section class="mw-hero-box"><div class="mw-hero-top"><span class="mw-soft-pill">{}</span><small>{} 확인</small></div><p class="mw-hero-product">{}</p><h1 class="mw-hero-big">{headline}</h1>{comparison}<p class="mw-hero-caveat">{caution}</p>{}<div class="mw-trust-seal"><strong>식약처 확인 / {}</strong><a href="#evidence">공식 근거 보기 ↓</a></div></section><section><div class="mw-block-head"><h2>함께 비교해 보세요</h2></div><div class="mw-card-grid">"##,
+        r##"<nav class="mw-crumb"><a href="/">홈</a> / {mode}</nav><section class="mw-hero-box"><div class="mw-hero-top"><span class="mw-soft-pill">{}</span><small>{} 확인</small></div><p class="mw-hero-product">{}</p><h1 class="mw-hero-big">{headline}</h1>{comparison}{graphic}<p class="mw-hero-caveat">{caution}</p>{}<div class="mw-trust-seal"><strong>식약처 확인 / {} {}</strong><a href="#evidence">공식 근거 보기 ↓</a></div></section><section><div class="mw-block-head"><h2>함께 비교해 보세요</h2></div><div class="mw-card-grid">"##,
         field(v, tag),
         month(text(v, date_key)),
         field(v, "display_name"),
         purchase(v),
+        visuals::flag(v),
         field(v, "display_factory")
     );
     for r in array(&v["related"]) {
@@ -323,7 +334,8 @@ pub(super) fn factory(v: &V, path: &str, base: &str) -> Page {
         items.len()
     );
     let mut body = format!(
-        r#"<nav class="mw-crumb"><a href="/?tab=pb">마트 상품 공장</a> / 제조공장</nav><section class="mw-hero-box"><h1>{}</h1><p>{}</p><p>{}</p></section><h2 class="mw-block-head">이 공장에서 만드는 마트 상품 {}개</h2><div class="mw-card-grid">"#,
+        r#"<nav class="mw-crumb"><a href="/?tab=pb">마트 상품 공장</a> / 제조공장</nav><section class="mw-hero-box"><h1>{} {}</h1><p>{}</p><p>{}</p></section><h2 class="mw-block-head">이 공장에서 만드는 마트 상품 {}개</h2><div class="mw-card-grid">"#,
+        visuals::flag(v),
         field(v, "display_factory"),
         esc(title),
         brand("engine2"),

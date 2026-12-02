@@ -1,7 +1,7 @@
+@import "./visuals.css";
 :root {
   --mw-paper: #ffffff;
   --mw-wash: #f2f4f6;
-  --mw-wash-hover: #e7ebf0;
   --mw-ink: #191f28;
   --mw-body: #333d4b;
   --mw-muted: #55606e;
@@ -166,7 +166,6 @@ a { color: inherit; }
   letter-spacing: -0.03em;
 }
 .mw-hero-caveat { margin-top: 14px; padding: 12px 16px; border-radius: 12px; background: var(--mw-paper); font-size: 14.5px; color: var(--mw-body); }
-.mw-hero-caveat strong { color: var(--mw-ink); }
 .mw-hero-actions { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 10px; }
 .mw-btn-primary {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px;
