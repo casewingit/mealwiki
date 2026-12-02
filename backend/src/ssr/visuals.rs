@@ -13,7 +13,7 @@ pub(super) fn thumbnail(v: &V) -> String {
         String::new()
     } else {
         format!(
-            r#"<img src="{src}" alt="{} 상품 사진" loading="lazy" width="72" height="72" referrerpolicy="no-referrer">"#,
+            r#"<img class="mw-cta-photo" src="{src}" alt="{} 상품 사진" loading="lazy" width="72" height="72" referrerpolicy="no-referrer">"#,
             field(v, "display_name")
         )
     };
@@ -183,15 +183,15 @@ mod tests {
     #[test]
     fn category_fallback_flags_and_bounded_quantity_icons() {
         let row = &DATA.costs[0];
-        assert_eq!(category(row), "감자");
+        assert_eq!(category(row), "감튀");
         assert_eq!(category(&V::Null), "먹거리");
         assert_ne!(flag(row), flag(&V::Null));
         let html = units(row);
         assert!(html.contains("5.3번"));
-        assert_eq!(html.matches("<svg").count(), 6);
+        assert_eq!(html.matches("mw-food-img").count(), 6);
         let mut row = row.clone();
         row["store_price_krw"] = json!(1234567);
-        assert!(units(&row).matches("<svg").count() <= 7);
+        assert!(units(&row).matches("mw-food-img").count() <= 7);
     }
     #[test]
     fn gauges_only_render_measured_values_and_never_overfill() {

@@ -186,8 +186,9 @@ fn build_app(state: Arc<AppState>) -> Router {
         .route("/og-card.svg", get(og_card_handler))
         .route("/favicon.svg", get(favicon_handler))
         .route("/manifest.webmanifest", get(manifest_handler))
-        // Static Vite assets
+        // Static Vite assets & open-source MIT icons
         .nest_service("/assets", ServeDir::new(assets_dir))
+        .nest_service("/icons", ServeDir::new(state.cfg.static_dir.join("icons")))
         // SSR meta-injected HTML routes (for KakaoTalk OG preview & SEO)
         .route("/", get(ssr::page))
         .route("/llms.txt", get(ssr::llms))
