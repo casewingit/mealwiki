@@ -3,16 +3,15 @@
 .dc-page main a:not(.mw-card){display:inline-flex;align-items:center;min-height:40px}
 .mw-filter-chips{margin:10px 0;align-items:center}.mw-fchip{text-decoration:none}
 .mw-fchip[aria-current=true]{background:var(--mw-ink);color:var(--mw-paper)}
-.mw-card-pair .mw-card-title{text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px 0}
-.mw-card-pair .mw-card-meta{text-align:center;font-weight:700;color:var(--mw-ink)}
-.mw-versus{display:inline-flex;align-items:center;justify-content:center;color:var(--mw-muted);background:var(--mw-wash);border-radius:999px;padding:1px 9px;font-size:11.5px;margin:2px 0;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
-.mw-duel{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px}
-.mw-duel small{font-size:16px;color:var(--mw-muted)}
-.mw-match{margin:14px 0 10px;display:inline-block;background:var(--mw-brand);color:var(--mw-ink);border-radius:8px;padding:4px 12px;font-size:20px;font-weight:800}
+.mw-card-pair .mw-card-title,.mw-card-pair .mw-card-meta,.mw-card-ref{text-align:left}
+.mw-card-ref{color:var(--mw-body);font-size:14px}
+.mw-card-pair .mw-card-meta{color:var(--mw-muted)}
+.mw-pair-ref{margin-top:8px;color:var(--mw-body)}
+.mw-match{margin:14px 0 10px;display:inline-block;border-radius:8px;padding:4px 12px;font-size:20px;font-weight:800}
 .mw-more{font-weight:750;margin-top:10px}.mw-ad-slot{margin-top:24px;min-height:100px}
 .mw-photo{width:64px;height:64px;position:relative;display:grid;place-items:center;float:left;margin-right:12px;background:var(--mw-wash);border-radius:12px;overflow:hidden}
 .mw-photo [data-photo]{position:absolute;inset:0;object-fit:cover}.mw-peer-box>b,.mw-peer-box>small{display:block}
 .dc-page [id]{scroll-margin-top:72px}.mw-policy{max-width:720px}.mw-policy h2{margin-top:24px}
-@media(max-width:640px){.mw-duel{grid-template-columns:1fr;gap:4px}.dc-page .mw-table td>span{min-width:0}}
+@media(max-width:640px){.dc-page .mw-table td>span{min-width:0}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.mw-card:hover{transform:none}}
 .mw-hero-box .mw-kpi{background:var(--mw-paper)}

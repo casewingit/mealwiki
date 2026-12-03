@@ -42,9 +42,51 @@ fn path_for(kind: &str, v: &V) -> String {
 }
 fn title(kind: &str, v: &V) -> String {
     match kind {
-        "twins" => format!("{} vs {}", field(v, "pb_name"), field(v, "nb_name")),
+        "twins" => format!("{} ({} 대조)", field(v, "pb_name"), field(v, "nb_name")),
         "factories" => field(v, "display_factory"),
         _ => field(v, "title"),
+    }
+}
+#[derive(Clone, Copy)]
+enum IngredientMatch {
+    List,
+    Mostly,
+    Some,
+    Different,
+}
+impl IngredientMatch {
+    fn from_pct(pct: f64) -> Self {
+        if pct >= 99.9 {
+            Self::List
+        } else if pct >= 80.0 {
+            Self::Mostly
+        } else if pct >= 70.0 {
+            Self::Some
+        } else {
+            Self::Different
+        }
+    }
+    fn label(self) -> &'static str {
+        match self {
+            Self::List => "원재료 목록 일치",
+            Self::Mostly => "원재료 대부분 일치",
+            Self::Some => "원재료 일부 차이",
+            Self::Different => "같은 제조사, 다른 레시피",
+        }
+    }
+    fn pill(self) -> &'static str {
+        match self {
+            Self::List | Self::Mostly => "mw-pill-soft",
+            _ => "mw-pill-neutral",
+        }
+    }
+    fn summary(self, v: &V) -> String {
+        let c = &v["common_count"];
+        let u = &v["union_count"];
+        match self {
+            Self::List => format!("신고 원재료 {c}/{u}종 동일"),
+            _ => format!("{u}종 중 {c}종 공통"),
+        }
     }
 }
 fn section(title: &str, body: String) -> String {
@@ -80,10 +122,9 @@ fn document(p: Page, path: &str, base: &str, template: &str) -> String {
     );
     let nav = [
         ("/", "홈"),
-        ("/twins", "1:1 비교"),
+        ("/twins", "원재료 대조"),
         ("/#coupang", "쿠팡 자체상품"),
-        ("/factories", "제조사별"),
-        ("/#bulk", "업소용 대용량"),
+        ("/factories", "제조사별 목록"),
         ("/methodology", "데이터 기준"),
     ]
     .iter()
@@ -118,10 +159,19 @@ pub async fn page(State(state): State<Arc<AppState>>, OriginalUri(uri): Original
         }
         "/about" | "/methodology" | "/privacy" | "/terms" => policies::policy(path),
         _ => match path.trim_start_matches('/').split_once('/') {
-            Some((kind @ ("twins" | "factories" | "coupang" | "bulk"), id)) => DATA
-                .detail(kind, id, &state.pool)
-                .await
-                .map(|v| detail::build(kind, &v)),
+            Some((kind @ ("twins" | "factories" | "coupang" | "bulk"), id)) => {
+                match DATA.detail(kind, id, &state.pool).await {
+                    Some(v) => {
+                        let prices = if kind == "twins" {
+                            home::card_prices(&state.pool).await
+                        } else {
+                            Default::default()
+                        };
+                        Some(detail::build(kind, &v, &prices))
+                    }
+                    None => None,
+                }
+            }
             Some((kind @ ("cost" | "factory"), id)) => {
                 let dest = if kind == "cost" {
                     find(&DATA.bulk_items, "slug", id).map(|v| path_for("bulk", v))
@@ -186,7 +236,7 @@ pub async fn sitemap(State(s): State<Arc<AppState>>) -> impl IntoResponse {
 }
 pub async fn llms(State(s): State<Arc<AppState>>) -> String {
     let b = &s.cfg.public_base_url;
-    let mut out=format!("# 밀위키 | {}\n\n식약처 신고 원재료 1:1 비교 {}건, 제조사 {}곳, 업소용 대용량 식품 {}건. 배합비는 공개되지 않습니다.\n",brand("tagline"),DATA.twins.len(),DATA.factory_hubs.len(),DATA.bulk_items.len());
+    let mut out=format!("# 밀위키 | {}\n\n자체상품과 같은 제조사의 브랜드 제품을 식약처 신고 원재료로 대조합니다. 제조사 {}곳, 원재료 대조 {}건. 원재료 목록이 같아도 배합 비율은 다를 수 있습니다.\n",brand("tagline"),DATA.factory_hubs.len(),DATA.twins.len());
     for (kind, rows) in collections() {
         out += &format!("\n## {kind}\n");
         for v in rows {
@@ -202,4 +252,29 @@ fn collections() -> [(&'static str, &'static [V]); 4] {
         ("coupang", &DATA.coupang_categories),
         ("bulk", &DATA.bulk_items),
     ]
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn grade_boundaries_and_seed_labels_agree() {
+        for (pct, label) in [
+            (100.0, "원재료 목록 일치"),
+            (99.9, "원재료 목록 일치"),
+            (99.8, "원재료 대부분 일치"),
+            (80., "원재료 대부분 일치"),
+            (79.9, "원재료 일부 차이"),
+            (70., "원재료 일부 차이"),
+            (69.9, "같은 제조사, 다른 레시피"),
+        ] {
+            assert_eq!(IngredientMatch::from_pct(pct).label(), label);
+        }
+        for pair in &DATA.twins {
+            assert_eq!(
+                IngredientMatch::from_pct(pair["match_pct"].as_f64().unwrap()).label(),
+                text(pair, "tier_label")
+            );
+        }
+    }
 }

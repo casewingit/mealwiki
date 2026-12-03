@@ -29,12 +29,12 @@ async fn read_page(app: &Router, path: &str) -> (StatusCode, String) {
 async fn option_c_documents_and_catalog() {
     let (app, state, path) = test_app().await;
     for (url, expected) in [
-        ("/", "같은 공장 1:1 비교"),
-        ("/twins", "같은 공장 1:1 비교"),
+        ("/", "원재료 대조"),
+        ("/twins", "원재료 대조"),
         ("/twins/gomgom-roast-ham", "19980476001352"),
         ("/twins/gomgom-namdo-tteokgalbi", "원재료"),
         ("/factories", "제조사 39곳"),
-        ("/factories/maniker", "비교 브랜드 및 일치율"),
+        ("/factories/maniker", "비교 브랜드 및 원재료 대조"),
         ("/coupang/meat", "mw-share-list"),
         ("/bulk/momstouch-cajun-fries", "15110214"),
         ("/methodology", "Jaccard"),
@@ -82,14 +82,40 @@ async fn option_c_documents_and_catalog() {
         .all(|v| v["category_id"] == "meat" && v["tier"] == "diff"));
     assert_eq!(api("/api/v2/factories").await["total"], 39);
     assert_eq!(api("/api/v2/bulk").await["total"], 12);
-    assert_eq!(
-        read_page(&app, "/sitemap.xml")
-            .await
-            .1
-            .matches("<url>")
-            .count(),
-        141
-    );
+    let (_, xml) = read_page(&app, "/sitemap.xml").await;
+    let urls: Vec<_> = xml
+        .split("<loc>")
+        .skip(1)
+        .map(|part| {
+            part.split_once("</loc>")
+                .unwrap()
+                .0
+                .strip_prefix(&state.cfg.public_base_url)
+                .unwrap()
+        })
+        .collect();
+    assert_eq!(urls.len(), 141);
+    for url in urls {
+        let (status, html) = read_page(&app, url).await;
+        assert_eq!(status, StatusCode::OK, "{url}");
+        for retired in [
+            concat!("100%", " 일치"),
+            concat!("mw-", "versus"),
+            concat!(">", "vs", "<"),
+            "\u{b7}",
+        ] {
+            assert!(!html.contains(retired), "{url}");
+        }
+    }
+    for url in ["/", "/?q=2kg"] {
+        let (_, html) = read_page(&app, url).await;
+        for retired in ["id=\"bulk\"", "/#bulk", "href=\"/bulk/"] {
+            assert!(!html.contains(retired), "{url}");
+        }
+    }
+    let (_, home) = read_page(&app, "/").await;
+    assert_eq!(home.matches("class=\"mw-card mw-card-pair\"").count(), 16);
+    assert!(home.contains("농협목우촌 제조 / 신고 원재료 12/12종 동일"));
     assert!(read_page(&app, "/llms.txt")
         .await
         .1
@@ -160,6 +186,8 @@ async fn comparison_reads_price_cache_without_network() {
         .all(|v| v["category_id"] == row["category_id"]));
     let (_, html) = read_page(&app, &format!("/twins/{slug}")).await;
     assert!(html.contains("100g당 800원") && html.contains("20% 저렴") && html.contains("수수료"));
+    let (_, home) = read_page(&app, "/").await;
+    assert!(home.contains("농협목우촌 제조 / 100g당 자체상품 800원, 브랜드 1000원"));
     drop(app);
     state.pool.close().await;
     std::fs::remove_file(path).unwrap();

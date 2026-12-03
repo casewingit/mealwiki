@@ -104,6 +104,7 @@ fn commerce(kind: &str, v: &V) -> String {
     )
 }
 fn twin(v: &V) -> String {
+    let grade = IngredientMatch::from_pct(v["match_pct"].as_f64().expect("graded pair"));
     let factory = find(&DATA.factory_hubs, "slug", text(v, "factory_slug"));
     let factory_tag = match factory {
         Some(f) => format!(
@@ -122,9 +123,10 @@ fn twin(v: &V) -> String {
         ""
     };
     let mut b = format!(
-        r#"<section class="mw-hero-box"><div class="mw-pill-row">{factory_tag}<span class="mw-pill mw-pill-green">회수 {}건{haccp}</span></div><p class="mw-match">원재료 {}% 일치 <small>({}/{})</small></p><h1 class="mw-h1 mw-duel"><span>{}</span><small>vs</small><span>{}</span></h1><p class="mw-lead">{}</p><div class="mw-hero-note">배합 비율과 중량은 브랜드마다 다를 수 있습니다.</div></section>"#,
+        r#"<section class="mw-hero-box"><div class="mw-pill-row">{factory_tag}<span class="mw-pill mw-pill-green">회수 {}건{haccp}</span></div><p class="mw-match {}">{} ({}/{}종)</p><h1 class="mw-h1">{}</h1><p class="mw-pair-ref">같은 제조사 비교 브랜드: <strong>{}</strong></p><p class="mw-lead">{}</p><div class="mw-hero-note">배합 비율과 중량은 브랜드마다 다를 수 있습니다.</div></section>"#,
         v["recall_count"],
-        field_value(v, "match_pct"),
+        grade.pill(),
+        grade.label(),
         v["common_count"],
         v["union_count"],
         field(v, "pb_name"),
@@ -288,7 +290,7 @@ fn hub(kind: &str, v: &V) -> String {
         if factory { "브랜드" } else { "제조공장" },
         "식품유형",
         "소비기한",
-        "비교 브랜드 및 일치율",
+        "비교 브랜드 및 원재료 대조",
     ];
     list += &format!(
         "<p class=\"mw-table-count\" aria-live=\"polite\">{}개 상품</p>",
@@ -302,9 +304,12 @@ fn hub(kind: &str, v: &V) -> String {
                 "1:1 비교 없음".into()
             } else {
                 format!(
-                    r#"<a href="/twins/{slug}">{} / {}%</a>"#,
+                    r#"<a href="/twins/{slug}">{} ({})</a>"#,
                     field(r, "twin_nb_name"),
-                    field_value(r, "twin_match_pct")
+                    IngredientMatch::from_pct(
+                        r["twin_match_pct"].as_f64().expect("graded hub pair")
+                    )
+                    .label()
                 )
             };
             let attrs = format!(
@@ -422,11 +427,11 @@ fn bulk(v: &V) -> String {
     );
     b
 }
-pub(super) fn build(kind: &str, v: &V) -> Page {
+pub(super) fn build(kind: &str, v: &V, prices: &crate::db::Prices) -> Page {
     let (label, href) = match kind {
-        "twins" => ("1:1 비교", "/twins"),
+        "twins" => ("원재료 대조", "/twins"),
         "factories" => ("제조사별 자체상품", "/factories"),
-        "bulk" => ("업소용 대용량", "/#bulk"),
+        "bulk" => ("업소용 대용량", "/"),
         _ => ("쿠팡 자체상품", "/#coupang"),
     };
     let name = title(kind, v);
@@ -446,7 +451,7 @@ pub(super) fn build(kind: &str, v: &V) -> Page {
     if !array(&v["related"]).is_empty() {
         b += &section(
             &format!("함께 볼 {label}"),
-            grid(kind, array(&v["related"]), &Default::default()),
+            grid(kind, array(&v["related"]), prices),
         );
     }
     page_of(
