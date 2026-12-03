@@ -1,10 +1,10 @@
 //! Direction C uses the same server-rendered document for direct requests and history navigation.
 mod detail;
+mod flags;
 mod home;
 mod policies;
-mod visuals;
-use super::{escape_html as esc, format_krw, AppState};
-use crate::direction_c::{array, text, Filters, DATA};
+use super::{escape_html as esc, AppState};
+use crate::direction_c::{array, find, text, Filters, DATA};
 use axum::{
     extract::{OriginalUri, Query, State},
     http::{header, StatusCode},
@@ -21,67 +21,44 @@ fn brand(key: &str) -> &str {
 fn field(v: &V, k: &str) -> String {
     esc(text(v, k))
 }
-fn label(v: &V, k: &str) -> String {
-    let s = field(v, k);
-    if s.is_empty() {
-        "자료 없음".into()
-    } else {
-        s
+fn field_value(v: &V, k: &str) -> String {
+    match &v[k] {
+        V::Number(n) => n.as_f64().map(|f| f.to_string()).unwrap_or_default(),
+        V::String(s) => esc(s),
+        V::Array(a) => a
+            .iter()
+            .filter_map(V::as_str)
+            .map(esc)
+            .collect::<Vec<_>>()
+            .join(", "),
+        _ => String::new(),
     }
 }
-fn name(v: &V) -> &str {
-    v["title"]
-        .as_str()
-        .or(v["product_name"].as_str())
-        .unwrap_or("")
-}
-fn month(date: &str) -> String {
-    chrono::NaiveDate::parse_from_str(date, "%Y-%m-%d")
-        .map(|d| d.format("%Y-%m").to_string())
-        .unwrap_or_default()
-}
-fn factory_line(v: &V) -> String {
+fn path_for(kind: &str, v: &V) -> String {
     format!(
-        r#"<span class="mw-eq-op">=</span>&nbsp;{}"#,
-        field(v, "display_factory")
+        "/{kind}/{}",
+        field(v, if kind == "coupang" { "id" } else { "slug" })
     )
 }
-fn peer_note(v: &V, ending: &str) -> String {
-    let peer = text(v, "display_peer");
-    if peer.is_empty() {
-        return String::new();
+fn title(kind: &str, v: &V) -> String {
+    match kind {
+        "twins" => format!("{} vs {}", field(v, "pb_name"), field(v, "nb_name")),
+        "factories" => field(v, "display_factory"),
+        _ => field(v, "title"),
     }
-    let consonant = peer
-        .chars()
-        .last()
-        .map(|ch| ch as u32)
-        .is_some_and(|n| (0xac00..=0xd7a3).contains(&n) && (n - 0xac00) % 28 != 0);
+}
+fn section(title: &str, body: String) -> String {
     format!(
-        "<small>{}{} 같은 곳{ending}</small>",
-        esc(peer),
-        if consonant { "과" } else { "와" }
+        r#"<section class="mw-sec"><div class="mw-sec-head"><h2>{title}</h2></div>{body}</section>"#
     )
 }
-fn item_path(v: &V) -> String {
-    format!(
-        "/{}/{}",
-        if v["cost_type"].is_string() {
-            "cost"
-        } else {
-            "pb"
-        },
-        text(v, "slug")
-    )
-}
-fn link(url: &str, title: &str) -> String {
-    format!("<a href=\"{}\">{}</a>", esc(url), esc(title))
-}
-fn drawer(title: &str, content: &str) -> String {
-    format!("<details class=\"mw-drawer\"><summary>{title}</summary><div class=\"mw-drawer-body\">{content}</div></details>")
-}
-fn sla() -> String {
-    let p = &DATA.sla_policy;
-    format!("<dl class=\"mw-kv\"><div><dt>식약처 기록</dt><dd>{} (품목 {}, 회수 {})</dd></div><div><dt>PB 기준가</dt><dd>{}. 90일부터 참고 기준가로 표시합니다.</dd></div><div><dt>원물 환산가</dt><dd>{}. 180일 초과 시 이전 기준가로 표시합니다.</dd></div></dl>",field(p,"tier1_api"),esc(&DATA.api_synced_at),esc(&DATA.recall_checked_at),field(p,"tier2_pb_price"),field(p,"tier3_cost_snapshot"))
+fn page_of(title: &str, desc: &str, body: String) -> Page {
+    Page {
+        title: title.into(),
+        desc: desc.into(),
+        body,
+        graph: vec![json!({"@type":"WebPage","name":title,"description":desc})],
+    }
 }
 struct Page {
     title: String,
@@ -90,7 +67,7 @@ struct Page {
     graph: Vec<V>,
 }
 fn document(p: Page, path: &str, base: &str, template: &str) -> String {
-    let title = format!("{} | {}", esc(&p.title), brand("name"));
+    let title = format!("{} | {}", brand("name"), esc(&p.title));
     let url = esc(&format!("{base}{path}"));
     let desc = esc(&p.desc);
     let ld = json!({"@context":"https://schema.org","@graph":p.graph})
@@ -101,41 +78,79 @@ fn document(p: Page, path: &str, base: &str, template: &str) -> String {
         brand("name"),
         esc(base)
     );
-    let ticker = if path == "/"
-        || ["/cost/", "/pb/", "/factory/"]
-            .iter()
-            .any(|prefix| path.starts_with(prefix))
-    {
-        visuals::ticker()
-    } else {
-        String::new()
-    };
+    let nav = [
+        ("/", "홈"),
+        ("/twins", "쌍둥이 비교"),
+        ("/factories", "공장 족보"),
+        ("/#coupang", "곰곰 전수조사"),
+        ("/#bulk", "업소용 12선"),
+        ("/methodology", "데이터 기준"),
+    ]
+    .iter()
+    .map(|(href, t)| {
+        format!(
+            r#"<a class="mw-nav-link" href="{href}" {}>{t}</a>"#,
+            if *href == path {
+                "aria-current=\"page\""
+            } else {
+                ""
+            }
+        )
+    })
+    .collect::<String>();
+    let chips = DATA
+        .factory_hubs
+        .iter()
+        .take(10)
+        .map(|v| {
+            format!(
+                r#"<a class="mw-qchip" href="{}">{} <span class="mw-qchip-cnt">{}</span></a>"#,
+                path_for("factories", v),
+                field(v, "display_factory"),
+                v["total_pb"]
+            )
+        })
+        .collect::<String>();
     let body = format!(
-        r#"<div id="root"><div class="dc-page"><header class="mw-header"><div class="mw-wrap mw-header-bar"><a class="mw-brand-mark" href="/"><span class="mw-brand-icon">M</span>{}<span class="mw-brand-tag">먹거리 가격, 공장 찾기</span></a><nav aria-label="주 메뉴"><a class="mw-nav-link" href="/">홈</a><a class="mw-nav-link" href="/methodology">데이터 기준</a><a class="mw-nav-link" href="/about">소개</a></nav></div></header>{ticker}<main class="mw-wrap" tabindex="-1">{}</main><footer class="mw-footer"><div class="mw-wrap mw-footer-inner"><strong>{} / {}</strong><nav aria-label="이용 안내"><a href="/about">소개</a> <a href="/methodology">데이터 기준</a> <a href="/privacy">개인정보처리방침</a> <a href="/terms">이용약관</a></nav></div></footer></div></div>"#,
-        brand("name"),
-        p.body,
-        brand("name"),
-        brand("english")
+        r#"<div id="root"><div class="dc-page"><header class="mw-header"><div class="mw-wrap mw-header-bar"><a class="mw-brand-mark" href="/"><span class="mw-brand-icon">M</span>밀위키 <span class="mw-brand-tag">같은 공장, 다른 브랜드</span></a><nav class="mw-nav" aria-label="주 메뉴">{nav}</nav></div></header><nav class="mw-quickbar" aria-label="인기 공장"><div class="mw-wrap mw-quickbar-inner"><span class="mw-quickbar-label">인기 공장</span><div class="mw-quickbar-chips">{chips}</div></div></nav><main class="mw-wrap" tabindex="-1">{}</main><footer class="mw-footer"><div class="mw-wrap mw-footer-inner"><strong>밀위키 / MealWiki</strong><nav class="mw-footer-links"><a href="/calculator">기존 계산기</a><a href="/about">소개</a><a href="/methodology">데이터 기준</a><a href="/privacy">개인정보처리방침</a><a href="/terms">이용약관</a></nav></div></footer></div></div>"#,
+        p.body
     );
     template
+        .replace("<title>밀위키 | 같은 공장, 다른 브랜드</title>", "")
         .replace("<!--META_TAGS-->", &meta)
         .replace("<div id=\"root\"></div>", &body)
 }
 pub async fn page(State(state): State<Arc<AppState>>, OriginalUri(uri): OriginalUri) -> Response {
-    let base = &state.cfg.public_base_url;
     let path = uri.path();
     let page = match path {
-        "/" => match Query::<Filters>::try_from_uri(&uri) {
-            Ok(Query(f)) => Some(home::home(f, base)),
-            Err(error) => return error.into_response(),
-        },
+        "/" | "/twins" | "/factories" => {
+            let Ok(Query(f)) = Query::<Filters>::try_from_uri(&uri) else {
+                return StatusCode::BAD_REQUEST.into_response();
+            };
+            Some(home::listing(path, &f, &state.pool).await)
+        }
         "/about" | "/methodology" | "/privacy" | "/terms" => policies::policy(path),
-        _ => match path.strip_prefix('/').and_then(|p| p.split_once('/')) {
-            Some((kind @ ("cost" | "pb"), key)) => DATA
-                .detail(kind == "cost", key)
+        _ => match path.trim_start_matches('/').split_once('/') {
+            Some((kind @ ("twins" | "factories" | "coupang" | "bulk"), id)) => DATA
+                .detail(kind, id, &state.pool)
                 .await
-                .map(|v| detail::item(&v, kind == "cost", path, base)),
-            Some(("factory", key)) => DATA.factory(key).map(|v| detail::factory(&v, path, base)),
+                .map(|v| detail::build(kind, &v)),
+            Some((kind @ ("cost" | "factory"), id)) => {
+                let dest = if kind == "cost" {
+                    find(&DATA.bulk_items, "slug", id).map(|v| path_for("bulk", v))
+                } else {
+                    let key = id.strip_prefix("dom-").unwrap_or(id);
+                    DATA.factory_hubs
+                        .iter()
+                        .find(|v| array(&v["lcns_nos"]).iter().any(|n| n == key))
+                        .map(|v| path_for("factories", v))
+                };
+                if let Some(d) = dest {
+                    return (StatusCode::MOVED_PERMANENTLY, [(header::LOCATION, d)])
+                        .into_response();
+                }
+                None
+            }
             _ => None,
         },
     };
@@ -167,13 +182,10 @@ pub async fn sitemap(State(s): State<Arc<AppState>>) -> impl IntoResponse {
         "/privacy".into(),
         "/terms".into(),
     ];
-    paths.extend(DATA.costs.iter().chain(&DATA.pb_items).map(item_path));
-    paths.extend(
-        DATA.factories
-            .iter()
-            .take(65)
-            .map(|f| format!("/factory/{}", text(f, "factory_key"))),
-    );
+    paths.extend(["/twins".into(), "/factories".into()]);
+    for (kind, rows) in collections() {
+        paths.extend(rows.iter().map(|v| path_for(kind, v)));
+    }
     let urls = paths
         .iter()
         .map(|p| format!("<url><loc>{base}{}</loc></url>\n", esc(p)))
@@ -187,43 +199,20 @@ pub async fn sitemap(State(s): State<Arc<AppState>>) -> impl IntoResponse {
 }
 pub async fn llms(State(s): State<Arc<AppState>>) -> String {
     let b = &s.cfg.public_base_url;
-    let mut out = format!(
-        "# {}\n\n> {}\n\n동일 공장 ≠ 동일 레시피. 임의 레시피를 추정하지 않습니다. {}. {}.\n\n## 갱신 기준\n",
-        brand("name"),
-        brand("tagline"),
-        brand("engine1"),
-        brand("engine2")
-    );
-    for k in ["tier1_api", "tier2_pb_price", "tier3_cost_snapshot"] {
-        out += &format!("- {}\n", text(&DATA.sla_policy, k));
-    }
-    out += "\n## 원물 환산\n";
-    for v in &DATA.costs {
-        out += &format!(
-            "- [{}]({b}{}) / {} / {} / {} / {}\n",
-            name(v),
-            item_path(v),
-            text(v, "type_label"),
-            text(v, "mfds_product_name"),
-            text(v, "mfds_manufacturer"),
-            text(v, "mfds_report_no")
-        );
-    }
-    out += "\n## 대표 PB와 공장\n";
-    for v in DATA
-        .pb_items
-        .iter()
-        .filter(|x| x["featured"] == true)
-        .take(12)
-    {
-        out += &format!(
-            "- [{}]({b}{}) / [{}]({b}/factory/{}) / {}\n",
-            name(v),
-            item_path(v),
-            text(v, "manufacturer"),
-            text(v, "factory_key"),
-            text(v, "report_no")
-        );
+    let mut out=format!("# 밀위키 | {}\n\n식약처 신고 원재료로 검수한 {}쌍과 공장 {}곳, 업소용 쟁여템 {}선. 배합비는 공개되지 않습니다.\n",brand("tagline"),DATA.twins.len(),DATA.factory_hubs.len(),DATA.bulk_items.len());
+    for (kind, rows) in collections() {
+        out += &format!("\n## {kind}\n");
+        for v in rows {
+            out += &format!("- [{}]({b}{})\n", title(kind, v), path_for(kind, v));
+        }
     }
     out
+}
+fn collections() -> [(&'static str, &'static [V]); 4] {
+    [
+        ("twins", &DATA.twins),
+        ("factories", &DATA.factory_hubs),
+        ("coupang", &DATA.coupang_categories),
+        ("bulk", &DATA.bulk_items),
+    ]
 }

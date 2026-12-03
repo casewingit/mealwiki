@@ -24,195 +24,135 @@ async fn read_page(app: &Router, path: &str) -> (StatusCode, String) {
         .unwrap(),
     )
 }
+
 #[tokio::test]
-async fn direction_c_documents_and_indexes_without_javascript() {
-    let (app, state, db) = test_app().await;
-    for (path, expected) in [
-        ("/", "SearchAction"),
-        ("/cost/momstouch-cajun-fries", "FAQPage"),
-        ("/pb/gomgom-19860379001263", "동일 공장 ≠ 동일 레시피"),
-        ("/factory/dom-19860379001", "Organization"),
+async fn option_c_documents_and_catalog() {
+    let (app, state, path) = test_app().await;
+    for (url, expected) in [
+        ("/", "mw-quickbar"),
+        ("/twins", "검증된 1:1"),
+        ("/twins/gomgom-roast-ham", "19980476001352"),
+        ("/twins/gomgom-namdo-tteokgalbi", "원재료"),
+        ("/factories", "39곳"),
+        ("/factories/maniker", "비교 브랜드 및 일치율"),
+        ("/coupang/meat", "mw-share-list"),
+        ("/bulk/momstouch-cajun-fries", "15110214"),
+        ("/methodology", "Jaccard"),
         ("/about", "밀위키 소개"),
-        ("/methodology", "레시피"),
-        ("/privacy", "개인정보처리방침"),
         ("/terms", "이용약관"),
+        ("/privacy", "개인정보처리방침"),
     ] {
-        let (status, html) = read_page(&app, path).await;
+        let (status, html) = read_page(&app, url).await;
         assert_eq!(status, StatusCode::OK);
-        assert!(
-            html.contains("<h1") && html.contains(expected),
-            "{path}: {expected}"
-        );
-        assert!(!html.contains('\u{00b7}'));
+        assert!(html.contains(expected), "{url}");
+        assert!(!html.contains('\u{b7}'));
+        for removed in [concat!("data-", "copy"), concat!("mw-ticker", "-bar")] {
+            assert!(!html.contains(removed));
+        }
         let ld = html
-            .split_once("<script type=\"application/ld+json\">")
+            .split_once("application/ld+json\">")
             .unwrap()
             .1
             .split_once("</script>")
             .unwrap()
             .0;
-        let json: Value = serde_json::from_str(ld).unwrap();
-        assert!(json["@graph"].is_array());
-        if path.starts_with("/cost/") || path.starts_with("/pb/") {
-            for needle in [
-                "Product",
-                "FAQPage",
-                "BreadcrumbList",
-                "<details",
-                "data-copy",
-                "mw-ad-slot",
-                "비제휴",
-            ] {
-                assert!(html.contains(needle));
-            }
-        }
+        assert!(serde_json::from_str::<Value>(ld).unwrap()["@graph"].is_array());
     }
-    let (_, xml) = read_page(&app, "/sitemap.xml").await;
-    assert_eq!(xml.matches("<url>").count(), 638);
-    assert_eq!(xml.matches("/factory/").count(), 65);
-    let (_, md) = read_page(&app, "/llms.txt").await;
-    assert_eq!(md.matches("/cost/").count(), 18);
-    assert!(md.contains("/pb/") && md.contains("/factory/"));
-    drop(app);
-    state.pool.close().await;
-    std::fs::remove_file(db).unwrap();
-}
-#[tokio::test]
-async fn v2_filters_detail_factory_and_real_404() {
-    let (app, state, db) = test_app().await;
-    for path in [
-        "/bad",
-        "/cost/non-existent-slug",
-        "/pb/missing",
-        "/factory/unknown",
-        "/api/v2/costs/bad",
-        "/api/v2/pb/bad",
-        "/api/v2/factories/bad",
-        "/menu/missing",
-        "/share/missing",
-    ] {
-        assert_eq!(
-            read_page(&app, path).await.0,
-            StatusCode::NOT_FOUND,
-            "{path}"
-        );
-    }
-    let get = |path| {
-        let r = app.clone();
-        async move {
-            let (status, text) = read_page(&r, path).await;
-            assert_eq!(status, StatusCode::OK);
-            serde_json::from_str::<Value>(&text).unwrap()
-        }
+    let api = async |path| {
+        let (status, body) = read_page(&app, path).await;
+        assert_eq!(status, StatusCode::OK);
+        serde_json::from_str::<Value>(&body).unwrap()
     };
-    let o = get("/api/v2/overview").await;
-    assert_eq!(o["featured"].as_array().unwrap().len(), 12);
-    assert_eq!(o["costs"].as_array().unwrap().len(), 18);
+    assert_eq!(api("/api/v2/overview").await["stats"]["twins_total"], 77);
+    assert_eq!(api("/api/v2/twins?filter=coupang").await["total"], 37);
+    assert_eq!(api("/api/v2/twins").await["total"], 77);
+    let rows = api("/api/v2/twins?category=meat&filter=diff").await;
+    assert!(rows["items"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .all(|v| v["category_id"] == "meat" && v["tier"] == "diff"));
+    assert_eq!(api("/api/v2/factories").await["total"], 39);
+    assert_eq!(api("/api/v2/bulk").await["total"], 12);
     assert_eq!(
-        get("/api/v2/costs?type=B_TOPPING_COMBO")
+        read_page(&app, "/sitemap.xml")
             .await
-            .as_array()
-            .unwrap()
-            .len(),
-        3
+            .1
+            .matches("<url>")
+            .count(),
+        141
     );
-    assert_eq!(get("/api/v2/pb?q=missing-name").await["total"], 0);
-    let pb = get("/api/v2/pb/gomgom-19860379001263").await;
-    assert_eq!(pb["related"].as_array().unwrap().len(), 4);
-    assert_eq!(pb["savings_visible"], false);
-    assert_eq!(pb["factory"]["factory_key"], "dom-19860379001");
-    assert_eq!(pb["cta"]["live"], false);
-    let f = get("/api/v2/factories/dom-19860379001").await;
-    assert_eq!(
-        f["items"].as_array().unwrap().len(),
-        f["pb_slugs"].as_array().unwrap().len()
-    );
+    assert!(read_page(&app, "/llms.txt")
+        .await
+        .1
+        .contains("같은 공장, 다른 브랜드"));
+    for p in [
+        "/twins/missing",
+        "/cost/missing",
+        "/factory/missing",
+        "/api/v2/twins/missing",
+        "/not-found",
+    ] {
+        assert_eq!(read_page(&app, p).await.0, StatusCode::NOT_FOUND);
+    }
+    for (p, dest) in [
+        ("/cost/momstouch-cajun-fries", "/bulk/momstouch-cajun-fries"),
+        ("/factory/dom-19830262001", "/factories/sajo-oyang"),
+    ] {
+        let res = app
+            .clone()
+            .oneshot(HttpRequest::builder().uri(p).body(Body::empty()).unwrap())
+            .await
+            .unwrap();
+        assert_eq!(res.status(), StatusCode::MOVED_PERMANENTLY);
+        assert_eq!(res.headers()[header::LOCATION], dest);
+    }
     drop(app);
     state.pool.close().await;
-    std::fs::remove_file(db).unwrap();
+    std::fs::remove_file(path).unwrap();
 }
-
 #[tokio::test]
-async fn friendly_headlines_keep_verifiable_originals_in_the_document() {
-    let (app, state, db) = test_app().await;
-    for (path, headline, official, maker, id) in [
-        (
-            "/pb/gomgom-19860379001263",
-            "파스퇴르 공장",
-            "gomgom(곰곰) 프리바이오틱스 건강한 우유",
-            "롯데웰푸드(주)파스퇴르공장",
-            "19860379001263",
-        ),
-        (
-            "/cost/momstouch-cajun-fries",
-            "집에서 먹으면 550원",
-            "케이준 후라이-1000008941",
-            "MCCAIN FOODS USA, INC.",
-            "",
-        ),
+async fn comparison_reads_price_cache_without_network() {
+    let (app, state, path) = test_app().await;
+    assert!(!state.cfg.coupang_api_enabled());
+    let slug = "gomgom-roast-ham";
+    for (side, keyword, unit) in [
+        ("pb", "곰곰 로스구이 햄", 800),
+        ("nb", "목우촌 주부9단 로스구이햄", 1000),
     ] {
-        let (_, html) = read_page(&app, path).await;
-        let (head, body) = html.split_once("</head>").unwrap();
-        let first = body
-            .split_once("class=\"mw-hero-box\"")
-            .unwrap()
-            .1
-            .split_once("</section>")
-            .unwrap()
-            .0;
-        let evidence = body.split_once("id=\"evidence\"").unwrap().1;
-        assert!(first.contains(headline));
-        assert!(
-            !first.contains("<mark>=")
-                && !first.contains("기준가 미검수")
-                && !first.contains(maker)
-        );
-        let ld = head.split_once("application/ld+json\">").unwrap().1;
-        let meta = head
-            .split_once("name=\"description\" content=\"")
-            .unwrap()
-            .1
-            .split_once('"')
-            .unwrap()
-            .0;
-        for original in [official, maker, id].into_iter().filter(|s| !s.is_empty()) {
-            for layer in [evidence, meta, ld] {
-                assert!(layer.contains(original), "{path}: {original}");
-            }
-        }
+        db::upsert_coupang_price(
+            &state.pool,
+            &db::CoupangPriceRow {
+                cache_key: format!("{slug}:{side}"),
+                slug: slug.into(),
+                side: side.into(),
+                keyword: keyword.into(),
+                product_id: Some(123),
+                product_name: keyword.into(),
+                product_price: unit * 2,
+                weight_g: Some(200),
+                unit_price_100g: Some(unit),
+                product_url: "https://link.coupang.com/a/test".into(),
+                product_image: String::new(),
+                is_rocket: true,
+                is_free_shipping: false,
+                fetched_at: "2026-12-02T12:00:00Z".into(),
+            },
+        )
+        .await
+        .unwrap();
     }
+    let (_, body) = read_page(&app, &format!("/api/v2/twins/{slug}")).await;
+    let row: Value = serde_json::from_str(&body).unwrap();
+    assert_eq!(row["savings_pct"], 20);
+    assert!(row["related"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .all(|v| v["category_id"] == row["category_id"]));
+    let (_, html) = read_page(&app, &format!("/twins/{slug}")).await;
+    assert!(html.contains("100g당 800원") && html.contains("20% 저렴") && html.contains("수수료"));
     drop(app);
     state.pool.close().await;
-    std::fs::remove_file(db).unwrap();
-}
-#[test]
-fn display_names_are_searchable_alongside_the_registration_names() {
-    use crate::direction_c::{Filters, DATA};
-    for query in [
-        "파스퇴르 공장",
-        "파스퇴르 후레쉬우유",
-        "롯데웰푸드(주)파스퇴르공장",
-    ] {
-        assert!(
-            DATA.pb(&Filters {
-                q: query.into(),
-                ..Default::default()
-            })["total"]
-                .as_u64()
-                .unwrap()
-                > 0
-        );
-    }
-    for query in [
-        "맘스터치 케이준 감자튀김",
-        "미국 맥케인 감자튀김 2kg 기준",
-        "MCCAIN FOODS USA",
-    ] {
-        assert!(!DATA
-            .costs(&Filters {
-                q: query.into(),
-                ..Default::default()
-            })
-            .is_empty());
-    }
+    std::fs::remove_file(path).unwrap();
 }

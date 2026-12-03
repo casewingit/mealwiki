@@ -3,8 +3,11 @@ use std::path::PathBuf;
 use rand::RngCore;
 use tracing::warn;
 
-#[derive(Clone, Debug)]
+#[derive(Clone)]
 pub struct AppConfig {
+    pub coupang_access_key: Option<String>,
+    pub coupang_secret_key: Option<String>,
+    pub coupang_sub_id: String,
     pub app_port: u16,
     pub public_base_url: String,
     pub is_https: bool,
@@ -70,6 +73,9 @@ impl AppConfig {
         let ads_txt_content = std::env::var("ADS_TXT_CONTENT").unwrap_or_default();
 
         Self {
+            coupang_access_key: non_empty_env("COUPANG_ACCESS_KEY"),
+            coupang_secret_key: non_empty_env("COUPANG_SECRET_KEY"),
+            coupang_sub_id: non_empty_env("COUPANG_SUB_ID").unwrap_or_else(||"mealwiki".into()),
             app_port,
             public_base_url,
             is_https,
@@ -86,6 +92,7 @@ impl AppConfig {
         }
     }
 
+    pub fn coupang_api_enabled(&self)->bool {self.coupang_access_key.is_some() && self.coupang_secret_key.is_some()}
     pub fn google_oauth_enabled(&self) -> bool {
         self.google_client_id.is_some() && self.google_client_secret.is_some()
     }

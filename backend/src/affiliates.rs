@@ -104,6 +104,8 @@ pub fn load_affiliates(path: &Path) -> AffiliatesConfig {
     }
 
     for item in &mut parsed.kitchen_essentials {
+        item.title = item.title.replace('\u{b7}', ", ");
+        item.description = item.description.replace('\u{b7}', ", ");
         item.url = sanitize_https_url(&item.url, &item.title);
         if !item.fallback_url.is_empty() {
             item.fallback_url = sanitize_https_url(&item.fallback_url, &item.title);

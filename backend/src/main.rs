@@ -5,6 +5,7 @@ mod config;
 mod db;
 mod models;
 mod direction_c;
+mod coupang_api;
 mod ssr;
 
 use std::collections::HashMap;
@@ -96,10 +97,12 @@ async fn main() {
 
     let http = Client::builder()
         .timeout(Duration::from_secs(10))
+        .retry(reqwest::retry::never())
         .redirect(reqwest::redirect::Policy::none())
         .build()
         .expect("Failed to build HTTP client");
 
+    coupang_api::spawn_worker(cfg.clone(), pool.clone(), http.clone());
     let state = Arc::new(AppState {
         cfg: cfg.clone(),
         pool: pool.clone(),
@@ -193,7 +196,12 @@ fn build_app(state: Arc<AppState>) -> Router {
         .route("/", get(ssr::page))
         .route("/llms.txt", get(ssr::llms))
         .route("/cost/{slug}", get(ssr::page))
-        .route("/pb/{slug}", get(ssr::page))
+        .route("/twins", get(ssr::page))
+        .route("/twins/{slug}", get(ssr::page))
+        .route("/factories", get(ssr::page))
+        .route("/factories/{slug}", get(ssr::page))
+        .route("/coupang/{category}", get(ssr::page))
+        .route("/bulk/{slug}", get(ssr::page))
         .route("/factory/{key}", get(ssr::page))
         .route("/methodology", get(ssr::page))
         .route("/terms", get(ssr::page))
@@ -227,7 +235,7 @@ async fn security_and_csrf_middleware(
         && !matches!(method, Method::GET | Method::HEAD | Method::OPTIONS)
     {
         if let Err(resp) = verify_csrf(&state.cfg, req.headers()) {
-            return resp;
+            return resp.into_response();
         }
     }
 
@@ -272,7 +280,7 @@ async fn security_and_csrf_middleware(
     resp
 }
 
-fn verify_csrf(cfg: &AppConfig, headers: &HeaderMap) -> Result<(), Response> {
+fn verify_csrf(cfg: &AppConfig, headers: &HeaderMap) -> Result<(), (StatusCode, Json<Value>)> {
     // 1. Require custom header (prevents simple cross-site HTML form submissions)
     let xrw = headers
         .get("x-requested-with")
@@ -282,8 +290,7 @@ fn verify_csrf(cfg: &AppConfig, headers: &HeaderMap) -> Result<(), Response> {
         return Err((
             StatusCode::FORBIDDEN,
             Json(json!({ "error": "잘못된 요청 헤더입니다." })),
-        )
-            .into_response());
+        ));
     }
 
     // 2. Verify Origin or Referer matches our public host (or localhost in dev)
@@ -306,8 +313,7 @@ fn verify_csrf(cfg: &AppConfig, headers: &HeaderMap) -> Result<(), Response> {
             return Err((
                 StatusCode::FORBIDDEN,
                 Json(json!({ "error": "허용되지 않은 출처(Origin)의 요청입니다." })),
-            )
-                .into_response());
+            ));
         }
     }
 
@@ -387,7 +393,7 @@ async fn bootstrap_handler(
         "brand": {
             "name": "밀위키 / MealWiki",
             "domain": state.cfg.public_base_url,
-            "tagline": "예산 맞춤 밀프랩 계산기 · 밀키트 가격 비교 · 요리가계부",
+            "tagline": "예산 맞춤 밀프랩 계산기 / 밀키트 가격 비교 / 요리가계부",
             "kakao_js_key": state.cfg.kakao_js_key,
         },
         "analytics": {
@@ -1178,7 +1184,7 @@ async fn ads_txt_handler(State(state): State<Arc<AppState>>) -> impl IntoRespons
 }
 
 async fn og_card_handler() -> impl IntoResponse {
-    let svg = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630"><rect width="1200" height="630" fill="#FFD400"/><g fill="#191F28" font-family="sans-serif" font-weight="bold"><text x="72" y="124" font-size="40">M / MEALWIKI</text><text x="72" y="320" font-size="78">먹기 전에 가격과 공장,</text><text x="72" y="420" font-size="78">3초 만에 비교해요</text><text x="72" y="550" font-size="32">사 먹는 값 vs 집밥 / 마트 상품 공장</text></g></svg>"##;
+    let svg = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630"><rect width="1200" height="630" fill="#FFD400"/><g fill="#191F28" font-family="sans-serif" font-weight="bold"><text x="72" y="124" font-size="40">M / MEALWIKI</text><text x="72" y="320" font-size="78">같은 공장,</text><text x="72" y="420" font-size="78">다른 브랜드</text><text x="72" y="550" font-size="32">식약처 신고 원재료로 비교한 1:1 쌍둥이</text></g></svg>"##;
     (
         [
             (header::CONTENT_TYPE, "image/svg+xml; charset=utf-8"),
@@ -1206,7 +1212,7 @@ async fn manifest_handler() -> impl IntoResponse {
     let body = json!({
         "name": "밀위키 / MealWiki",
         "short_name": "밀위키",
-        "description": "먹기 전에 가격과 공장, 3초 만에 비교해요",
+        "description": "같은 공장, 다른 브랜드",
         "start_url": "/",
         "display": "standalone",
         "background_color": "#ffffff",
@@ -1321,7 +1327,7 @@ fn render_html_with_meta(
     );
 
     let html = if template.contains("<!--META_TAGS-->") {
-        template.replace("<!--META_TAGS-->", &meta_block)
+        template.replace("<title>밀위키 | 같은 공장, 다른 브랜드</title>", "").replace("<!--META_TAGS-->", &meta_block)
     } else {
         template.replace("</head>", &format!("{meta_block}\n</head>"))
     };
@@ -1370,6 +1376,9 @@ mod integration_tests {
     async fn test_app() -> (Router, Arc<AppState>, std::path::PathBuf) {
         let db_path = std::env::temp_dir().join(format!("mw_test_{}.db", db::random_id(8)));
         let cfg = AppConfig {
+            coupang_access_key: None,
+            coupang_secret_key: None,
+            coupang_sub_id: "mealwiki".into(),
             app_port: 8000,
             public_base_url: "https://mealwiki.wingcraft.co".to_string(),
             is_https: true,

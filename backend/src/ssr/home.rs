@@ -1,202 +1,285 @@
 use super::*;
-fn href(f: &Filters) -> String {
-    let mut s = url::form_urlencoded::Serializer::new(String::new());
-    for (k, v) in [
-        ("tab", &f.tab),
-        ("q", &f.q),
-        ("brand", &f.brand),
-        ("type", &f.kind),
-    ] {
-        if !v.is_empty() {
-            s.append_pair(k, v);
-        }
-    }
-    if f.famous_only {
-        s.append_pair("famous_only", "true");
-    }
-    if let Some(p) = f.page {
-        s.append_pair("page", &p.to_string());
-    }
-    format!("/?{}", esc(&s.finish()))
-}
-fn chip(f: &Filters, t: &str, on: bool) -> String {
+use crate::{
+    db::{load_all_coupang_prices, Prices},
+    direction_c::{bulk_sector, contains},
+};
+pub(super) fn icon(kind: &str, v: &V) -> String {
+    let id = match kind {
+        "twins" => text(v, "icon_kind"),
+        "coupang" => match text(v, "id") {
+            "chicken" => "chicken",
+            "meat" => "sausage",
+            "dairy" => "dairy",
+            "bakery" => "bakery",
+            "drink" => "drink",
+            _ => "dumpling",
+        },
+        "bulk" => match bulk_sector(v) {
+            "fried" => "fries",
+            "snack" => "nacho",
+            "dairy" => "yogurt",
+            "drink" => "drink",
+            s => s,
+        },
+        _ => "bowl",
+    };
     format!(
-        r#"<a class="mw-chip-btn" href="{}" aria-current="{on}">{}</a>"#,
-        href(f),
-        esc(t)
+        r#"<img src="/icons/food/{}.svg" alt="" width="28" height="28">"#,
+        esc(id)
     )
 }
-pub(super) fn bars(v: &V) -> String {
-    let store = v["store_price_krw"].as_f64().unwrap_or_default();
-    let raw = v["home_unit_cost_krw"].as_f64().unwrap_or_default();
-    comparison_bars("사 먹는 값", store, "집에서 먹으면", raw)
-}
-pub(super) fn comparison_bars(first: &str, a: f64, second: &str, b: f64) -> String {
-    let max = a.max(b).max(1.0);
-    let mut s = String::from("<div class=\"mw-price-compare\">");
-    for (k, n, cl) in [(first, a, "store"), (second, b, "home")] {
-        let price = if n.fract() == 0.0 {
-            format_krw(n as i32)
-        } else {
-            n.to_string()
+pub(super) fn grid(
+    kind: &str,
+    rows: impl IntoIterator<Item = impl std::borrow::Borrow<V>>,
+    prices: &Prices,
+) -> String {
+    let mut cards = String::new();
+    for r in rows {
+        let v = r.borrow();
+        let (badge, head, meta, foot) = match kind {
+            "twins" => {
+                let slug = text(v, "slug");
+                let units = |side| {
+                    prices
+                        .get(&format!("{slug}:{side}"))
+                        .and_then(|p| p.unit_price_100g)
+                };
+                let note = match (units("pb"), units("nb")) {
+                    (Some(a), Some(b)) => format!("100g당 자체상품 {a}원 / 브랜드 {b}원"),
+                    _ => format!(
+                        "공통 {}종 / 자체상품에만 {}종 / 브랜드에만 {}종{}",
+                        v["common_count"],
+                        array(&v["only_pb_ingredients"]).len(),
+                        array(&v["only_nb_ingredients"]).len(),
+                        ["pb_nutrition", "nb_nutrition"]
+                            .iter()
+                            .find_map(|k| {
+                                let n = &v[k];
+                                let kcal = text(n, "kcal").parse::<f64>().ok()?;
+                                Some(format!(
+                                    " / {} {}당 {kcal}kcal",
+                                    if *k == "pb_nutrition" {
+                                        "자체상품"
+                                    } else {
+                                        "브랜드"
+                                    },
+                                    field(n, "serving_size")
+                                ))
+                            })
+                            .unwrap_or_default()
+                    ),
+                };
+                (
+                    format!(
+                        "원재료 {}% 일치 ({}/{})",
+                        field_value(v, "match_pct"),
+                        v["common_count"],
+                        v["union_count"]
+                    ),
+                    format!(
+                        "{}<small class=\"mw-versus\">vs</small>{}",
+                        field(v, "pb_name"),
+                        field(v, "nb_name")
+                    ),
+                    note,
+                    field(v, "display_factory"),
+                )
+            }
+            "factories" => (
+                format!("마트 상품 {}개", v["total_pb"]),
+                title(kind, v),
+                field_value(v, "top_types"),
+                format!("검수 비교 {}쌍", v["twin_count"]),
+            ),
+            "coupang" => (
+                format!("{}개 상품", v["total_count"]),
+                title(kind, v),
+                format!(
+                    r#"대기업 공장 {}%<div class="mw-ratio-bar"><div class="mw-ratio-fill" style="width:{}%"></div></div>"#,
+                    v["famous_ratio_pct"], v["famous_ratio_pct"]
+                ),
+                format!("검수 비교 {}쌍", v["twin_count"]),
+            ),
+            _ => (
+                field(v, "servings_badge"),
+                title(kind, v),
+                field(v, "pack_headline"),
+                field(v, "pack_price_band"),
+            ),
         };
-        s += &format!(
-            r#"<div class="mw-bar-row"><span>{k}</span><div class="mw-bar-track"><div class="mw-bar-fill-{cl}" style="width:{:.2}%"></div></div><b>{price}원</b></div>"#,
-            100.0 * n / max
+        cards += &format!(
+            r#"<a class="mw-card" href="{}"><div class="mw-card-top"><span class="mw-icon-box">{}</span><span class="mw-pill mw-pill-soft">{badge}</span></div><h3 class="mw-card-title">{head}</h3><div class="mw-card-meta">{meta}</div><div class="mw-card-foot">{foot}<span class="mw-card-cta">자세히 보기 →</span></div></a>"#,
+            path_for(kind, v),
+            icon(kind, v)
         );
     }
-    s + "</div>"
+    if cards.is_empty() {
+        return "<p>일치하는 항목이 없습니다.</p>".into();
+    }
+    format!(r#"<div class="mw-grid-3">{cards}</div>"#)
 }
-pub(super) fn card(v: &V) -> String {
-    let cost = v["cost_type"].is_string();
-    let (k, mid, foot) = if cost {
-        (
-            field(v, "display_type_label"),
-            bars(v),
-            format!("{} {}", visuals::flag(v), field(v, "display_factory")),
-        )
-    } else {
-        let mut notes = Vec::new();
-        if v["nutrition"].is_object() {
-            notes.push("영양정보 있음");
+fn chips(path: &str, f: &Filters) -> String {
+    let mut out = String::new();
+    for (k, val, label) in [
+        ("filter", "", "전체"),
+        ("filter", "coupang", "쿠팡 곰곰, 탐사"),
+        ("filter", "twin", "원재료 80%+"),
+        ("filter", "diff", "레시피 차이 대조군"),
+        ("category", "meat", "육가공"),
+        ("category", "dairy", "유제품"),
+        ("category", "meal", "만두, 간편식"),
+        ("category", "chicken", "치킨"),
+    ] {
+        let mut q = url::form_urlencoded::Serializer::new(String::new());
+        if !val.is_empty() {
+            q.append_pair(k, val);
         }
-        if v["haccp_count"].as_u64().unwrap_or_default() > 0 {
-            notes.push("HACCP 확인");
+        if !f.q.is_empty() {
+            q.append_pair("q", &f.q);
         }
-        (
-            field(v, "pb_brand"),
+        let active = (if k == "filter" {
+            &f.filter
+        } else {
+            &f.category
+        }) == val
+            && (!val.is_empty() || f.category.is_empty());
+        out += &format!(
+            r#"<a class="mw-fchip" href="{path}?{}#pairs" aria-current="{}">{label}</a>"#,
+            esc(&q.finish()),
+            if active { "true" } else { "false" }
+        );
+    }
+    format!(r#"<nav class="mw-filter-chips">{out}</nav>"#)
+}
+pub(super) fn kpis(items: impl IntoIterator<Item = (&'static str, String)>) -> String {
+    let cells=items.into_iter().map(|(k,v)|format!(r#"<div class="mw-kpi"><span class="mw-kpi-label">{k}</span><strong class="mw-kpi-val">{v}</strong></div>"#)).collect::<String>();
+    format!(r#"<div class="mw-kpi-row">{cells}</div>"#)
+}
+pub(super) async fn listing(path: &str, f: &Filters, pool: &sqlx::SqlitePool) -> Page {
+    let mut prices = load_all_coupang_prices(pool).await.unwrap_or_default();
+    if !prices.is_empty() {
+        let slots = crate::direction_c::slots().await;
+        prices.retain(|_, p| {
+            let slot = &slots["twins"][&p.slug];
+            slot["track_via_api"] == true
+                && slot[format!("{}_search_keyword", p.side)] == p.keyword
+                && crate::direction_c::partner(&p.product_url)
+        });
+    }
+    if path == "/factories" {
+        return page_of(
+            "공장 족보",
+            "대기업 공장별 장보기 족보",
             format!(
-                r#"<p class="mw-eq-answer">{} {}</p>{}"#,
-                visuals::flag(v),
-                factory_line(v),
-                peer_note(v, "")
+                r#"<header class="mw-home-hero"><span class="mw-eyebrow">공장 39곳</span><h1 class="mw-h1">대기업 공장별 장보기 족보</h1></header>{}"#,
+                grid("factories", &DATA.factory_hubs, &prices)
             ),
-            notes.join(" / "),
-        )
-    };
-    let badge = if v["recall_flag"] == true {
-        "<span class=\"mw-recall\">회수 경고</span>".into()
-    } else if cost && v["cost_stale_warning"] == true {
-        "예전에 확인한 값".into()
-    } else if (cost || v["savings_visible"] == true) && v["savings_pct"].is_number() {
-        format!(
-            "<span class=\"mw-save-pill\">약 {}% 절약</span>",
-            v["savings_pct"]
-        )
+        );
+    }
+    let home = path == "/";
+    let heading = if home {
+        "같은 공장, <mark>다른 브랜드</mark>"
     } else {
-        String::new()
+        "검증된 1:1 쌍둥이 비교"
     };
-    format!(
-        r#"<a class="mw-cost-card" href="{}"><div><div class="mw-card-top"><small class="mw-card-kind">{}{k}</small>{badge}</div><h3 class="mw-card-title">{}</h3>{mid}</div><div class="mw-card-foot"><span>{foot}</span><b>자세히 보기 →</b></div></a>"#,
-        esc(&item_path(v)),
-        visuals::badge(v),
-        field(v, "display_name")
-    )
-}
-pub(super) fn peers(v: &V, n: usize) -> String {
-    array(&v["same_factory_nb_peers"])
-        .iter()
-        .filter_map(V::as_str)
-        .take(n)
-        .map(esc)
-        .collect::<Vec<_>>()
-        .join(", ")
-}
-pub(super) fn home(mut f: Filters, base: &str) -> Page {
-    f.limit = Some(24);
-    let costs = DATA.costs(&f);
-    let pb = DATA.pb(&f);
-    let total = pb["total"].as_u64().unwrap_or(0);
-    let is_pb = f.tab == "pb" || (f.tab.is_empty() && costs.is_empty() && total > 0);
-    let mut body = format!(
-        r#"<section class="mw-home-hero"><span class="mw-home-eyebrow">{} 식약처 확인</span><h1 class="mw-home-title">{}</h1><p class="mw-home-sub">밖에서 사 먹는 값과 집밥 재료값, 마트 자체상품의 진짜 공장을 바로 찾아보세요.</p><form class="mw-search-row" action="/" role="search"><input class="mw-search-input" name="q" type="search" aria-label="먹거리 통합 검색" placeholder="메뉴나 상품 이름 검색 (예: 맘스터치, 곰곰, 파스퇴르)" value="{}"><button class="mw-search-btn">찾기</button></form><nav class="mw-mode-tabs" aria-label="탐색 모드">"#,
-        month(&DATA.api_synced_at),
-        esc(brand("tagline")).replace(", ", ",<br>"),
+    let desc = "마트 자체상품과 브랜드 제품, 식약처 신고 원재료로 어디까지 같은지 확인하세요.";
+    let mut b = format!(
+        r#"<section class="mw-home-hero"><span class="mw-eyebrow">식약처 등록 자료 대조</span><h1 class="mw-h1">{heading}</h1><p class="mw-lead">{desc}</p><form class="mw-search-box" action="{path}" role="search"><input class="mw-search-input" name="q" type="search" aria-label="상품과 공장 검색" placeholder="상품이나 공장 이름 검색 (예: 로스구이 햄, 마니커)" value="{}"><button class="mw-search-btn">검색</button></form></section>"#,
         esc(&f.q)
     );
-    for (tab, label, on, count) in [
-        ("cost", "사 먹는 값 vs 집밥", !is_pb, costs.len()),
-        ("pb", "마트 상품 공장", is_pb, total as usize),
-    ] {
-        body += &format!(
-            r#"<a class="mw-mode-tab" href="{}" aria-current="{on}">{label} <span class="mw-mode-count">{count}</span></a>"#,
-            href(&Filters {
-                tab: tab.into(),
-                page: None,
-                ..f.clone()
-            })
-        );
-    }
-    body += "</nav></section>";
-    body+=&format!("<section aria-label=\"검색 결과\"><div class=\"mw-block-head\"><h2>{}</h2><span>{}</span></div><nav class=\"mw-chip-bar\" aria-label=\"결과 필터\">",if is_pb{"마트 자체상품, 누가 만들었나"}else{"사 먹는 값 vs 집에서 먹는 값"},if is_pb{brand("engine2")}else{brand("engine1")});
-    let mut next = Filters {
-        page: None,
-        tab: if is_pb { "pb" } else { "cost" }.into(),
-        ..f.clone()
-    };
-    if is_pb {
-        for b in std::iter::once("").chain(
-            array(&DATA.stats["pb_brands"])
-                .iter()
-                .map(|v| text(v, "brand")),
-        ) {
-            next.brand = b.into();
-            let all = format!("전체 {}", DATA.pb_items.len());
-            body += &chip(&next, if b.is_empty() { &all } else { b }, b == f.brand);
-        }
-        next.brand = f.brand.clone();
-        next.famous_only = !f.famous_only;
-        body += &chip(&next, "유명 공장만 보기", f.famous_only);
-    } else {
-        for (k, label) in [
-            ("", "전체"),
-            ("A_SINGLE_ITEM", "똑같은 재료 그대로"),
-            ("B_TOPPING_COMBO", "재료 올려 먹기"),
-            ("C_OFFICIAL_RATIO_RMR", "타 마시기 / 냉동팩"),
-        ] {
-            next.kind = k.into();
-            body += &chip(&next, label, f.kind == k);
-        }
-    }
-    body += "</nav><div class=\"mw-card-grid\">";
-    let items = if is_pb { array(&pb["items"]) } else { &costs };
-    if items.is_empty() {
-        body += "<p>검색 결과가 없습니다. 다른 상품명이나 제조원으로 찾아보세요.</p>";
-    }
-    for v in items {
-        body += &card(v);
-    }
-    body += "</div>";
-    if is_pb {
-        let page = f.page.unwrap_or(1).max(1);
-        body += "<nav class=\"mw-pages\" aria-label=\"결과 페이지\">";
-        for (p, label) in [
-            (page.saturating_sub(1), "이전 24건"),
-            (page.saturating_add(1), "다음 24건"),
-        ] {
-            if p >= 1 && (p < page || p <= total.div_ceil(24) as usize) {
-                body += &chip(
-                    &Filters {
-                        tab: "pb".into(),
-                        page: Some(p),
-                        ..f.clone()
-                    },
-                    label,
-                    false,
-                );
+    let rows = DATA.twins_filtered(f);
+    if home && !f.q.trim().is_empty() {
+        let mut hits = String::new();
+        for (kind, list) in collections() {
+            let (keys, label): (&[&str], _) = match kind {
+                "twins" => (&["pb_name", "nb_name", "display_factory"], "쌍둥이 비교"),
+                "factories" => (&["display_factory"], "공장"),
+                "bulk" => (&["title", "raw_product"], "업소용"),
+                _ => (&[], "쿠팡 상품"),
+            };
+            let mut links = String::new();
+            for v in list {
+                if kind == "coupang" {
+                    for item in array(&v["items"]).iter().filter(|r| {
+                        contains(
+                            r,
+                            &f.q,
+                            &["display_name", "product_name", "display_factory"],
+                        )
+                    }) {
+                        links += &format!(
+                            "<li><a href=\"{}\">{}</a></li>",
+                            path_for(kind, v),
+                            field(item, "display_name")
+                        );
+                    }
+                } else if contains(v, &f.q, keys) {
+                    links += &format!(
+                        "<li><a href=\"{}\">{}</a></li>",
+                        path_for(kind, v),
+                        title(kind, v)
+                    );
+                }
+            }
+            if !links.is_empty() {
+                hits += &format!("<h3>{label}</h3><ul>{links}</ul>");
             }
         }
-        body += "</nav>";
+        if hits.is_empty() {
+            hits = "검색 결과가 없습니다.".into()
+        }
+        b += &section("통합 검색 결과", hits);
     }
-    body += "</section><section class=\"mw-evidence-section\">";
-    body += &drawer("세 가지 자료의 갱신 기준", &sla());
-    body += "</section>";
-    Page {
-        title: brand("tagline").into(),
-        desc: "매장가와 원물 환산 비용, PB와 같은 공장의 제품을 찾아보세요.".into(),
-        body,
-        graph: vec![
-            json!({"@type":"WebSite","name":brand("name"),"url":base,"potentialAction":{"@type":"SearchAction","target":format!("{base}/?q={{search_term_string}}"),"query-input":"required name=search_term_string"}}),
-        ],
+    if home {
+        let s = &DATA.stats;
+        b += &kpis([
+            ("검수된 쌍둥이", format!("{}쌍", s["twins_total"])),
+            ("쿠팡 곰곰, 탐사", format!("{}쌍", s["twins_coupang"])),
+            ("대기업 공장", format!("{}곳", s["factory_hubs_count"])),
+            ("업소용 쟁여템", format!("{}선", s["bulk_stockup_verified"])),
+        ]);
     }
+    let mut pairs = chips(path, f);
+    pairs += &grid(
+        "twins",
+        rows.into_iter().take(if home { 16 } else { usize::MAX }),
+        &prices,
+    );
+    if home {
+        pairs += "<a class=\"mw-more\" href=\"/twins\">전체 77쌍 모두 보기 →</a>";
+    }
+    b += &format!(
+        "<div id=\"pairs\">{}</div>",
+        section("검증된 1:1 쌍둥이 비교", pairs)
+    );
+    if home {
+        b += &format!(
+            "<div id=\"coupang\">{}</div>",
+            section(
+                "쿠팡 곰곰, 탐사 종류별 전수조사",
+                grid("coupang", &DATA.coupang_categories, &prices)
+            )
+        );
+        b += &section(
+            "대기업 공장별 장보기 족보",
+            grid("factories", DATA.factory_hubs.iter().take(12), &prices)
+                + "<a class=\"mw-more\" href=\"/factories\">전체 39개 공장 보기 →</a>",
+        );
+        b += &format!(
+            "<div id=\"bulk\">{}</div>",
+            section(
+                "검증된 업소용 대용량 쟁여템 12선",
+                grid("bulk", &DATA.bulk_items, &prices)
+            )
+        );
+    }
+    page_of(
+        if home {
+            brand("tagline")
+        } else {
+            "쌍둥이 비교"
+        },
+        desc,
+        b,
+    )
 }

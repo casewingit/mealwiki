@@ -2,6 +2,7 @@
 
 :root {
   --mw-paper: #ffffff;
+  --mw-control-bg: #e5e8eb;
   --mw-wash: #f2f4f6;
   --mw-wash-2: #f8fafc;
   --mw-ink: #191f28;
@@ -64,7 +65,7 @@ summary {
   padding: 0 18px;
   border-radius: 11px;
   background: var(--mw-brand);
-  color: #ffffff;
+  color: var(--mw-paper);
   font-weight: 600;
   font-size: 14.5px;
   border: 0;
@@ -97,7 +98,7 @@ summary {
 }
 
 .mw-btn-soft:hover:not(:disabled) {
-  background: #e5e8eb;
+  background: var(--mw-control-bg);
 }
 
 .mw-btn-coupang {
@@ -119,7 +120,7 @@ summary {
 
 .mw-btn-coupang:hover {
   background: var(--mw-brand);
-  color: #ffffff;
+  color: var(--mw-paper);
 }
 
 .mw-btn-amber {
@@ -141,7 +142,7 @@ summary {
 
 .mw-btn-amber:hover {
   background: var(--mw-amber);
-  color: #ffffff;
+  color: var(--mw-paper);
 }
 
 .mw-input {
@@ -150,7 +151,7 @@ summary {
   padding: 10px 13px;
   border-radius: 11px;
   border: 1px solid rgba(0, 27, 55, 0.18);
-  background: #ffffff;
+  background: var(--mw-paper);
   color: var(--mw-ink);
   font-size: 14.5px;
   font-weight: 500;
