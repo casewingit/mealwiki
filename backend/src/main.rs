@@ -1184,7 +1184,7 @@ async fn ads_txt_handler(State(state): State<Arc<AppState>>) -> impl IntoRespons
 }
 
 async fn og_card_handler() -> impl IntoResponse {
-    let svg = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630"><rect width="1200" height="630" fill="#FFD400"/><g fill="#191F28" font-family="sans-serif" font-weight="bold"><text x="72" y="124" font-size="40">M / MEALWIKI</text><text x="72" y="320" font-size="78">같은 공장,</text><text x="72" y="420" font-size="78">다른 브랜드</text><text x="72" y="550" font-size="32">식약처 신고 원재료로 비교한 1:1 쌍둥이</text></g></svg>"##;
+    let svg = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630"><rect width="1200" height="630" fill="#FFD400"/><g fill="#191F28" font-family="sans-serif" font-weight="bold"><text x="72" y="124" font-size="40">M / MEALWIKI</text><text x="72" y="320" font-size="78">같은 공장,</text><text x="72" y="420" font-size="78">다른 브랜드</text><text x="72" y="550" font-size="32">식약처 신고 원재료 1:1 비교</text></g></svg>"##;
     (
         [
             (header::CONTENT_TYPE, "image/svg+xml; charset=utf-8"),

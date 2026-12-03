@@ -88,25 +88,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   background: var(--mw-brand-soft); color: var(--mw-ink); font-weight: 800;
 }
 
-/* Fixed Factory Quick-Jump Strip (No Rolling Ticker!) */
-.mw-quickbar {
-  background: var(--mw-wash-soft);
-  border-bottom: var(--mw-rule);
-}
-.mw-quickbar-inner {
-  display: flex; align-items: center; gap: 10px;
-  padding: 8px 0;
-}
-.mw-quickbar-label {
-  font-size: 12.5px; font-weight: 800; color: var(--mw-muted);
-  white-space: nowrap; flex: none;
-}
-.mw-quickbar-chips {
-  display: flex; align-items: center; gap: 6px;
-  overflow-x: auto; scrollbar-width: none;
-  padding-bottom: 1px;
-}
-.mw-quickbar-chips::-webkit-scrollbar { display: none; }
+/* Inline Factory Link Chip */
 .mw-qchip {
   display: inline-flex; align-items: center; gap: 6px;
   min-height: 40px; padding: 0 11px;
@@ -116,8 +98,6 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   transition: border-color 0.14s ease, background-color 0.14s ease;
 }
 .mw-qchip:hover { border-color: var(--mw-hover); background: var(--mw-brand-soft); }
-.mw-qchip.is-live { border-color: var(--mw-hover); background: var(--mw-brand-soft); }
-.mw-qchip-cnt { font-size: 12px; font-weight: 700; color: var(--mw-muted); font-variant-numeric: tabular-nums; }
 
 /* Page Container & Breadcrumb */
 main { padding-bottom: 56px; }

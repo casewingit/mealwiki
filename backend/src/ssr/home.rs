@@ -46,28 +46,7 @@ pub(super) fn grid(
                 };
                 let note = match (units("pb"), units("nb")) {
                     (Some(a), Some(b)) => format!("100g당 자체상품 {a}원 / 브랜드 {b}원"),
-                    _ => format!(
-                        "공통 {}종 / 자체상품에만 {}종 / 브랜드에만 {}종{}",
-                        v["common_count"],
-                        array(&v["only_pb_ingredients"]).len(),
-                        array(&v["only_nb_ingredients"]).len(),
-                        ["pb_nutrition", "nb_nutrition"]
-                            .iter()
-                            .find_map(|k| {
-                                let n = &v[k];
-                                let kcal = text(n, "kcal").parse::<f64>().ok()?;
-                                Some(format!(
-                                    " / {} {}당 {kcal}kcal",
-                                    if *k == "pb_nutrition" {
-                                        "자체상품"
-                                    } else {
-                                        "브랜드"
-                                    },
-                                    field(n, "serving_size")
-                                ))
-                            })
-                            .unwrap_or_default()
-                    ),
+                    _ => String::new(),
                 };
                 (
                     format!(
@@ -77,7 +56,7 @@ pub(super) fn grid(
                         v["union_count"]
                     ),
                     format!(
-                        "{}<small class=\"mw-versus\">vs</small>{}",
+                        "<span>{}</span><small class=\"mw-versus\">vs</small><span>{}</span>",
                         field(v, "pb_name"),
                         field(v, "nb_name")
                     ),
@@ -86,10 +65,10 @@ pub(super) fn grid(
                 )
             }
             "factories" => (
-                format!("마트 상품 {}개", v["total_pb"]),
+                format!("자체상품 {}개", v["total_pb"]),
                 title(kind, v),
                 field_value(v, "top_types"),
-                format!("검수 비교 {}쌍", v["twin_count"]),
+                format!("1:1 비교 {}건", v["twin_count"]),
             ),
             "coupang" => (
                 format!("{}개 상품", v["total_count"]),
@@ -98,7 +77,7 @@ pub(super) fn grid(
                     r#"대기업 공장 {}%<div class="mw-ratio-bar"><div class="mw-ratio-fill" style="width:{}%"></div></div>"#,
                     v["famous_ratio_pct"], v["famous_ratio_pct"]
                 ),
-                format!("검수 비교 {}쌍", v["twin_count"]),
+                format!("1:1 비교 {}건", v["twin_count"]),
             ),
             _ => (
                 field(v, "servings_badge"),
@@ -107,8 +86,18 @@ pub(super) fn grid(
                 field(v, "pack_price_band"),
             ),
         };
+        let card_cls = if kind == "twins" {
+            "mw-card mw-card-pair"
+        } else {
+            "mw-card"
+        };
+        let meta_html = if meta.is_empty() {
+            String::new()
+        } else {
+            format!(r#"<div class="mw-card-meta">{meta}</div>"#)
+        };
         cards += &format!(
-            r#"<a class="mw-card" href="{}"><div class="mw-card-top"><span class="mw-icon-box">{}</span><span class="mw-pill mw-pill-soft">{badge}</span></div><h3 class="mw-card-title">{head}</h3><div class="mw-card-meta">{meta}</div><div class="mw-card-foot">{foot}<span class="mw-card-cta">자세히 보기 →</span></div></a>"#,
+            r#"<a class="{card_cls}" href="{}"><div class="mw-card-top"><span class="mw-icon-box">{}</span><span class="mw-pill mw-pill-soft">{badge}</span></div><h3 class="mw-card-title">{head}</h3>{meta_html}<div class="mw-card-foot">{foot}<span class="mw-card-cta">자세히 보기 →</span></div></a>"#,
             path_for(kind, v),
             icon(kind, v)
         );
@@ -124,7 +113,7 @@ fn chips(path: &str, f: &Filters) -> String {
         ("filter", "", "전체"),
         ("filter", "coupang", "쿠팡 곰곰, 탐사"),
         ("filter", "twin", "원재료 80%+"),
-        ("filter", "diff", "레시피 차이 대조군"),
+        ("filter", "diff", "원재료 차이 있음"),
         ("category", "meat", "육가공"),
         ("category", "dairy", "유제품"),
         ("category", "meal", "만두, 간편식"),
@@ -168,23 +157,32 @@ pub(super) async fn listing(path: &str, f: &Filters, pool: &sqlx::SqlitePool) ->
     }
     if path == "/factories" {
         return page_of(
-            "공장 족보",
-            "대기업 공장별 장보기 족보",
+            "제조사별 자체상품",
+            "제조사별 자체상품 목록",
             format!(
-                r#"<header class="mw-home-hero"><span class="mw-eyebrow">공장 39곳</span><h1 class="mw-h1">대기업 공장별 장보기 족보</h1></header>{}"#,
+                r#"<header class="mw-home-hero"><span class="mw-eyebrow">제조사 39곳</span><h1 class="mw-h1">제조사별 자체상품</h1></header>{}"#,
                 grid("factories", &DATA.factory_hubs, &prices)
             ),
         );
     }
     let home = path == "/";
+    let s = &DATA.stats;
+    let eyebrow = if home {
+        format!(
+            "식약처 등록 자료 대조 ({}개 제조사, {}건 비교)",
+            s["factory_hubs_count"], s["twins_total"]
+        )
+    } else {
+        format!("식약처 신고 원재료 {}건 비교", s["twins_total"])
+    };
     let heading = if home {
         "같은 공장, <mark>다른 브랜드</mark>"
     } else {
-        "검증된 1:1 쌍둥이 비교"
+        "같은 공장 1:1 비교"
     };
     let desc = "마트 자체상품과 브랜드 제품, 식약처 신고 원재료로 어디까지 같은지 확인하세요.";
     let mut b = format!(
-        r#"<section class="mw-home-hero"><span class="mw-eyebrow">식약처 등록 자료 대조</span><h1 class="mw-h1">{heading}</h1><p class="mw-lead">{desc}</p><form class="mw-search-box" action="{path}" role="search"><input class="mw-search-input" name="q" type="search" aria-label="상품과 공장 검색" placeholder="상품이나 공장 이름 검색 (예: 로스구이 햄, 마니커)" value="{}"><button class="mw-search-btn">검색</button></form></section>"#,
+        r#"<section class="mw-home-hero"><span class="mw-eyebrow">{eyebrow}</span><h1 class="mw-h1">{heading}</h1><p class="mw-lead">{desc}</p><form class="mw-search-box" action="{path}" role="search"><input class="mw-search-input" name="q" type="search" aria-label="상품과 공장 검색" placeholder="상품이나 공장 이름 검색 (예: 로스구이 햄, 마니커)" value="{}"><button class="mw-search-btn">검색</button></form></section>"#,
         esc(&f.q)
     );
     let rows = DATA.twins_filtered(f);
@@ -192,10 +190,10 @@ pub(super) async fn listing(path: &str, f: &Filters, pool: &sqlx::SqlitePool) ->
         let mut hits = String::new();
         for (kind, list) in collections() {
             let (keys, label): (&[&str], _) = match kind {
-                "twins" => (&["pb_name", "nb_name", "display_factory"], "쌍둥이 비교"),
-                "factories" => (&["display_factory"], "공장"),
-                "bulk" => (&["title", "raw_product"], "업소용"),
-                _ => (&[], "쿠팡 상품"),
+                "twins" => (&["pb_name", "nb_name", "display_factory"], "1:1 비교"),
+                "factories" => (&["display_factory"], "제조사"),
+                "bulk" => (&["title", "raw_product"], "업소용 대용량"),
+                _ => (&[], "쿠팡 자체상품"),
             };
             let mut links = String::new();
             for v in list {
@@ -230,15 +228,6 @@ pub(super) async fn listing(path: &str, f: &Filters, pool: &sqlx::SqlitePool) ->
         }
         b += &section("통합 검색 결과", hits);
     }
-    if home {
-        let s = &DATA.stats;
-        b += &kpis([
-            ("검수된 쌍둥이", format!("{}쌍", s["twins_total"])),
-            ("쿠팡 곰곰, 탐사", format!("{}쌍", s["twins_coupang"])),
-            ("대기업 공장", format!("{}곳", s["factory_hubs_count"])),
-            ("업소용 쟁여템", format!("{}선", s["bulk_stockup_verified"])),
-        ]);
-    }
     let mut pairs = chips(path, f);
     pairs += &grid(
         "twins",
@@ -246,29 +235,35 @@ pub(super) async fn listing(path: &str, f: &Filters, pool: &sqlx::SqlitePool) ->
         &prices,
     );
     if home {
-        pairs += "<a class=\"mw-more\" href=\"/twins\">전체 77쌍 모두 보기 →</a>";
+        pairs += &format!(
+            "<a class=\"mw-more\" href=\"/twins\">전체 {}건 모두 보기 →</a>",
+            s["twins_total"]
+        );
     }
     b += &format!(
         "<div id=\"pairs\">{}</div>",
-        section("검증된 1:1 쌍둥이 비교", pairs)
+        section("같은 공장 1:1 비교", pairs)
     );
     if home {
         b += &format!(
             "<div id=\"coupang\">{}</div>",
             section(
-                "쿠팡 곰곰, 탐사 종류별 전수조사",
+                "쿠팡 자체상품(곰곰, 탐사) 제조사",
                 grid("coupang", &DATA.coupang_categories, &prices)
             )
         );
         b += &section(
-            "대기업 공장별 장보기 족보",
+            "제조사별 자체상품",
             grid("factories", DATA.factory_hubs.iter().take(12), &prices)
-                + "<a class=\"mw-more\" href=\"/factories\">전체 39개 공장 보기 →</a>",
+                + &format!(
+                    "<a class=\"mw-more\" href=\"/factories\">전체 {}개 제조사 보기 →</a>",
+                    s["factory_hubs_count"]
+                ),
         );
         b += &format!(
             "<div id=\"bulk\">{}</div>",
             section(
-                "검증된 업소용 대용량 쟁여템 12선",
+                "업소용 대용량 식품",
                 grid("bulk", &DATA.bulk_items, &prices)
             )
         );
@@ -277,7 +272,7 @@ pub(super) async fn listing(path: &str, f: &Filters, pool: &sqlx::SqlitePool) ->
         if home {
             brand("tagline")
         } else {
-            "쌍둥이 비교"
+            "같은 공장 1:1 비교"
         },
         desc,
         b,

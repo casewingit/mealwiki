@@ -80,10 +80,10 @@ fn document(p: Page, path: &str, base: &str, template: &str) -> String {
     );
     let nav = [
         ("/", "홈"),
-        ("/twins", "쌍둥이 비교"),
-        ("/factories", "공장 족보"),
-        ("/#coupang", "곰곰 전수조사"),
-        ("/#bulk", "업소용 12선"),
+        ("/twins", "1:1 비교"),
+        ("/#coupang", "쿠팡 자체상품"),
+        ("/factories", "제조사별"),
+        ("/#bulk", "업소용 대용량"),
         ("/methodology", "데이터 기준"),
     ]
     .iter()
@@ -98,21 +98,8 @@ fn document(p: Page, path: &str, base: &str, template: &str) -> String {
         )
     })
     .collect::<String>();
-    let chips = DATA
-        .factory_hubs
-        .iter()
-        .take(10)
-        .map(|v| {
-            format!(
-                r#"<a class="mw-qchip" href="{}">{} <span class="mw-qchip-cnt">{}</span></a>"#,
-                path_for("factories", v),
-                field(v, "display_factory"),
-                v["total_pb"]
-            )
-        })
-        .collect::<String>();
     let body = format!(
-        r#"<div id="root"><div class="dc-page"><header class="mw-header"><div class="mw-wrap mw-header-bar"><a class="mw-brand-mark" href="/"><span class="mw-brand-icon">M</span>밀위키 <span class="mw-brand-tag">같은 공장, 다른 브랜드</span></a><nav class="mw-nav" aria-label="주 메뉴">{nav}</nav></div></header><nav class="mw-quickbar" aria-label="인기 공장"><div class="mw-wrap mw-quickbar-inner"><span class="mw-quickbar-label">인기 공장</span><div class="mw-quickbar-chips">{chips}</div></div></nav><main class="mw-wrap" tabindex="-1">{}</main><footer class="mw-footer"><div class="mw-wrap mw-footer-inner"><strong>밀위키 / MealWiki</strong><nav class="mw-footer-links"><a href="/calculator">기존 계산기</a><a href="/about">소개</a><a href="/methodology">데이터 기준</a><a href="/privacy">개인정보처리방침</a><a href="/terms">이용약관</a></nav></div></footer></div></div>"#,
+        r#"<div id="root"><div class="dc-page"><header class="mw-header"><div class="mw-wrap mw-header-bar"><a class="mw-brand-mark" href="/"><span class="mw-brand-icon">M</span>밀위키 <span class="mw-brand-tag">같은 공장, 다른 브랜드</span></a><nav class="mw-nav" aria-label="주 메뉴">{nav}</nav></div></header><main class="mw-wrap" tabindex="-1">{}</main><footer class="mw-footer"><div class="mw-wrap mw-footer-inner"><strong>밀위키 / MealWiki</strong><nav class="mw-footer-links"><a href="/calculator">기존 계산기</a><a href="/about">소개</a><a href="/methodology">데이터 기준</a><a href="/privacy">개인정보처리방침</a><a href="/terms">이용약관</a></nav></div></footer></div></div>"#,
         p.body
     );
     template
@@ -199,7 +186,7 @@ pub async fn sitemap(State(s): State<Arc<AppState>>) -> impl IntoResponse {
 }
 pub async fn llms(State(s): State<Arc<AppState>>) -> String {
     let b = &s.cfg.public_base_url;
-    let mut out=format!("# 밀위키 | {}\n\n식약처 신고 원재료로 검수한 {}쌍과 공장 {}곳, 업소용 쟁여템 {}선. 배합비는 공개되지 않습니다.\n",brand("tagline"),DATA.twins.len(),DATA.factory_hubs.len(),DATA.bulk_items.len());
+    let mut out=format!("# 밀위키 | {}\n\n식약처 신고 원재료 1:1 비교 {}건, 제조사 {}곳, 업소용 대용량 식품 {}건. 배합비는 공개되지 않습니다.\n",brand("tagline"),DATA.twins.len(),DATA.factory_hubs.len(),DATA.bulk_items.len());
     for (kind, rows) in collections() {
         out += &format!("\n## {kind}\n");
         for v in rows {

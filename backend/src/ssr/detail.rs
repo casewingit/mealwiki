@@ -236,9 +236,9 @@ fn hub(kind: &str, v: &V) -> String {
         r#"<section class="mw-hero-box"><span class="mw-eyebrow">{} {}</span><h1 class="mw-h1">{heading}</h1><p class="mw-lead">{lead}</p>"#,
         flags::flag(v),
         if factory {
-            "공장별 장보기 족보"
+            "제조사별 자체상품"
         } else {
-            "쿠팡 상품 전수조사"
+            "쿠팡 자체상품 제조사"
         }
     );
     if factory {
@@ -252,7 +252,7 @@ fn hub(kind: &str, v: &V) -> String {
         b += &kpis([
             ("등록 자체상품", format!("{}개", v["total_pb"])),
             ("쿠팡 상품", format!("{}개", v["coupang_pb"])),
-            ("검수된 비교", format!("{}쌍", v["twin_count"])),
+            ("1:1 비교", format!("{}건", v["twin_count"])),
             ("회수 대조", format!("{}건", v["recall_count"])),
         ]);
         let peers = field_value(v, "strict_same_category_peers");
@@ -299,7 +299,7 @@ fn hub(kind: &str, v: &V) -> String {
         items.iter().map(|r| {
             let slug = field(r, "twin_slug");
             let matched = if slug.is_empty() {
-                "검수된 비교 없음".into()
+                "1:1 비교 없음".into()
             } else {
                 format!(
                     r#"<a href="/twins/{slug}">{} / {}%</a>"#,
@@ -350,7 +350,7 @@ fn hub(kind: &str, v: &V) -> String {
 }
 fn bulk(v: &V) -> String {
     let mut b = format!(
-        r#"<section class="mw-hero-box"><span class="mw-eyebrow">{} 업소용 쟁여템 / {}</span><h1 class="mw-h1">{}</h1><p class="mw-lead">{}</p><div class="mw-pack-strip">"#,
+        r#"<section class="mw-hero-box"><span class="mw-eyebrow">{} 업소용 대용량 / {}</span><h1 class="mw-h1">{}</h1><p class="mw-lead">{}</p><div class="mw-pack-strip">"#,
         flags::flag(v),
         field(v, "servings_badge"),
         field(v, "title"),
@@ -404,7 +404,7 @@ fn bulk(v: &V) -> String {
     }
     let tips=[("활용하기",field(v,"practical_tip")),("분량 확인",field(v,"pack_headline")),("보관 전 확인","제품 포장의 보관 온도와 개봉 후 섭취 기한을 확인하세요.".into())].iter().enumerate().map(|(i,(l,t))|format!(r#"<div class="mw-tip-card"><span class="mw-tip-num">{}</span><h3>{l}</h3><p>{t}</p></div>"#,i+1)).collect::<String>();
     b += &section(
-        "쟁여두기 전 확인할 세 가지",
+        "구매 전 확인할 세 가지",
         format!(r#"<div class="mw-tip-grid">{tips}</div>"#),
     );
     b += &section("구매 안내", commerce("bulk", v));
@@ -424,10 +424,10 @@ fn bulk(v: &V) -> String {
 }
 pub(super) fn build(kind: &str, v: &V) -> Page {
     let (label, href) = match kind {
-        "twins" => ("쌍둥이 비교", "/twins"),
-        "factories" => ("공장 족보", "/factories"),
-        "bulk" => ("업소용 12선", "/#bulk"),
-        _ => ("곰곰 전수조사", "/#coupang"),
+        "twins" => ("1:1 비교", "/twins"),
+        "factories" => ("제조사별 자체상품", "/factories"),
+        "bulk" => ("업소용 대용량", "/#bulk"),
+        _ => ("쿠팡 자체상품", "/#coupang"),
     };
     let name = title(kind, v);
     let mut b = format!(

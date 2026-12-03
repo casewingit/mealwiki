@@ -29,11 +29,11 @@ async fn read_page(app: &Router, path: &str) -> (StatusCode, String) {
 async fn option_c_documents_and_catalog() {
     let (app, state, path) = test_app().await;
     for (url, expected) in [
-        ("/", "mw-quickbar"),
-        ("/twins", "검증된 1:1"),
+        ("/", "같은 공장 1:1 비교"),
+        ("/twins", "같은 공장 1:1 비교"),
         ("/twins/gomgom-roast-ham", "19980476001352"),
         ("/twins/gomgom-namdo-tteokgalbi", "원재료"),
-        ("/factories", "39곳"),
+        ("/factories", "제조사 39곳"),
         ("/factories/maniker", "비교 브랜드 및 일치율"),
         ("/coupang/meat", "mw-share-list"),
         ("/bulk/momstouch-cajun-fries", "15110214"),
@@ -46,8 +46,16 @@ async fn option_c_documents_and_catalog() {
         assert_eq!(status, StatusCode::OK);
         assert!(html.contains(expected), "{url}");
         assert!(!html.contains('\u{b7}'));
-        for removed in [concat!("data-", "copy"), concat!("mw-ticker", "-bar")] {
-            assert!(!html.contains(removed));
+        for removed in [
+            concat!("data-", "copy"),
+            concat!("mw-ticker", "-bar"),
+            "mw-quickbar",
+            "쌍둥이",
+            "족보",
+            "쟁여템",
+            "전수조사",
+        ] {
+            assert!(!html.contains(removed), "{url} leaked {removed}");
         }
         let ld = html
             .split_once("application/ld+json\">")
