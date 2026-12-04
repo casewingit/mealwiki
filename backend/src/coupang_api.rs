@@ -2,7 +2,7 @@
 use crate::{
     config::AppConfig,
     db::{self, CoupangPriceRow},
-    direction_c::{array, partner, safe_image, slots, text},
+    direction_c::{array, partner, safe_image, slots, text, tracks_side},
 };
 use chrono::Utc;
 use hmac::{Hmac, Mac};
@@ -113,8 +113,11 @@ fn tracked(cfg: &V) -> Vec<Slot> {
     let mut out = vec![];
     for (kind, sides) in [("twins", &["pb", "nb"][..]), ("bulk", &["bulk"][..])] {
         if let Some(map) = cfg[kind].as_object() {
-            for (slug, v) in map.iter().filter(|(_, v)| v["track_via_api"] == true) {
+            for (slug, v) in map {
                 for side in sides {
+                    if !tracks_side(v, side) {
+                        continue;
+                    }
                     let p = if *side == "bulk" {
                         String::new()
                     } else {
@@ -329,6 +332,29 @@ mod tests {
             "200g*×3",
         ] {
             assert_eq!(parse_weight_g(s), None)
+        }
+    }
+    #[test]
+    fn offline_retail_slots_only_schedule_the_brand_side() {
+        let cfg: V =
+            serde_json::from_str(include_str!("../../config/direction_c_affiliates.json")).unwrap();
+        let tracked = tracked(&cfg);
+        let offline: Vec<_> = cfg["twins"]
+            .as_object()
+            .unwrap()
+            .iter()
+            .filter(|(_, slot)| slot["track_via_api"] == false)
+            .collect();
+        assert_eq!(offline.len(), 40);
+        for (slug, slot) in offline {
+            assert_eq!(slot["track_nb_via_api"], true);
+            let sides: Vec<_> = tracked
+                .iter()
+                .filter(|s| s.slug == *slug)
+                .map(|s| s.side.as_str())
+                .collect();
+            assert_eq!(sides, ["nb"], "{slug}");
+            assert!(!tracks_side(slot, "bulk"));
         }
     }
     #[test]

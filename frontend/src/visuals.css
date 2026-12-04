@@ -26,11 +26,9 @@
 .mw-pick-grid .mw-pick { padding: 0; justify-content: flex-start; gap: 0; }
 .mw-pick-visual {
   border-radius: calc(var(--mw-card) - 2px) calc(var(--mw-card) - 2px) 0 0;
-  display: flex; align-items: center; justify-content: space-evenly;
-  aspect-ratio: 2 / 1; background: linear-gradient(135deg, var(--mw-wash-soft), var(--mw-wash));
+  display: block; overflow: hidden; aspect-ratio: 16 / 9; background: var(--mw-wash);
 }
-.mw-pick-visual img { width: 20%; height: auto; }
-.mw-pick-visual img:nth-child(2) { transform: rotate(-8deg); }
+.mw-pick-visual img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .mw-pick-copy { display: grid; gap: 4px; padding: 12px 14px 16px; }
 @media (max-width: 619px) {
   .mw-pick-grid {
@@ -45,20 +43,12 @@
   --mw-find-radius: var(--mw-find-radius-small);
   display: flex; align-items: flex-start; gap: var(--mw-find-gap);
 }
-/* Escape the narrower TripWiki text container only in the main discovery feed. */
-#pairs .mw-find-grid {
-  width: min(calc(100vw - 2 * var(--mw-find-gap)), var(--mw-find-max));
-  width: min(calc(100cqw - 2 * var(--mw-find-gap)), var(--mw-find-max));
-  margin-inline: calc((100% - min(calc(100vw - 2 * var(--mw-find-gap)), var(--mw-find-max))) / 2);
-  margin-inline: calc((100% - min(calc(100cqw - 2 * var(--mw-find-gap)), var(--mw-find-max))) / 2);
-}
-.dc-page { container-type: inline-size; }
 .mw-find-stack, .mw-find-lane { flex: 1 1 0; min-width: 0; }
 .mw-find-stack { display: flex; flex-direction: column; gap: var(--mw-find-gap); }
 .mw-find-lane { display: contents; }
 .dc-page main .mw-find-card {
   display: block; position: relative; isolation: isolate;
-  aspect-ratio: var(--mw-find-ratio); min-height: 148px;
+  aspect-ratio: var(--mw-find-ratio); min-height: 180px; max-height: 262px;
   border-radius: var(--mw-find-radius); text-decoration: none;
   border: 0; box-shadow: none; background: var(--mw-wash);
 }
@@ -127,6 +117,7 @@
 .mw-item-buy .mw-qchip { white-space: normal; }
 @media (min-width: 768px) {
   .mw-find-grid { --mw-find-gap: var(--mw-find-gap-wide); --mw-find-radius: var(--mw-find-radius-wide); }
+  .dc-page main .mw-find-card { min-height: 240px; max-height: 370px; }
   .mw-find-stack { display: contents; }
   .mw-find-lane { display: flex; flex-direction: column; gap: var(--mw-find-gap); }
   .mw-find-glass { min-height: 48px; }

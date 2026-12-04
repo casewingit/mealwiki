@@ -172,8 +172,29 @@ impl Catalog {
     }
 }
 
+pub fn tracks_side(slot: &V, side: &str) -> bool {
+    match side {
+        "nb" => slot["track_via_api"] == true || slot["track_nb_via_api"] == true,
+        "pb" | "bulk" => slot["track_via_api"] == true,
+        _ => false,
+    }
+}
+
+pub fn product_image<'a>(
+    price: Option<&'a db::CoupangPriceRow>,
+    manual: &'a str,
+) -> Option<&'a str> {
+    price
+        .map(|p| p.product_image.as_str())
+        .filter(|s| safe_image(s))
+        .or_else(|| safe_image(manual).then_some(manual))
+}
+
 pub fn tracked_price(price: &db::CoupangPriceRow, slot: &V, keyword: &str) -> bool {
-    slot["track_via_api"] == true && price.keyword == keyword && partner(&price.product_url)
+    tracks_side(slot, &price.side)
+        && !keyword.trim().is_empty()
+        && price.keyword == keyword.trim()
+        && partner(&price.product_url)
 }
 
 // Shared by API detail and SSR, including SSR sibling cards which use one cache snapshot.
@@ -199,10 +220,7 @@ pub fn apply_commerce(v: &mut V, kind: &str, cfg: &V, prices: &db::Prices) {
         v[format!("{side}_url")] = json!(price
             .map(|p| p.product_url.as_str())
             .or_else(|| partner(manual).then_some(manual)));
-        v[format!("{side}_image_url")] = json!(price
-            .map(|p| p.product_image.as_str())
-            .filter(|s| safe_image(s))
-            .or_else(|| safe_image(image).then_some(image)));
+        v[format!("{side}_image_url")] = json!(product_image(price, image));
         v[format!("{side}_price")] = json!(price);
     }
     v["savings_pct"] = json!(v["pb_price"]["unit_price_100g"]

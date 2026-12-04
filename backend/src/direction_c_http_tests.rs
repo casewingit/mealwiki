@@ -176,6 +176,20 @@ async fn comparison_reads_price_cache_without_network() {
         (slug, "pb", "곰곰 로스구이 햄", 800, "test-pb.jpg"),
         (slug, "nb", "목우촌 주부9단 로스구이햄", 1000, "test-nb.jpg"),
         (
+            "sevenselect-strawberry-milk",
+            "nb",
+            "동원 덴마크 딸기우유",
+            500,
+            "retail-nb.jpg",
+        ),
+        (
+            "sevenselect-strawberry-milk",
+            "pb",
+            "세븐셀렉트 딸기우유",
+            400,
+            "retail-pb.jpg",
+        ),
+        (
             "gomgom-bite-tteokgalbi",
             "pb",
             "곰곰 한입 떡갈비",
@@ -217,6 +231,27 @@ async fn comparison_reads_price_cache_without_network() {
     assert!(html.contains("100g당 800원") && html.contains("20% 저렴") && html.contains("수수료"));
     let (_, home) = read_page(&app, "/").await;
     assert!(home.contains("100g당 800원"));
+    let retail_slug = "sevenselect-strawberry-milk";
+    let (_, retail_api) = read_page(&app, &format!("/api/v2/twins/{retail_slug}")).await;
+    let retail: Value = serde_json::from_str(&retail_api).unwrap();
+    assert!(retail["pb_price"].is_null() && retail["pb_image_url"].is_null());
+    assert_eq!(
+        retail["nb_image_url"],
+        "https://thumbnail.coupangcdn.com/retail-nb.jpg"
+    );
+    let retail_card = home
+        .split_once(&format!(
+            r#"class="mw-find-card" href="/twins/{retail_slug}""#
+        ))
+        .unwrap()
+        .1
+        .split_once("</a>")
+        .unwrap()
+        .0;
+    assert!(retail_card.contains(
+        r#"class="mw-find-photo" data-photo src="https://thumbnail.coupangcdn.com/retail-nb.jpg""#
+    ));
+    assert!(!home.contains("retail-pb.jpg"));
     for (side, home_class) in [("nb", "mw-find-photo"), ("pb", "mw-product-photo")] {
         let image = format!("https://thumbnail.coupangcdn.com/test-{side}.jpg");
         let img = |class: &str| {
@@ -235,6 +270,33 @@ async fn comparison_reads_price_cache_without_network() {
         .unwrap();
     assert!(sibling.contains("test-sibling.jpg") && sibling.contains("100g당 900원"));
     assert_eq!(grouped.matches("test-sibling.jpg").count(), 1);
+    drop(app);
+    state.pool.close().await;
+    std::fs::remove_file(path).unwrap();
+}
+
+#[tokio::test]
+async fn homepage_serves_editorial_jpegs() {
+    let (app, state, path) = test_app().await;
+    let (_, home) = read_page(&app, "/").await;
+    for cover in ["meat", "match", "diff"] {
+        let url = format!("/images/picks/pick-{cover}.jpg");
+        assert!(home.contains(&format!(r#"<img src="{url}" alt="" loading="lazy">"#)));
+        let response = app
+            .clone()
+            .oneshot(with_conn_info(
+                HttpRequest::builder()
+                    .uri(&url)
+                    .body(Body::empty())
+                    .unwrap(),
+            ))
+            .await
+            .unwrap();
+        assert_eq!(response.status(), StatusCode::OK, "{url}");
+        assert_eq!(response.headers()[header::CONTENT_TYPE], "image/jpeg");
+        let bytes = response.into_body().collect().await.unwrap().to_bytes();
+        assert!(bytes.starts_with(&[0xff, 0xd8, 0xff]) && bytes.ends_with(&[0xff, 0xd9]));
+    }
     drop(app);
     state.pool.close().await;
     std::fs::remove_file(path).unwrap();

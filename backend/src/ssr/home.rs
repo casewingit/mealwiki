@@ -1,7 +1,7 @@
 use super::*;
 use crate::{
     db::{load_all_coupang_prices, Prices},
-    direction_c::{bulk_sector, contains, safe_image, tracked_price},
+    direction_c::{bulk_sector, contains, product_image, safe_image, tracked_price},
 };
 pub(super) fn icon(kind: &str, v: &V) -> String {
     let id = match kind {
@@ -57,7 +57,7 @@ const FEATURED: [&str; 16] = [
     "gomgom-buffalo-wings",
     "gomgom-milk-bread",
     "gomgom-brunch-wurst",
-    "gomgom-almond-soymilk",
+    "sevenselect-strawberry-milk",
     "gomgom-beef-tteokbokki",
     "gomgom-namdo-tteokgalbi",
     "gomgom-frank-sausage",
@@ -66,28 +66,15 @@ const FEATURED: [&str; 16] = [
     "gomgom-gimmari",
 ];
 const ASPECTS: [&str; 16] = [
-    "1696/2528",
-    "2528/1696",
-    "4/5",
-    "4/5",
-    "1",
-    "4/5",
-    "1696/2528",
-    "2752/1536",
-    "1",
-    "4/5",
-    "4/5",
-    "2752/1536",
-    "2752/1536",
-    "4/5",
-    "1",
-    "4/5",
+    "2/3", "1/1", "4/5", "3/4", "5/6", "4/5", "2/3", "1/1", "1/1", "3/4", "4/5", "5/6", "5/6",
+    "4/5", "1/1", "3/4",
 ];
 
-fn pair_card(v: &V, prices: &Prices, index: usize) -> String {
+fn pair_card(v: &V, prices: &Prices, slot: &V, index: usize) -> String {
     let slug = text(v, "slug");
     let price = |side| prices.get(&format!("{slug}:{side}"));
-    let image = |side| price(side).map_or("", |p| p.product_image.as_str());
+    let image =
+        |side| product_image(price(side), text(slot, &format!("{side}_image_url"))).unwrap_or("");
     let category = match text(v, "category_id") {
         "meat" => "육가공",
         "dairy" => "유제품",
@@ -116,9 +103,17 @@ fn pair_card(v: &V, prices: &Prices, index: usize) -> String {
 }
 
 pub(super) fn discovery_grid<'a>(rows: impl IntoIterator<Item = &'a V>, prices: &Prices) -> String {
+    discovery_with_slots(rows, prices, &V::Null)
+}
+
+fn discovery_with_slots<'a>(
+    rows: impl IntoIterator<Item = &'a V>,
+    prices: &Prices,
+    slots: &V,
+) -> String {
     let mut lanes = [const { String::new() }; 4];
     for (i, row) in rows.into_iter().enumerate() {
-        lanes[i % 4] += &pair_card(row, prices, i);
+        lanes[i % 4] += &pair_card(row, prices, &slots["twins"][text(row, "slug")], i);
     }
     if lanes[0].is_empty() {
         return "<p>일치하는 항목이 없습니다.</p>".into();
@@ -132,29 +127,28 @@ pub(super) fn discovery_grid<'a>(rows: impl IntoIterator<Item = &'a V>, prices: 
 
 fn picks() -> String {
     let mut cards = String::new();
-    for (href, title, desc, icons) in [
+    for (href, title, desc, cover) in [
         (
             "/coupang/meat",
             "쿠팡 곰곰 육가공",
             "쿠팡 육가공을 만드는 제조사를 확인하세요.",
-            ["sausage", "meat", "sausage"],
+            "pick-meat.jpg",
         ),
         (
             "/twins?filter=twin",
             "목우촌과 파스퇴르 원재료 목록 일치",
             "두 브랜드의 신고 목록이 일치하는 대체품부터 살펴보세요.",
-            ["sausage", "dairy", "cheese"],
+            "pick-match.jpg",
         ),
         (
             "/twins?filter=diff",
             "같은 제조사, 다른 레시피",
             "신고 원재료 차이를 먼저 확인할 품목을 모았어요.",
-            ["meat", "sausage", "meat"],
+            "pick-diff.jpg",
         ),
     ] {
-        let illustrations = icons.map(food_icon).concat();
         cards += &format!(
-            r#"<a class="mw-card mw-pick" href="{href}"><span class="mw-pick-visual" aria-hidden="true">{illustrations}</span><span class="mw-pick-copy"><strong class="mw-card-title">{title}</strong><span class="mw-card-meta">{desc}</span></span></a>"#
+            r#"<a class="mw-card mw-pick" href="{href}"><span class="mw-pick-visual" aria-hidden="true"><img src="/images/picks/{cover}" alt="" loading="lazy"></span><span class="mw-pick-copy"><strong class="mw-card-title">{title}</strong><span class="mw-card-meta">{desc}</span></span></a>"#
         );
     }
     section(
@@ -254,11 +248,6 @@ pub(super) async fn card_prices(pool: &sqlx::SqlitePool, slots: &V) -> Prices {
     prices
 }
 pub(super) async fn listing(path: &str, f: &Filters, pool: &sqlx::SqlitePool) -> Page {
-    let prices = if path == "/factories" {
-        Prices::default()
-    } else {
-        card_prices(pool, &crate::direction_c::slots().await).await
-    };
     if path == "/factories" {
         return page_of(
             "제조사별 자체상품",
@@ -269,6 +258,8 @@ pub(super) async fn listing(path: &str, f: &Filters, pool: &sqlx::SqlitePool) ->
             ),
         );
     }
+    let slots = crate::direction_c::slots().await;
+    let prices = card_prices(pool, &slots).await;
     let home = path == "/";
     let s = &DATA.stats;
     let eyebrow = if home {
@@ -351,10 +342,11 @@ pub(super) async fn listing(path: &str, f: &Filters, pool: &sqlx::SqlitePool) ->
         chips(path, f),
         esc(&DATA.api_synced_at)
     );
-    pairs += &discovery_grid(
+    pairs += &discovery_with_slots(
         rows.into_iter()
             .take(if home { FEATURED.len() } else { usize::MAX }),
         &prices,
+        &slots,
     );
     if home {
         pairs += &format!(
@@ -389,4 +381,23 @@ pub(super) async fn listing(path: &str, f: &Filters, pool: &sqlx::SqlitePool) ->
         desc,
         b,
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn manual_images_without_api_tracking() {
+        let slot = json!({"nb_image_url": "https://example.com/nb.jpg", "pb_image_url": "https://example.com/pb.jpg", "track_via_api": false});
+        let pair = &DATA.twins[0];
+        let card = pair_card(pair, &Prices::default(), &slot, 0);
+        assert!(
+            card.contains(r#"class="mw-find-photo" data-photo src="https://example.com/nb.jpg""#)
+        );
+        assert!(card
+            .contains(r#"class="mw-product-photo" data-photo src="https://example.com/pb.jpg""#));
+        let unsafe_slot = json!({"nb_image_url": "http://example.com/nb.jpg"});
+        assert!(!pair_card(pair, &Prices::default(), &unsafe_slot, 0).contains("data-photo"));
+    }
 }

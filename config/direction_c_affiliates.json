@@ -211,6 +211,7 @@
       "pb_weight_g": null,
       "nb_weight_g": null,
       "track_via_api": false,
+      "track_nb_via_api": true,
       "status": "pending_partner_link"
     },
     "sevenselect-banana-milk": {
@@ -223,6 +224,7 @@
       "pb_weight_g": null,
       "nb_weight_g": null,
       "track_via_api": false,
+      "track_nb_via_api": true,
       "status": "pending_partner_link"
     },
     "sevenselect-choco-milk": {
@@ -235,6 +237,7 @@
       "pb_weight_g": null,
       "nb_weight_g": null,
       "track_via_api": false,
+      "track_nb_via_api": true,
       "status": "pending_partner_link"
     },
     "gomgom-original-wurst": {
@@ -499,6 +502,7 @@
       "pb_weight_g": null,
       "nb_weight_g": null,
       "track_via_api": false,
+      "track_nb_via_api": true,
       "status": "pending_partner_link"
     },
     "youus-bacon": {
@@ -511,6 +515,7 @@
       "pb_weight_g": null,
       "nb_weight_g": null,
       "track_via_api": false,
+      "track_nb_via_api": true,
       "status": "pending_partner_link"
     },
     "yorihada-garlic-wurst": {
@@ -523,6 +528,7 @@
       "pb_weight_g": null,
       "nb_weight_g": null,
       "track_via_api": false,
+      "track_nb_via_api": true,
       "status": "pending_partner_link"
     },
     "youus-slice-ham": {
@@ -535,6 +541,7 @@
       "pb_weight_g": null,
       "nb_weight_g": null,
       "track_via_api": false,
+      "track_nb_via_api": true,
       "status": "pending_partner_link"
     },
     "yorihada-sandwich-ham": {
@@ -547,6 +554,7 @@
       "pb_weight_g": null,
       "nb_weight_g": null,
       "track_via_api": false,
+      "track_nb_via_api": true,
       "status": "pending_partner_link"
     },
     "nobrand-big-grill-vienna": {
@@ -559,6 +567,7 @@
       "pb_weight_g": null,
       "nb_weight_g": null,
       "track_via_api": false,
+      "track_nb_via_api": true,
       "status": "pending_partner_link"
     },
     "goodtoday-greek-yogurt": {
@@ -571,6 +580,7 @@
       "pb_weight_g": null,
       "nb_weight_g": null,
       "track_via_api": false,
+      "track_nb_via_api": true,
       "status": "pending_partner_link"
     },
     "goodtoday-plain-yogurt": {
@@ -583,6 +593,7 @@
       "pb_weight_g": null,
       "nb_weight_g": null,
       "track_via_api": false,
+      "track_nb_via_api": true,
       "status": "pending_partner_link"
     },
     "goodtoday-lowfat-yogurt": {
@@ -595,6 +606,7 @@
       "pb_weight_g": null,
       "nb_weight_g": null,
       "track_via_api": false,
+      "track_nb_via_api": true,
       "status": "pending_partner_link"
     },
     "goodtoday-bifidus-yogurt": {
@@ -607,6 +619,7 @@
       "pb_weight_g": null,
       "nb_weight_g": null,
       "track_via_api": false,
+      "track_nb_via_api": true,
       "status": "pending_partner_link"
     },
     "goodtoday-busan-eomuk": {
@@ -619,6 +632,7 @@
       "pb_weight_g": null,
       "nb_weight_g": null,
       "track_via_api": false,
+      "track_nb_via_api": true,
       "status": "pending_partner_link"
     },
     "goodtoday-gimbap-ham": {
@@ -631,6 +645,7 @@
       "pb_weight_g": null,
       "nb_weight_g": null,
       "track_via_api": false,
+      "track_nb_via_api": true,
       "status": "pending_partner_link"
     },
     "sevenselect-meat-bao-mandu": {
@@ -643,6 +658,7 @@
       "pb_weight_g": null,
       "nb_weight_g": null,
       "track_via_api": false,
+      "track_nb_via_api": true,
       "status": "pending_partner_link"
     },
     "sevenselect-kimchi-mandu": {
@@ -655,6 +671,7 @@
       "pb_weight_g": null,
       "nb_weight_g": null,
       "track_via_api": false,
+      "track_nb_via_api": true,
       "status": "pending_partner_link"
     },
     "yorihada-smoked-duck": {
@@ -667,6 +684,7 @@
       "pb_weight_g": null,
       "nb_weight_g": null,
       "track_via_api": false,
+      "track_nb_via_api": true,
       "status": "pending_partner_link"
     },
     "yorihada-silbi-kimchi": {
@@ -679,6 +697,7 @@
       "pb_weight_g": null,
       "nb_weight_g": null,
       "track_via_api": false,
+      "track_nb_via_api": true,
       "status": "pending_partner_link"
     },
     "yorihada-chonggak-kimchi": {
@@ -691,6 +710,7 @@
       "pb_weight_g": null,
       "nb_weight_g": null,
       "track_via_api": false,
+      "track_nb_via_api": true,
       "status": "pending_partner_link"
     },
     "yorihada-garlic-kimchi": {
@@ -703,6 +723,7 @@
       "pb_weight_g": null,
       "nb_weight_g": null,
       "track_via_api": false,
+      "track_nb_via_api": true,
       "status": "pending_partner_link"
     },
     "goodtoday-luncheon-meat": {
@@ -715,6 +736,7 @@
       "pb_weight_g": null,
       "nb_weight_g": null,
       "track_via_api": false,
+      "track_nb_via_api": true,
       "status": "pending_partner_link"
     },
     "yorihada-kimchi-fried-rice": {
@@ -727,6 +749,7 @@
       "pb_weight_g": null,
       "nb_weight_g": null,
       "track_via_api": false,
+      "track_nb_via_api": true,
       "status": "pending_partner_link"
     },
     "yorihada-gyoza-mandu": {
@@ -739,6 +762,7 @@
       "pb_weight_g": null,
       "nb_weight_g": null,
       "track_via_api": false,
+      "track_nb_via_api": true,
       "status": "pending_partner_link"
     },
     "yorihada-spicy-pork-bowl": {
@@ -751,6 +775,7 @@
       "pb_weight_g": null,
       "nb_weight_g": null,
       "track_via_api": false,
+      "track_nb_via_api": true,
       "status": "pending_partner_link"
     },
     "yorihada-smoked-chicken-leg": {
@@ -763,6 +788,7 @@
       "pb_weight_g": null,
       "nb_weight_g": null,
       "track_via_api": false,
+      "track_nb_via_api": true,
       "status": "pending_partner_link"
     },
     "yorihada-spicy-chicken-leg": {
@@ -775,6 +801,7 @@
       "pb_weight_g": null,
       "nb_weight_g": null,
       "track_via_api": false,
+      "track_nb_via_api": true,
       "status": "pending_partner_link"
     },
     "youus-half-samgyetang": {
@@ -787,6 +814,7 @@
       "pb_weight_g": null,
       "nb_weight_g": null,
       "track_via_api": false,
+      "track_nb_via_api": true,
       "status": "pending_partner_link"
     },
     "youus-kimchi-fried-rice": {
@@ -799,6 +827,7 @@
       "pb_weight_g": null,
       "nb_weight_g": null,
       "track_via_api": false,
+      "track_nb_via_api": true,
       "status": "pending_partner_link"
     },
     "youus-juicy-frank": {
@@ -811,6 +840,7 @@
       "pb_weight_g": null,
       "nb_weight_g": null,
       "track_via_api": false,
+      "track_nb_via_api": true,
       "status": "pending_partner_link"
     },
     "yorihada-pepper-fry": {
@@ -823,6 +853,7 @@
       "pb_weight_g": null,
       "nb_weight_g": null,
       "track_via_api": false,
+      "track_nb_via_api": true,
       "status": "pending_partner_link"
     },
     "yorihada-chaltong-sundae": {
@@ -835,6 +866,7 @@
       "pb_weight_g": null,
       "nb_weight_g": null,
       "track_via_api": false,
+      "track_nb_via_api": true,
       "status": "pending_partner_link"
     },
     "yorihada-malaxiangguo": {
@@ -847,6 +879,7 @@
       "pb_weight_g": null,
       "nb_weight_g": null,
       "track_via_api": false,
+      "track_nb_via_api": true,
       "status": "pending_partner_link"
     },
     "peacock-malaxiangguo": {
@@ -859,6 +892,7 @@
       "pb_weight_g": null,
       "nb_weight_g": null,
       "track_via_api": false,
+      "track_nb_via_api": true,
       "status": "pending_partner_link"
     },
     "yorihada-gambas": {
@@ -871,6 +905,7 @@
       "pb_weight_g": null,
       "nb_weight_g": null,
       "track_via_api": false,
+      "track_nb_via_api": true,
       "status": "pending_partner_link"
     },
     "yorihada-redbean-bungeoppang": {
@@ -883,6 +918,7 @@
       "pb_weight_g": null,
       "nb_weight_g": null,
       "track_via_api": false,
+      "track_nb_via_api": true,
       "status": "pending_partner_link"
     },
     "goodtoday-peach-icetea-zero": {
@@ -895,6 +931,7 @@
       "pb_weight_g": null,
       "nb_weight_g": null,
       "track_via_api": false,
+      "track_nb_via_api": true,
       "status": "pending_partner_link"
     },
     "goodtoday-acv-sparkling": {
@@ -907,6 +944,7 @@
       "pb_weight_g": null,
       "nb_weight_g": null,
       "track_via_api": false,
+      "track_nb_via_api": true,
       "status": "pending_partner_link"
     },
     "yorihada-beef-jangjorim": {
@@ -919,6 +957,7 @@
       "pb_weight_g": null,
       "nb_weight_g": null,
       "track_via_api": false,
+      "track_nb_via_api": true,
       "status": "pending_partner_link"
     },
     "peacock-carbonara-sauce": {
@@ -931,6 +970,7 @@
       "pb_weight_g": null,
       "nb_weight_g": null,
       "track_via_api": false,
+      "track_nb_via_api": true,
       "status": "pending_partner_link"
     }
   },
