@@ -178,6 +178,7 @@ fn build_app(state: Arc<AppState>) -> Router {
         // SEO, Crawler, Brand OG image, PWA assets
         .route("/robots.txt", get(robots_handler))
         .route("/sitemap.xml", get(sitemap_handler))
+        .route("/llms.txt", get(llms_handler))
         .route("/ads.txt", get(ads_txt_handler))
         .route("/og-card.svg", get(og_card_handler))
         .route("/favicon.svg", get(favicon_handler))
@@ -1182,6 +1183,45 @@ async fn sitemap_handler(State(state): State<Arc<AppState>>) -> impl IntoRespons
     )
 }
 
+async fn llms_handler(State(state): State<Arc<AppState>>) -> impl IntoResponse {
+    let base = &state.cfg.public_base_url;
+    let mut lines = vec![
+        "# 밀위키 (MealWiki)".to_string(),
+        String::new(),
+        "> 몇 끼를 만들지 선택하면 재료 그램 수를 실제 판매 단위(팩/봉)로 환산하고, 같은 메뉴 밀키트·배달 가격과 1끼 단가를 나란히 비교해 주는 한국어 밀프랩 계산기 및 요리가계부 서비스.".to_string(),
+        String::new(),
+        "## 주요 페이지".to_string(),
+        String::new(),
+        format!("- [홈 · 밀프랩 계산기]({base}/): 인분·끼니 수별 재료 장보기 단위 환산 및 밀키트 비교"),
+        format!("- [전체 메뉴 목록]({base}/menus): 밀프랩·자취 요리 메뉴별 단가와 영양 정보"),
+        format!("- [요리가계부]({base}/ledger): 직접 요리 기록 및 절약액 누적 관리"),
+        format!("- [서비스 소개]({base}/about): 밀위키 계산 기준 및 안내"),
+        format!("- [개인정보처리방침]({base}/privacy): 저장 항목, 분석 도구 및 제휴 안내"),
+        format!("- [사이트맵]({base}/sitemap.xml): 크롤러용 전체 공개 URL 목록"),
+        String::new(),
+        "## 메뉴별 밀프랩 계산 · 밀키트 비교".to_string(),
+        String::new(),
+    ];
+
+    for menu in &state.catalog.menus {
+        lines.push(format!(
+            "- [{}]({base}/menu/{}): {} (조리 약 {}분, 1끼 약 {}kcal, 단백질 {}g)",
+            menu.name,
+            menu.id,
+            menu.subtitle,
+            menu.cook_time_min,
+            menu.kcal_per_serving,
+            menu.protein_g_per_serving
+        ));
+    }
+    lines.push(String::new());
+
+    (
+        [(header::CONTENT_TYPE, "text/plain; charset=utf-8")],
+        lines.join("\n"),
+    )
+}
+
 async fn ads_txt_handler(State(state): State<Arc<AppState>>) -> impl IntoResponse {
     if state.cfg.ads_txt_content.trim().is_empty() {
         return (StatusCode::NOT_FOUND, "Not found").into_response();
@@ -1618,6 +1658,29 @@ mod integration_tests {
         .unwrap();
         assert!(html.contains("자취 5끼 테스트"));
         assert!(html.contains("property=\"og:title\""));
+
+        // 5b. llms.txt returns plain-text directory of public pages and menus
+        let resp = app
+            .clone()
+            .oneshot(with_conn_info(
+                HttpRequest::builder()
+                    .uri("/llms.txt")
+                    .body(Body::empty())
+                    .unwrap(),
+            ))
+            .await
+            .unwrap();
+        assert_eq!(resp.status(), StatusCode::OK);
+        assert_eq!(
+            resp.headers().get(header::CONTENT_TYPE).unwrap(),
+            "text/plain; charset=utf-8"
+        );
+        let llms = String::from_utf8(
+            resp.into_body().collect().await.unwrap().to_bytes().to_vec(),
+        )
+        .unwrap();
+        assert!(llms.contains("# 밀위키 (MealWiki)"));
+        assert!(llms.contains("/menu/chicken-rice-bowl"));
 
         // 6. Unauthenticated ledger returns 401
         let resp = app
