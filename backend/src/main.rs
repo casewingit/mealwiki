@@ -1365,7 +1365,8 @@ fn render_html_with_meta(
     <meta property="og:image" content="{safe_img}" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="{safe_title}" />
-    <meta name="twitter:description" content="{safe_desc}" />"##
+    <meta name="twitter:description" content="{safe_desc}" />
+    <meta name="naver-site-verification" content="cd831fe999fbd08152df5020bfd74e9acc4e0240" />"##
     );
 
     let html = if template.contains("<!--META_TAGS-->") {
