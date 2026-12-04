@@ -113,6 +113,22 @@ python3 scripts/coupang_deeplinks.py --import-csv data/coupang-links.csv
 
 ---
 
-## 6. 상세 Setup · 배포 · 운영 가이드
+## 6. SEO · GEO(AI 검색 크롤러) · 검색 등록
 
-로컬 실행, 수동 배포, `.env` 키 관리, Google Drive 암호화 백업·복구, 장애 대응 명령어는 [`docs/SETUP-AND-DEPLOY.md`](docs/SETUP-AND-DEPLOY.md)에 정리되어 있습니다.
+- **크롤러 엔드포인트**:
+  - [`/robots.txt`](https://mealwiki.wingcraft.co/robots.txt) (`/api/` 차단, 사이트맵 명시)
+  - [`/sitemap.xml`](https://mealwiki.wingcraft.co/sitemap.xml) (홈·메뉴 목록·요리가계부·정책·전체 메뉴 페이지)
+  - [`/llms.txt`](https://mealwiki.wingcraft.co/llms.txt) (AI 검색·에이전트용 서비스 요약 및 전체 메뉴 디렉터리)
+- **검색 등록**:
+  - **Google Search Console**: `wingcraft.co` 도메인 속성(Cloudflare DNS TXT 인증)에서 `https://mealwiki.wingcraft.co/sitemap.xml` 제출
+  - **네이버 서치어드바이저**: SSR `<head>`의 `<meta name="naver-site-verification" ... />`로 소유 확인 후 `https://mealwiki.wingcraft.co/sitemap.xml` 제출
+- **Cloudflare AI 봇 설정 (GEO)**:
+  - Cloudflare `AI Crawl Control`에서 `OAI-SearchBot`, `ChatGPT-User`, `PerplexityBot`, `Claude-SearchBot`, `Google-Extended` 등 **검색·인용 봇 허용(Allow)** 및 **Cloudflare Managed `robots.txt` 끄기(Off)** 권장
+  - `Security → Events`에서 네이버 `Yeti`나 AI 검색봇이 `Bot Fight Mode`에 차단되지 않는지 점검
+
+---
+
+## 7. 상세 Setup · 배포 · 운영 가이드
+
+- 로컬 실행, 수동 배포, `.env` 키 관리, Google Drive 암호화 백업·복구, 장애 대응 명령어는 [`docs/SETUP-AND-DEPLOY.md`](docs/SETUP-AND-DEPLOY.md)에 정리되어 있습니다.
+- 신규 서비스 런칭·`home-deployer` 합류·GA4/Clarity·검색 등록·Cloudflare AI 봇 설정 공통 체크리스트는 [casewingit/linux-server-setting `docs/09-launch-seo-analytics-and-ops-playbook.md`](https://github.com/casewingit/linux-server-setting/blob/main/docs/09-launch-seo-analytics-and-ops-playbook.md)를 참고합니다.
