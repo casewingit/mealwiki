@@ -19,6 +19,8 @@
   --mw-green-ink: #065F46;
   --mw-blue-soft: #EFF6FF;
   --mw-blue-ink: #1E40AF;
+  --mw-amber-soft: #FFF0E0;
+  --mw-amber-ink: #78401D;
   --mw-danger-soft: #FEF2F2;
   --mw-danger-ink: #991B1B;
 
@@ -27,6 +29,20 @@
   --mw-spread: 1040px;
   --mw-card: 18px;
   --mw-btn: 12px;
+  --mw-find-max: 1280px;
+  --mw-anchor-max: 640px;
+  --mw-twin-max: 768px;
+  --mw-find-gap-small: 8px;
+  --mw-find-gap-wide: 16px;
+  --mw-find-radius-small: 16px;
+  --mw-find-radius-wide: 24px;
+  --mw-glass-radius: 12px;
+  --mw-glass-blur: 6px;
+  --mw-glass: rgba(0, 0, 0, 0.22);
+  --mw-media-shade: rgba(25, 31, 40, 0.80);
+  --mw-media-label: rgba(255, 255, 255, 0.94);
+  --mw-thumb-size: 28px;
+  --mw-thumb-radius: 6px;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -193,6 +209,7 @@ main { padding-bottom: 56px; }
 .mw-pill-soft { background: var(--mw-brand-soft); color: var(--mw-ink); }
 .mw-pill-green { background: var(--mw-green-soft); color: var(--mw-green-ink); }
 .mw-pill-blue { background: var(--mw-blue-soft); color: var(--mw-blue-ink); }
+.mw-pill-amber { background: var(--mw-amber-soft); color: var(--mw-amber-ink); }
 .mw-pill-neutral { background: var(--mw-wash); color: var(--mw-body); }
 .mw-pill-ink { background: var(--mw-ink); color: var(--mw-paper); }
 

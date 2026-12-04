@@ -45,7 +45,18 @@ def run(extra_check=None):
                 html = get(path)
                 assert '<h1' in html and '/assets/' in html
                 assert json.loads(html.split('application/ld+json">')[1].split('</script>')[0])['@graph']
-                assert not any(x in html for x in [chr(183), 'data-' + 'copy', 'mw-ticker' + '-bar'])
+                assert not any(x in html for x in [chr(183), 'data-' + 'copy', 'mw-ticker' + '-bar',
+                                                   'mw-' + 'versus', '>' + 'vs' + '<', '100%' + ' 일치',
+                                                   '쌍' + '둥이', '족' + '보', '쟁여' + '템', '전수' + '조사']), path
+                if path == '/':
+                    assert 'id="bulk"' not in html and '/#bulk' not in html
+                    assert html.count('class="mw-find-card"') == 16
+                    assert html.count('class="mw-card mw-pick"') == 3
+                if path == '/twins':
+                    assert html.count('class="mw-find-card"') == 77
+                    assert 'class="mw-find-photo"' not in html
+            grouped = get('/twins/gomgom-flat-tteokgalbi')
+            assert grouped.count('<article class="mw-alternative') == 2 and 'mw-alternative is-current' in grouped
             assert len(ET.fromstring(get('/sitemap.xml'))) == 141
             assert '/bulk/momstouch-cajun-fries' in get('/llms.txt')
             assert json.loads(get('/api/v2/overview'))['stats']['twins_total'] == 77

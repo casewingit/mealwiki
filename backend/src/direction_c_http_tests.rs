@@ -103,6 +103,10 @@ async fn option_c_documents_and_catalog() {
             concat!("mw-", "versus"),
             concat!(">", "vs", "<"),
             "\u{b7}",
+            "쌍둥이",
+            "족보",
+            "쟁여템",
+            "전수조사",
         ] {
             assert!(!html.contains(retired), "{url}");
         }
@@ -114,8 +118,26 @@ async fn option_c_documents_and_catalog() {
         }
     }
     let (_, home) = read_page(&app, "/").await;
-    assert_eq!(home.matches("class=\"mw-card mw-card-pair\"").count(), 16);
-    assert!(home.contains("농협목우촌 제조 / 신고 원재료 12/12종 동일"));
+    assert_eq!(home.matches("class=\"mw-find-card\"").count(), 16);
+    assert_eq!(home.matches("class=\"mw-find-lane\"").count(), 4);
+    assert_eq!(home.matches("class=\"mw-card mw-pick\"").count(), 3);
+    assert!(!home.contains("class=\"mw-find-photo\""));
+    assert!(home.contains("/icons/food/meat.svg"));
+    assert!(home.contains("식약처 자료 확인 2026-12-02"));
+    let (_, listing) = read_page(&app, "/twins").await;
+    assert_eq!(listing.matches("class=\"mw-find-card\"").count(), 77);
+    assert!(!listing.contains("장보기 모음"));
+    let (_, filtered) = read_page(&app, "/twins?filter=coupang").await;
+    assert_eq!(filtered.matches("class=\"mw-find-card\"").count(), 37);
+    let (_, grouped) = read_page(&app, "/twins/gomgom-flat-tteokgalbi").await;
+    assert_eq!(
+        grouped.matches("<article class=\"mw-alternative").count(),
+        2
+    );
+    assert!(grouped.contains("mw-alternative is-current"));
+    assert!(grouped.contains("곰곰 납작한 떡갈비</h3>"));
+    assert!(grouped.contains("/twins/gomgom-bite-tteokgalbi\">곰곰 한입 떡갈비"));
+    assert!(grouped.contains("<details id=\"evidence\" class=\"mw-drawer\">"));
     assert!(read_page(&app, "/llms.txt")
         .await
         .1
@@ -150,9 +172,16 @@ async fn comparison_reads_price_cache_without_network() {
     let (app, state, path) = test_app().await;
     assert!(!state.cfg.coupang_api_enabled());
     let slug = "gomgom-roast-ham";
-    for (side, keyword, unit) in [
-        ("pb", "곰곰 로스구이 햄", 800),
-        ("nb", "목우촌 주부9단 로스구이햄", 1000),
+    for (slug, side, keyword, unit, image) in [
+        (slug, "pb", "곰곰 로스구이 햄", 800, "test-pb.jpg"),
+        (slug, "nb", "목우촌 주부9단 로스구이햄", 1000, "test-nb.jpg"),
+        (
+            "gomgom-bite-tteokgalbi",
+            "pb",
+            "곰곰 한입 떡갈비",
+            900,
+            "test-sibling.jpg",
+        ),
     ] {
         db::upsert_coupang_price(
             &state.pool,
@@ -167,7 +196,7 @@ async fn comparison_reads_price_cache_without_network() {
                 weight_g: Some(200),
                 unit_price_100g: Some(unit),
                 product_url: "https://link.coupang.com/a/test".into(),
-                product_image: String::new(),
+                product_image: format!("https://thumbnail.coupangcdn.com/{image}"),
                 is_rocket: true,
                 is_free_shipping: false,
                 fetched_at: "2026-12-02T12:00:00Z".into(),
@@ -187,7 +216,25 @@ async fn comparison_reads_price_cache_without_network() {
     let (_, html) = read_page(&app, &format!("/twins/{slug}")).await;
     assert!(html.contains("100g당 800원") && html.contains("20% 저렴") && html.contains("수수료"));
     let (_, home) = read_page(&app, "/").await;
-    assert!(home.contains("농협목우촌 제조 / 100g당 자체상품 800원, 브랜드 1000원"));
+    assert!(home.contains("100g당 800원"));
+    for (side, home_class) in [("nb", "mw-find-photo"), ("pb", "mw-product-photo")] {
+        let image = format!("https://thumbnail.coupangcdn.com/test-{side}.jpg");
+        let img = |class: &str| {
+            format!(
+                r#"<img class="{class}" data-photo src="{image}" alt="" referrerpolicy="no-referrer" loading="lazy">"#
+            )
+        };
+        assert_eq!(row[format!("{side}_image_url")], image);
+        assert!(home.contains(&img(home_class)), "home {side}");
+        assert!(html.contains(&img("mw-product-photo")), "detail {side}");
+    }
+    let (_, grouped) = read_page(&app, "/twins/gomgom-flat-tteokgalbi").await;
+    // Only the sibling has a cached PB image; do not leak its purchase data onto the selected card.
+    let (_, sibling) = grouped
+        .split_once("<article class=\"mw-alternative\">")
+        .unwrap();
+    assert!(sibling.contains("test-sibling.jpg") && sibling.contains("100g당 900원"));
+    assert_eq!(grouped.matches("test-sibling.jpg").count(), 1);
     drop(app);
     state.pool.close().await;
     std::fs::remove_file(path).unwrap();

@@ -76,8 +76,10 @@ impl IngredientMatch {
     }
     fn pill(self) -> &'static str {
         match self {
-            Self::List | Self::Mostly => "mw-pill-soft",
-            _ => "mw-pill-neutral",
+            Self::List => "mw-pill-green",
+            Self::Mostly => "mw-pill-blue",
+            Self::Some => "mw-pill-amber",
+            Self::Different => "mw-pill-neutral",
         }
     }
     fn summary(self, v: &V) -> String {
@@ -159,19 +161,19 @@ pub async fn page(State(state): State<Arc<AppState>>, OriginalUri(uri): Original
         }
         "/about" | "/methodology" | "/privacy" | "/terms" => policies::policy(path),
         _ => match path.trim_start_matches('/').split_once('/') {
-            Some((kind @ ("twins" | "factories" | "coupang" | "bulk"), id)) => {
-                match DATA.detail(kind, id, &state.pool).await {
-                    Some(v) => {
-                        let prices = if kind == "twins" {
-                            home::card_prices(&state.pool).await
-                        } else {
-                            Default::default()
-                        };
-                        Some(detail::build(kind, &v, &prices))
-                    }
-                    None => None,
+            Some(("twins", id)) => match DATA.detail_record("twins", id) {
+                Some(mut v) => {
+                    let slots = crate::direction_c::slots().await;
+                    let prices = home::card_prices(&state.pool, &slots).await;
+                    crate::direction_c::apply_commerce(&mut v, "twins", &slots, &prices);
+                    Some(detail::build("twins", &v, &prices, &slots))
                 }
-            }
+                None => None,
+            },
+            Some((kind @ ("factories" | "coupang" | "bulk"), id)) => DATA
+                .detail(kind, id, &state.pool)
+                .await
+                .map(|v| detail::build(kind, &v, &Default::default(), &V::Null)),
             Some((kind @ ("cost" | "factory"), id)) => {
                 let dest = if kind == "cost" {
                     find(&DATA.bulk_items, "slug", id).map(|v| path_for("bulk", v))

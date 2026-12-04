@@ -128,7 +128,7 @@ impl Catalog {
         rows.sort_by_key(|v| v["featured_rank"].as_u64().unwrap_or(u64::MAX));
         rows
     }
-    pub async fn detail(&self, kind: &str, id: &str, pool: &SqlitePool) -> Option<V> {
+    pub fn detail_record(&self, kind: &str, id: &str) -> Option<V> {
         let (rows, key) = match kind {
             "twins" => (&self.twins, "slug"),
             "factories" => (&self.factory_hubs, "slug"),
@@ -157,46 +157,61 @@ impl Catalog {
             .into_iter()
             .take(if kind == "coupang" { 5 } else { 4 })
             .collect::<Vec<_>>());
+        Some(v)
+    }
+    pub async fn detail(&self, kind: &str, id: &str, pool: &SqlitePool) -> Option<V> {
+        let mut v = self.detail_record(kind, id)?;
         if matches!(kind, "twins" | "bulk") {
             let cfg = slots().await;
-            let slot = &cfg[kind][id];
             let prices = db::load_coupang_prices_for_slug(pool, id)
                 .await
                 .unwrap_or_default();
-            for side in if kind == "twins" {
-                &["pb", "nb"][..]
-            } else {
-                &["bulk"][..]
-            } {
-                let prefix = if *side == "bulk" {
-                    String::new()
-                } else {
-                    format!("{side}_")
-                };
-                let keyword = text(slot, &format!("{prefix}search_keyword"));
-                let price = prices.get(&format!("{id}:{side}")).filter(|p| {
-                    p.keyword == keyword && slot["track_via_api"] == true && partner(&p.product_url)
-                });
-                let manual = text(slot, &format!("{prefix}url"));
-                let image = text(slot, &format!("{prefix}image_url"));
-                v[format!("{side}_url")] = json!(price
-                    .map(|p| p.product_url.as_str())
-                    .or_else(|| partner(manual).then_some(manual)));
-                v[format!("{side}_image_url")] = json!(price
-                    .map(|p| p.product_image.as_str())
-                    .filter(|s| safe_image(s))
-                    .or_else(|| safe_image(image).then_some(image)));
-                v[format!("{side}_price")] = json!(price);
-            }
-            v["savings_pct"] = json!(v["pb_price"]["unit_price_100g"]
-                .as_i64()
-                .zip(v["nb_price"]["unit_price_100g"].as_i64())
-                .and_then(|(a, b)| compute_savings_pct(a, b)));
-            v["disclosure"]=json!("이 페이지는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받을 수 있습니다.");
+            apply_commerce(&mut v, kind, &cfg, &prices);
         }
         Some(v)
     }
 }
+
+pub fn tracked_price(price: &db::CoupangPriceRow, slot: &V, keyword: &str) -> bool {
+    slot["track_via_api"] == true && price.keyword == keyword && partner(&price.product_url)
+}
+
+// Shared by API detail and SSR, including SSR sibling cards which use one cache snapshot.
+pub fn apply_commerce(v: &mut V, kind: &str, cfg: &V, prices: &db::Prices) {
+    let id = text(v, "slug").to_owned();
+    let slot = &cfg[kind][&id];
+    for side in if kind == "twins" {
+        &["pb", "nb"][..]
+    } else {
+        &["bulk"][..]
+    } {
+        let prefix = if *side == "bulk" {
+            String::new()
+        } else {
+            format!("{side}_")
+        };
+        let keyword = text(slot, &format!("{prefix}search_keyword"));
+        let price = prices
+            .get(&format!("{id}:{side}"))
+            .filter(|p| tracked_price(p, slot, keyword));
+        let manual = text(slot, &format!("{prefix}url"));
+        let image = text(slot, &format!("{prefix}image_url"));
+        v[format!("{side}_url")] = json!(price
+            .map(|p| p.product_url.as_str())
+            .or_else(|| partner(manual).then_some(manual)));
+        v[format!("{side}_image_url")] = json!(price
+            .map(|p| p.product_image.as_str())
+            .filter(|s| safe_image(s))
+            .or_else(|| safe_image(image).then_some(image)));
+        v[format!("{side}_price")] = json!(price);
+    }
+    v["savings_pct"] = json!(v["pb_price"]["unit_price_100g"]
+        .as_i64()
+        .zip(v["nb_price"]["unit_price_100g"].as_i64())
+        .and_then(|(a, b)| compute_savings_pct(a, b)));
+    v["disclosure"] = json!("이 페이지는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받을 수 있습니다.");
+}
+
 async fn overview() -> Json<V> {
     Json(
         json!({"schema_version":DATA.schema_version,"stats":DATA.stats,"api_synced_at":DATA.api_synced_at,"recall_checked_at":DATA.recall_checked_at}),

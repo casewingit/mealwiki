@@ -1,5 +1,5 @@
 use super::*;
-use home::{grid, icon, kpis};
+use home::{discovery_grid, grid, icon, kpis, product_visual};
 use std::collections::BTreeSet;
 const AD: &str =
     r#"<aside class="mw-ad-slot mw-slot-box" aria-label="광고 영역">광고 영역</aside>"#;
@@ -103,8 +103,66 @@ fn commerce(kind: &str, v: &V) -> String {
         field(v, "disclosure")
     )
 }
-fn twin(v: &V) -> String {
+fn item_purchase(v: &V, side: &str) -> String {
+    let url = field(v, &format!("{side}_url"));
+    let p = &v[format!("{side}_price")];
+    if url.is_empty() {
+        return r#"<p class="mw-card-meta">가격 및 구매 링크 미연동</p>"#.into();
+    }
+    let mut price = String::new();
+    if let Some(amount) = p["product_price"].as_i64() {
+        price += &format!("<strong>{amount}원</strong>");
+        if let Some(unit) = p["unit_price_100g"].as_i64() {
+            price += &format!("<small>100g당 {unit}원</small>");
+        }
+        price += &format!(
+            "<small>{}가격 확인 {}</small>",
+            if p["is_rocket"] == true {
+                "로켓배송 / "
+            } else {
+                ""
+            },
+            field(p, "fetched_at")
+        );
+    } else {
+        price += "<small>현재 판매가는 쿠팡에서 확인하세요.</small>";
+    }
+    format!(
+        r#"<div class="mw-item-buy">{price}<a class="mw-qchip" href="{url}" target="_blank" rel="sponsored noopener noreferrer">쿠팡에서 가격 확인 ↗</a></div>"#
+    )
+}
+
+fn alternative(v: &V, current: bool) -> String {
     let grade = IngredientMatch::from_pct(v["match_pct"].as_f64().expect("graded pair"));
+    let name = field(v, "pb_name");
+    let (state, title) = if current {
+        (
+            " is-current",
+            format!(
+                r#"<h3 class="mw-card-title">{name}</h3><span class="mw-pill mw-pill-soft" aria-current="true">비교 중</span>"#
+            ),
+        )
+    } else {
+        (
+            "",
+            format!(
+                r#"<h3 class="mw-card-title"><a href="{}">{name}</a></h3>"#,
+                path_for("twins", v)
+            ),
+        )
+    };
+    format!(
+        r#"<article class="mw-alternative{state}"><div class="mw-alternative-media">{}</div><div class="mw-alternative-copy"><span class="mw-pill {}">{}</span>{title}<p class="mw-card-meta">{}<br>{}</p>{}</div></article>"#,
+        product_visual(v, text(v, "pb_image_url"), "mw-product-photo"),
+        grade.pill(),
+        grade.label(),
+        field(v, "display_factory"),
+        grade.summary(v),
+        item_purchase(v, "pb")
+    )
+}
+
+fn twin(v: &V, prices: &crate::db::Prices, slots: &V) -> String {
     let factory = find(&DATA.factory_hubs, "slug", text(v, "factory_slug"));
     let factory_tag = match factory {
         Some(f) => format!(
@@ -123,17 +181,58 @@ fn twin(v: &V) -> String {
         ""
     };
     let mut b = format!(
-        r#"<section class="mw-hero-box"><div class="mw-pill-row">{factory_tag}<span class="mw-pill mw-pill-green">회수 {}건{haccp}</span></div><p class="mw-match {}">{} ({}/{}종)</p><h1 class="mw-h1">{}</h1><p class="mw-pair-ref">같은 제조사 비교 브랜드: <strong>{}</strong></p><p class="mw-lead">{}</p><div class="mw-hero-note">배합 비율과 중량은 브랜드마다 다를 수 있습니다.</div></section>"#,
-        v["recall_count"],
-        grade.pill(),
-        grade.label(),
-        v["common_count"],
-        v["union_count"],
-        field(v, "pb_name"),
+        r##"<div class="mw-twin-layout"><section class="mw-hero-box mw-anchor"><div class="mw-anchor-row"><div class="mw-anchor-media">{}</div><div class="mw-anchor-copy"><span class="mw-eyebrow">{} / 기준 브랜드</span><h1 class="mw-h1">{}</h1><div class="mw-pill-row">{factory_tag}<span class="mw-pill mw-pill-green">회수 {}건{haccp}</span></div><p class="mw-card-meta">식약처 자료 확인 <time datetime="{date}">{date}</time></p>{}</div></div><a class="mw-qchip mw-evidence-link" href="#evidence">신고 원재료 근거 보기 ↓</a></section>"##,
+        product_visual(v, text(v, "nb_image_url"), "mw-product-photo"),
+        field(v, "product_type"),
         field(v, "nb_name"),
-        field(v, "verdict")
+        v["recall_count"],
+        item_purchase(v, "nb"),
+        date = esc(&DATA.api_synced_at)
     );
-    b += &section("쿠팡 가격 비교", commerce("twins", v));
+    let report = text(v, "nb_report_no");
+    let manufacturer = text(v, "manufacturer");
+    let siblings = DATA
+        .twins
+        .iter()
+        .filter(|r| {
+            !report.is_empty()
+                && !manufacturer.is_empty()
+                && r["slug"] != v["slug"]
+                && r["nb_report_no"] == report
+                && r["manufacturer"] == manufacturer
+        })
+        .collect::<Vec<_>>();
+    let count = siblings.len() + 1;
+    let mut results = alternative(v, true);
+    let mut has_link = ["pb_url", "nb_url"].iter().any(|k| !text(v, k).is_empty());
+    for row in siblings {
+        let mut row = row.clone();
+        crate::direction_c::apply_commerce(&mut row, "twins", slots, prices);
+        has_link |= !text(&row, "pb_url").is_empty();
+        results += &alternative(&row, false);
+    }
+    let savings = v["savings_pct"]
+        .as_i64()
+        .map(|p| {
+            format!(
+                "<p><strong>비교 중인 자체상품은 100g 기준 {}% {}</strong></p>",
+                p.unsigned_abs(),
+                if p < 0 { "비싸요" } else { "저렴해요" }
+            )
+        })
+        .unwrap_or_default();
+    let disclosure = if has_link {
+        format!("<p>{}</p>", field(v, "disclosure"))
+    } else {
+        String::new()
+    };
+    b += &section(
+        "같은 제조사 대체품",
+        format!(
+            r#"<p>같은 제조사 대체품 {count}개를 확인했어요.</p><div class="mw-alternative-grid">{results}</div><div class="mw-hero-note">{}<p>배합 비율과 중량은 브랜드마다 다를 수 있습니다.</p>{savings}{disclosure}</div>"#,
+            field(v, "verdict")
+        ),
+    );
     let cells = [
         ("common_ingredients", "공통 원재료"),
         ("only_pb_ingredients", "자체상품에만 있는 원재료"),
@@ -197,7 +296,7 @@ fn twin(v: &V) -> String {
             ("c_svc", "식약처 서비스"),
         ],
     );
-    b
+    b + "</div>"
 }
 fn filters(v: &V, key: &str, label: &str) -> String {
     let values: BTreeSet<_> = array(&v["items"])
@@ -427,7 +526,7 @@ fn bulk(v: &V) -> String {
     );
     b
 }
-pub(super) fn build(kind: &str, v: &V, prices: &crate::db::Prices) -> Page {
+pub(super) fn build(kind: &str, v: &V, prices: &crate::db::Prices, slots: &V) -> Page {
     let (label, href) = match kind {
         "twins" => ("원재료 대조", "/twins"),
         "factories" => ("제조사별 자체상품", "/factories"),
@@ -444,14 +543,18 @@ pub(super) fn build(kind: &str, v: &V, prices: &crate::db::Prices) -> Page {
         }
     );
     b += &match kind {
-        "twins" => twin(v),
+        "twins" => twin(v, prices, slots),
         "bulk" => bulk(v),
         _ => hub(kind, v),
     };
     if !array(&v["related"]).is_empty() {
         b += &section(
             &format!("함께 볼 {label}"),
-            grid(kind, array(&v["related"]), prices),
+            if kind == "twins" {
+                discovery_grid(array(&v["related"]), prices)
+            } else {
+                grid(kind, array(&v["related"]))
+            },
         );
     }
     page_of(

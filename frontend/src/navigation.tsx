@@ -2,6 +2,7 @@
 // Enhance the actual SSR document instead of maintaining a second rendering of prices or evidence.
 import { BRAND } from './constants/brand';
 let pending: AbortController | undefined;
+let renderedRoute = location.pathname + location.search;
 function mount() {
   document.querySelectorAll<HTMLImageElement>('[data-photo]').forEach(img=>{
     img.addEventListener('error',()=>{img.hidden=true},{once:true});
@@ -39,6 +40,7 @@ async function navigate(url: URL, push: boolean) {
     document.head.querySelectorAll(headFields).forEach(el => el.remove());
     doc.head.querySelectorAll(headFields).forEach(el => document.head.append(el));
     if (push) history.pushState(null, '', url);
+    renderedRoute = url.pathname + url.search;
     mount();
     if (url.hash) document.getElementById(decodeURIComponent(url.hash.slice(1)))?.scrollIntoView();
     else { window.scrollTo(0,0); document.querySelector<HTMLElement>('main')?.focus({preventScroll:true}); }
@@ -63,5 +65,12 @@ export function start() {
     url.searchParams.set('q', String(new FormData(e.target).get('q') ?? '').trim());
     void navigate(url,true);
   });
-  window.addEventListener('popstate', () => void navigate(new URL(location.href),false));
+  window.addEventListener('popstate', () => {
+    if (location.pathname + location.search === renderedRoute) {
+      // Native fragment history should not replace the current document (or close its drawers).
+      pending?.abort();
+      return;
+    }
+    void navigate(new URL(location.href),false);
+  });
 }
