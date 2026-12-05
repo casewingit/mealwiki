@@ -54,6 +54,7 @@ fn commerce(kind: &str, v: &V) -> String {
             continue;
         }
         let p = &v[format!("{side}_price")];
+        let is_fallback = v[format!("{side}_is_fallback")] == true;
         let details = if p.is_object() {
             let unit = p["unit_price_100g"]
                 .as_i64()
@@ -69,8 +70,15 @@ fn commerce(kind: &str, v: &V) -> String {
                 },
                 field(p, "fetched_at")
             )
+        } else if is_fallback {
+            "<small>개별 상품 미확인으로 검색 결과로 연결됩니다. 품절 시 다른 제조사 상품이 보일 수 있으니 상세페이지의 제조원을 확인하세요.</small>".into()
         } else {
             "<small>현재 판매가는 쿠팡에서 확인하세요.</small>".into()
+        };
+        let cta = if is_fallback {
+            "쿠팡에서 상품 검색 →"
+        } else {
+            "쿠팡에서 가격 확인 →"
         };
         let img = field(v, &format!("{side}_image_url"));
         let photo = if img.is_empty() {
@@ -81,7 +89,7 @@ fn commerce(kind: &str, v: &V) -> String {
             )
         };
         boxes += &format!(
-            r#"<div class="mw-peer-box"><span class="mw-photo">{}{photo}</span><strong>{label}</strong>{details}<a class="mw-more" href="{url}" target="_blank" rel="sponsored noopener noreferrer">쿠팡에서 가격 확인 →</a></div>"#,
+            r#"<div class="mw-peer-box"><span class="mw-photo">{}{photo}</span><strong>{label}</strong>{details}<a class="mw-more" href="{url}" target="_blank" rel="sponsored noopener noreferrer">{cta}</a></div>"#,
             icon(kind, v)
         );
     }
@@ -109,6 +117,7 @@ fn item_purchase(v: &V, side: &str) -> String {
     if url.is_empty() {
         return r#"<p class="mw-card-meta">가격 및 구매 링크 미연동</p>"#.into();
     }
+    let is_fallback = v[format!("{side}_is_fallback")] == true;
     let mut price = String::new();
     if let Some(amount) = p["product_price"].as_i64() {
         price += &format!("<strong>{amount}원</strong>");
@@ -124,11 +133,18 @@ fn item_purchase(v: &V, side: &str) -> String {
             },
             field(p, "fetched_at")
         );
+    } else if is_fallback {
+        price += "<small>현재 개별 상품 미확인으로 검색 결과로 연결됩니다. 품절 시 다른 제조사 상품이 보일 수 있으니 상세페이지의 제조원을 확인하세요.</small>";
     } else {
         price += "<small>현재 판매가는 쿠팡에서 확인하세요.</small>";
     }
+    let cta = if is_fallback {
+        "쿠팡에서 상품 검색 ↗"
+    } else {
+        "쿠팡에서 가격 확인 ↗"
+    };
     format!(
-        r#"<div class="mw-item-buy">{price}<a class="mw-qchip" href="{url}" target="_blank" rel="sponsored noopener noreferrer">쿠팡에서 가격 확인 ↗</a></div>"#
+        r#"<div class="mw-item-buy">{price}<a class="mw-qchip" href="{url}" target="_blank" rel="sponsored noopener noreferrer">{cta}</a></div>"#
     )
 }
 
@@ -229,7 +245,7 @@ fn twin(v: &V, prices: &crate::db::Prices, slots: &V) -> String {
     b += &section(
         "같은 제조사 대체품",
         format!(
-            r#"<p>같은 제조사 대체품 {count}개를 확인했어요.</p><div class="mw-alternative-grid">{results}</div><div class="mw-hero-note">{}<p>배합 비율과 중량은 브랜드마다 다를 수 있습니다.</p>{savings}{disclosure}</div>"#,
+            r#"<p>같은 제조사 대체품 {count}개를 확인했어요.</p><div class="mw-alternative-grid">{results}</div><div class="mw-hero-note">{}<p>배합 비율과 중량은 브랜드마다 다를 수 있으며, 자체상품은 시기나 용량에 따라 제조 공장이 추가 또는 변경될 수 있으니 구매 전 상품 상세페이지의 제조원을 확인하세요.</p>{savings}{disclosure}</div>"#,
             field(v, "verdict")
         ),
     );

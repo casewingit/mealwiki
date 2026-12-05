@@ -218,15 +218,16 @@ pub fn apply_commerce(v: &mut V, kind: &str, cfg: &V, prices: &db::Prices) {
         let manual = text(slot, &format!("{prefix}url"));
         let fallback = text(slot, &format!("{prefix}fallback_url"));
         let image = text(slot, &format!("{prefix}image_url"));
-        let primary = price
+        let exact = price
             .map(|p| p.product_url.as_str())
-            .or_else(|| partner(manual).then_some(manual))
-            .or_else(|| partner(fallback).then_some(fallback));
-        let fallback_opt = partner(fallback)
-            .then_some(fallback)
-            .filter(|f| primary != Some(*f));
+            .or_else(|| partner(manual).then_some(manual));
+        let fallback_valid = partner(fallback).then_some(fallback);
+        let is_fallback = exact.is_none() && fallback_valid.is_some();
+        let primary = exact.or(fallback_valid);
+        let fallback_opt = fallback_valid.filter(|f| primary != Some(*f));
         v[format!("{side}_url")] = json!(primary);
         v[format!("{side}_fallback_url")] = json!(fallback_opt);
+        v[format!("{side}_is_fallback")] = json!(is_fallback);
         v[format!("{side}_image_url")] = json!(product_image(price, image));
         v[format!("{side}_price")] = json!(price);
     }

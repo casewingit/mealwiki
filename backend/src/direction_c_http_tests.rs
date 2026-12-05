@@ -482,9 +482,19 @@ async fn recipe_buy_buttons_and_product_fallback_links() {
     direction_c::apply_commerce(&mut row, "twins", &slots, &db::Prices::default());
     assert_eq!(row["pb_url"], "https://link.coupang.com/a/exactPb1");
     assert_eq!(row["pb_fallback_url"], "https://link.coupang.com/a/fallbackPb1");
-    // When nb_url is empty (sold out / unmatched), nb_url falls back to nb_fallback_url with no duplicate fallback
+    assert_eq!(row["pb_is_fallback"], false);
+    // When nb_url is empty (sold out / unmatched), nb_url falls back to nb_fallback_url with is_fallback=true
     assert_eq!(row["nb_url"], "https://link.coupang.com/a/fallbackNb1");
     assert!(row["nb_fallback_url"].is_null());
+    assert_eq!(row["nb_is_fallback"], true);
+
+    // 3. Fallback-only PB page clearly distinguishes search link from exact product link
+    let (_, fallback_page) = read_page(&app, "/twins/gomgom-prebiotics-milk").await;
+    assert!(fallback_page.contains("쿠팡에서 상품 검색 ↗"));
+    assert!(fallback_page.contains("품절 시 다른 제조사 상품이 보일 수 있으니"));
+    let (_, exact_page) = read_page(&app, "/twins/gomgom-frank-sausage").await;
+    assert!(exact_page.contains("쿠팡에서 가격 확인 ↗"));
+    assert!(!exact_page.contains("쿠팡에서 상품 검색 ↗"));
 
     drop(app);
     state.pool.close().await;
