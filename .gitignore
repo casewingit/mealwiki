@@ -8,3 +8,6 @@ frontend/dist/
 *.db-wal
 *.db-shm
 .DS_Store
+!backend/src/data/
+backend/src/data/*
+!backend/src/data/direction_c_seed.json

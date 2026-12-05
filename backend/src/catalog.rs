@@ -506,7 +506,7 @@ impl Catalog {
                                 title: format!("{} + {} ({}끼)", m1.name, m2.name, req.target_servings),
                                 reason: format!(
                                     "{} 등 {}개 재료를 공유해 낭비를 줄인 2종 식단",
-                                    shared.iter().take(2).cloned().collect::<Vec<_>>().join("·"),
+                                    shared.iter().take(2).cloned().collect::<Vec<_>>().join(", "),
                                     shared.len()
                                 ),
                                 items,
@@ -527,7 +527,7 @@ impl Catalog {
             }
         }
 
-        candidates.sort_by(|a, b| b.0.cmp(&a.0));
+        candidates.sort_by_key(|a| std::cmp::Reverse(a.0));
 
         // Pick top 3 diverse plans (avoid repeating the exact same lead menu)
         let mut selected: Vec<RecommendedPlan> = Vec::new();
@@ -686,15 +686,12 @@ pub fn select_optimal_packages<'a>(
         idx: usize,
         packages: &[PackageDef],
         needed: i32,
-        cur_grams: i32,
-        cur_price: i32,
-        cur_packs: i32,
+        totals: (i32, i32, i32),
         current: &mut [i32],
-        best_price: &mut i32,
-        best_leftover: &mut i32,
-        best_pack_count: &mut i32,
-        best_counts: &mut [i32],
+        best: (&mut i32, &mut i32, &mut i32, &mut [i32]),
     ) {
+        let (cur_grams,cur_price,cur_packs)=totals;
+        let (best_price,best_leftover,best_pack_count,best_counts)=best;
         if cur_price > *best_price {
             return;
         }
@@ -734,14 +731,14 @@ pub fn select_optimal_packages<'a>(
                 idx + 1,
                 packages,
                 needed,
-                cur_grams + c * pkg.grams,
+                (cur_grams + c * pkg.grams,
                 cur_price + c * pkg.price,
-                cur_packs + c,
+                cur_packs + c),
                 current,
-                best_price,
+                (best_price,
                 best_leftover,
                 best_pack_count,
-                best_counts,
+                best_counts),
             );
         }
         current[idx] = 0;
@@ -751,20 +748,18 @@ pub fn select_optimal_packages<'a>(
         0,
         packages,
         needed,
-        0,
-        0,
-        0,
+        (0,0,0),
         &mut current,
-        &mut best_price,
+        (&mut best_price,
         &mut best_leftover,
         &mut best_pack_count,
-        &mut best_counts,
+        &mut best_counts),
     );
 
     let bought_grams = needed + best_leftover;
     let counts = packages
         .iter()
-        .zip(best_counts.into_iter())
+        .zip(best_counts)
         .collect::<Vec<_>>();
 
     OptimalPackageResult {
@@ -900,11 +895,11 @@ fn build_ingredients() -> Vec<IngredientDef> {
                 pkg("pkg-soft-tofu-700", "350g × 2봉", 700, 2_900),
             ],
         ),
-        // 주식·면
+        // 주식, 면
         ing(
             "rice",
             "백미 (쌀)",
-            "주식·면",
+            "주식, 면",
             "g",
             vec![
                 pkg("pkg-rice-2000", "2kg 1포", 2000, 7_900),
@@ -914,7 +909,7 @@ fn build_ingredients() -> Vec<IngredientDef> {
         ing(
             "pasta",
             "스파게티 파스타면",
-            "주식·면",
+            "주식, 면",
             "g",
             vec![
                 pkg("pkg-pasta-500", "500g 1봉", 500, 2_900),
@@ -1023,18 +1018,18 @@ fn build_ingredients() -> Vec<IngredientDef> {
             "g",
             vec![pkg("pkg-salad-mix-250", "250g 1팩", 250, 3_900)],
         ),
-        // 양념·소스
+        // 양념, 소스
         ing(
             "tomato-sauce",
             "토마토 파스타 소스",
-            "양념·소스",
+            "양념, 소스",
             "g",
             vec![pkg("pkg-tomato-sauce-600", "600g 1병", 600, 4_500)],
         ),
         ing(
             "curry-block",
             "고형 카레 / 카레가루",
-            "양념·소스",
+            "양념, 소스",
             "g",
             vec![
                 pkg("pkg-curry-block-100", "100g 1팩 (4~5인분)", 100, 2_600),
@@ -1044,7 +1039,7 @@ fn build_ingredients() -> Vec<IngredientDef> {
         ing(
             "jjajang-powder",
             "볶음 춘장 / 짜장가루",
-            "양념·소스",
+            "양념, 소스",
             "g",
             vec![
                 pkg("pkg-jjajang-100", "100g 1팩 (4인분)", 100, 2_400),
@@ -1054,28 +1049,28 @@ fn build_ingredients() -> Vec<IngredientDef> {
         ing(
             "soy-sauce",
             "진간장 (기본 양념)",
-            "양념·소스",
+            "양념, 소스",
             "ml",
             vec![pkg("pkg-sauce-basics-500", "500ml 1병", 500, 3_400)],
         ),
         ing(
             "mayo",
             "마요네즈",
-            "양념·소스",
+            "양념, 소스",
             "g",
             vec![pkg("pkg-mayo-300", "300g 1통", 300, 2_900)],
         ),
         ing(
             "gochujang",
             "고추장 (제육 양념)",
-            "양념·소스",
+            "양념, 소스",
             "g",
             vec![pkg("pkg-gochujang-500", "500g 1통", 500, 4_200)],
         ),
         ing(
             "doenjang",
             "재래식 된장",
-            "양념·소스",
+            "양념, 소스",
             "g",
             vec![pkg("pkg-doenjang-500", "500g 1통", 500, 4_300)],
         ),
@@ -1087,10 +1082,10 @@ fn build_menus() -> Vec<MenuDef> {
         MenuDef {
             id: "chicken-rice-bowl".into(),
             name: "닭가슴살 간장 덮밥".into(),
-            subtitle: "고단백 밀프랩 입문 1위 · 5끼 한 번에 소분".into(),
+            subtitle: "고단백 밀프랩 입문 1위 / 5끼 한 번에 소분".into(),
             cook_time_min: 30,
-            storage_note: "냉장 3일 · 냉동 2주 (전자레인지 2분 30초)".into(),
-            prep_tip: "닭가슴살은 한입 크기로 썰어 간장·올리고당 살짝 졸이면 퍽퍽하지 않습니다.".into(),
+            storage_note: "냉장 3일 / 냉동 2주 (전자레인지 2분 30초)".into(),
+            prep_tip: "닭가슴살은 한입 크기로 썰어 간장, 올리고당 살짝 졸이면 퍽퍽하지 않습니다.".into(),
             kcal_per_serving: 510,
             protein_g_per_serving: 39,
             delivery_price_per_serving: 11_500,
@@ -1113,9 +1108,9 @@ fn build_menus() -> Vec<MenuDef> {
         MenuDef {
             id: "pork-kimchi-stew".into(),
             name: "돼지고기 김치찌개".into(),
-            subtitle: "자취·집밥 스테디셀러 · 끓일수록 깊은 맛".into(),
+            subtitle: "자취, 집밥 스테디셀러 / 끓일수록 깊은 맛".into(),
             cook_time_min: 25,
-            storage_note: "냉장 4일 · 1인분씩 지퍼백 냉동 시 3주".into(),
+            storage_note: "냉장 4일 / 1인분씩 지퍼백 냉동 시 3주".into(),
             prep_tip: "앞다리살을 먼저 볶아 돼지기름을 낸 뒤 김치를 볶아야 식당 맛이 납니다.".into(),
             kcal_per_serving: 560,
             protein_g_per_serving: 28,
@@ -1140,7 +1135,7 @@ fn build_menus() -> Vec<MenuDef> {
         MenuDef {
             id: "tuna-mayo-bowl".into(),
             name: "참치마요 계란 덮밥".into(),
-            subtitle: "10분 컷 자취 최강 가성비 · 재료 낭비 최소".into(),
+            subtitle: "10분 컷 자취 최강 가성비 / 재료 낭비 최소".into(),
             cook_time_min: 12,
             storage_note: "양파간장 소스만 미리 만들어두면 5분 완성".into(),
             prep_tip: "참치 기름을 꼭 짜고 양파를 간장에 살짝 졸여 올리면 느끼함이 사라집니다.".into(),
@@ -1167,9 +1162,9 @@ fn build_menus() -> Vec<MenuDef> {
         MenuDef {
             id: "spicy-pork-stirfry".into(),
             name: "대패삼겹 제육볶음".into(),
-            subtitle: "밥도둑 1순위 · 1kg 사서 반은 냉동 소분 추천".into(),
+            subtitle: "밥도둑 1순위 / 1kg 사서 반은 냉동 소분 추천".into(),
             cook_time_min: 20,
-            storage_note: "냉장 3일 · 양념 재운 생고기는 냉동 3주".into(),
+            storage_note: "냉장 3일 / 양념 재운 생고기는 냉동 3주".into(),
             prep_tip: "양배추와 양파를 넉넉히 넣으면 1인분 단가가 확 내려가고 포만감이 커집니다.".into(),
             kcal_per_serving: 640,
             protein_g_per_serving: 29,
@@ -1194,9 +1189,9 @@ fn build_menus() -> Vec<MenuDef> {
         MenuDef {
             id: "beef-radish-soup".into(),
             name: "소고기 뭇국".into(),
-            subtitle: "4인 가족·아침 국물용 · 얼려두면 든든한 국".into(),
+            subtitle: "4인 가족, 아침 국물용 / 얼려두면 든든한 국".into(),
             cook_time_min: 35,
-            storage_note: "냉장 4일 · 1인분 국물 큐브 냉동 시 4주".into(),
+            storage_note: "냉장 4일 / 1인분 국물 큐브 냉동 시 4주".into(),
             prep_tip: "무와 소고기를 참기름에 먼저 볶은 뒤 물을 부으면 감칠맛이 2배 살아납니다.".into(),
             kcal_per_serving: 460,
             protein_g_per_serving: 24,
@@ -1222,7 +1217,7 @@ fn build_menus() -> Vec<MenuDef> {
             name: "두부 계란 볶음밥".into(),
             subtitle: "한 끼 2천원대 초저예산 다이어트 식단".into(),
             cook_time_min: 15,
-            storage_note: "냉장 3일 · 도시락 용기 소분 추천".into(),
+            storage_note: "냉장 3일 / 도시락 용기 소분 추천".into(),
             prep_tip: "두부를 으깨 수분을 날리듯 볶아주면 밥 양을 절반으로 줄여도 든든합니다.".into(),
             kcal_per_serving: 430,
             protein_g_per_serving: 25,
@@ -1247,9 +1242,9 @@ fn build_menus() -> Vec<MenuDef> {
         MenuDef {
             id: "curry-rice".into(),
             name: "감자 당근 카레라이스".into(),
-            subtitle: "한 냄비 끓이면 5끼 해결 · 대량 밀프랩 최강자".into(),
+            subtitle: "한 냄비 끓이면 5끼 해결 / 대량 밀프랩 최강자".into(),
             cook_time_min: 30,
-            storage_note: "냉장 4일 · 감자는 으깨지지 않게 냉장 소분 권장".into(),
+            storage_note: "냉장 4일 / 감자는 으깨지지 않게 냉장 소분 권장".into(),
             prep_tip: "양파를 갈색빛 돌 때까지 볶아주면 고형 카레만으로도 깊은 풍미가 납니다.".into(),
             kcal_per_serving: 610,
             protein_g_per_serving: 24,
@@ -1274,7 +1269,7 @@ fn build_menus() -> Vec<MenuDef> {
         MenuDef {
             id: "soy-egg-rice".into(),
             name: "마약 계란장 덮밥".into(),
-            subtitle: "한 번 담그면 5일 아침·저녁 1분 컷".into(),
+            subtitle: "한 번 담그면 5일 아침, 저녁 1분 컷".into(),
             cook_time_min: 20,
             storage_note: "반숙 기준 냉장 5일 보관".into(),
             prep_tip: "끓는 물에 계란을 6분 30초 삶아 찬물에 바로 식히면 완벽한 반숙이 됩니다.".into(),
@@ -1300,9 +1295,9 @@ fn build_menus() -> Vec<MenuDef> {
         MenuDef {
             id: "chicken-curry-breast".into(),
             name: "닭가슴살 토마토 카레".into(),
-            subtitle: "물리지 않는 다이어트 밀프랩 · 단백질 40g".into(),
+            subtitle: "물리지 않는 다이어트 밀프랩 / 단백질 40g".into(),
             cook_time_min: 30,
-            storage_note: "냉장 4일 · 냉동 3주 (도시락 해동 시 촉촉)".into(),
+            storage_note: "냉장 4일 / 냉동 3주 (도시락 해동 시 촉촉)".into(),
             prep_tip: "토마토 소스와 카레를 3:1로 섞으면 버터 없이도 인도풍 치킨 커리가 완성됩니다.".into(),
             kcal_per_serving: 530,
             protein_g_per_serving: 40,
@@ -1329,7 +1324,7 @@ fn build_menus() -> Vec<MenuDef> {
             name: "돼지고기 듬뿍 짜장밥".into(),
             subtitle: "짜장면 배달비 아끼는 대량 조리 효자 메뉴".into(),
             cook_time_min: 25,
-            storage_note: "냉장 4일 · 1인분 소분 냉동 3주".into(),
+            storage_note: "냉장 4일 / 1인분 소분 냉동 3주".into(),
             prep_tip: "양배추와 양파를 깍둑 썰어 듬뿍 넣으면 단맛이 살아나 설탕을 줄일 수 있습니다.".into(),
             kcal_per_serving: 630,
             protein_g_per_serving: 25,
@@ -1381,7 +1376,7 @@ fn build_menus() -> Vec<MenuDef> {
         MenuDef {
             id: "bean-sprout-bulgogi".into(),
             name: "콩나물 대패 불고기".into(),
-            subtitle: "재료비 대비 압도적 푸짐함 · 15분 한 팬 요리".into(),
+            subtitle: "재료비 대비 압도적 푸짐함 / 15분 한 팬 요리".into(),
             cook_time_min: 18,
             storage_note: "냉장 2일 (콩나물 숨이 죽기 전 섭취 권장)".into(),
             prep_tip: "냄비 바닥에 콩나물을 먼저 깔고 대패삼겹과 양념을 올려 뚜껑 닫고 8분 익히면 끝!".into(),
@@ -1410,7 +1405,7 @@ fn build_menus() -> Vec<MenuDef> {
             name: "얼큰 돼지고기 순두부찌개".into(),
             subtitle: "부드럽고 든든한 자취 최애 뚝배기".into(),
             cook_time_min: 20,
-            storage_note: "냉장 3일 · 순두부는 냉동 시 식감이 바뀌어 냉장 권장".into(),
+            storage_note: "냉장 3일 / 순두부는 냉동 시 식감이 바뀌어 냉장 권장".into(),
             prep_tip: "대파와 앞다리살을 고추장/고춧가루와 먼저 볶아 고추기름을 내는 게 핵심입니다.".into(),
             kcal_per_serving: 510,
             protein_g_per_serving: 26,
@@ -1438,7 +1433,7 @@ fn build_menus() -> Vec<MenuDef> {
             name: "닭가슴살 토마토 파스타".into(),
             subtitle: "한식 질릴 때 딱 좋은 원팬 밀프랩 도시락".into(),
             cook_time_min: 22,
-            storage_note: "냉장 3일 · 면을 1분 덜 삶아 소스와 버무리면 불지 않음".into(),
+            storage_note: "냉장 3일 / 면을 1분 덜 삶아 소스와 버무리면 불지 않음".into(),
             prep_tip: "시판 토마토 소스에 닭가슴살과 브로콜리를 더하면 균형 잡힌 한 끼가 됩니다.".into(),
             kcal_per_serving: 580,
             protein_g_per_serving: 36,
@@ -1462,9 +1457,9 @@ fn build_menus() -> Vec<MenuDef> {
         MenuDef {
             id: "miso-pork-cabbage".into(),
             name: "양배추 대패삼겹 된장볶음".into(),
-            subtitle: "속 편하고 포만감 최고 · 저탄수 밀프랩".into(),
+            subtitle: "속 편하고 포만감 최고 / 저탄수 밀프랩".into(),
             cook_time_min: 18,
-            storage_note: "냉장 3일 · 도시락 반찬으로 훌륭".into(),
+            storage_note: "냉장 3일 / 도시락 반찬으로 훌륭".into(),
             prep_tip: "양배추를 큼직하게 썰어 강불에 3분만 볶아야 아삭한 식감이 유지됩니다.".into(),
             kcal_per_serving: 520,
             protein_g_per_serving: 24,
@@ -1494,7 +1489,7 @@ fn build_presets() -> Vec<PresetDef> {
             id: "solo-20k".into(),
             badge: "자취 1인 인기".into(),
             title: "1인 가구 일주일 3만원 컷 식단".into(),
-            description: "계란·양파·쌀을 공유하는 2가지 메뉴 조합으로 재료 낭비 최소화 (6끼)".into(),
+            description: "계란, 양파, 쌀을 공유하는 2가지 메뉴 조합으로 재료 낭비 최소화 (6끼)".into(),
             people: 1,
             budget_krw: 30_000,
             items: vec![
@@ -1510,7 +1505,7 @@ fn build_presets() -> Vec<PresetDef> {
         },
         PresetDef {
             id: "diet-protein-5".into(),
-            badge: "다이어트·도시락".into(),
+            badge: "다이어트, 도시락".into(),
             title: "직장인 고단백 5일 점심 밀프랩".into(),
             description: "닭가슴살 1kg 1팩 + 냉동 브로콜리 500g 딱 떨어지는 5끼 조합".into(),
             people: 1,
@@ -1528,9 +1523,9 @@ fn build_presets() -> Vec<PresetDef> {
         },
         PresetDef {
             id: "family-50k".into(),
-            badge: "주부·4인 가족".into(),
+            badge: "주부, 4인 가족".into(),
             title: "4인 가족 주말 장보기 5만원 플랜".into(),
-            description: "앞다리살·양파·감자 공유! 김치찌개 4인분 + 카레라이스 4인분 (총 8인분)".into(),
+            description: "앞다리살, 양파, 감자 공유! 김치찌개 4인분 + 카레라이스 4인분 (총 8인분)".into(),
             people: 4,
             budget_krw: 50_000,
             items: vec![
@@ -1548,7 +1543,7 @@ fn build_presets() -> Vec<PresetDef> {
             id: "pork-combo-6".into(),
             badge: "밥도둑 조합".into(),
             title: "대패삼겹 1kg 완벽 소진 6끼".into(),
-            description: "제육볶음 3끼 + 양배추 된장볶음 3끼로 양배추·대패삼겹 낭비 0g 도전".into(),
+            description: "제육볶음 3끼 + 양배추 된장볶음 3끼로 양배추, 대패삼겹 낭비 0g 도전".into(),
             people: 2,
             budget_krw: 35_000,
             items: vec![

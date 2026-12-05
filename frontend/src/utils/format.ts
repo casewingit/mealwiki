@@ -61,7 +61,7 @@ export function cookModeLabel(mode: string): string {
     case "homecook":
       return "집밥";
     case "eatout":
-      return "외식·배달";
+      return "외식, 배달";
     default:
       return mode;
   }

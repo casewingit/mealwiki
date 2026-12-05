@@ -4,6 +4,9 @@ mod catalog;
 mod config;
 mod db;
 mod models;
+mod direction_c;
+mod coupang_api;
+mod ssr;
 
 use std::collections::HashMap;
 use std::net::SocketAddr;
@@ -94,10 +97,12 @@ async fn main() {
 
     let http = Client::builder()
         .timeout(Duration::from_secs(10))
+        .retry(reqwest::retry::never())
         .redirect(reqwest::redirect::Policy::none())
         .build()
         .expect("Failed to build HTTP client");
 
+    coupang_api::spawn_worker(cfg.clone(), pool.clone(), http.clone());
     let state = Arc::new(AppState {
         cfg: cfg.clone(),
         pool: pool.clone(),
@@ -121,7 +126,8 @@ async fn main() {
 
     let app = build_app(state);
 
-    let addr = SocketAddr::from(([0, 0, 0, 0], cfg.app_port));
+    let bind_ip = std::env::var("MEALWIKI_BIND_IP").unwrap_or_else(|_| "0.0.0.0".into()).parse().expect("invalid bind IP");
+    let addr = SocketAddr::new(bind_ip, cfg.app_port);
     info!(
         "MealWiki backend listening on http://{} (public_base_url={}, google_oauth={})",
         addr,
@@ -144,6 +150,7 @@ fn build_app(state: Arc<AppState>) -> Router {
     let assets_dir = state.cfg.static_dir.join("assets");
 
     Router::new()
+        .nest("/api/v2", direction_c::routes())
         // Health & public API
         .route("/api/health", get(health_handler))
         .route("/api/bootstrap", get(bootstrap_handler))
@@ -177,23 +184,38 @@ fn build_app(state: Arc<AppState>) -> Router {
         .route("/api/plans/{id}", delete(delete_plan_handler))
         // SEO, Crawler, Brand OG image, PWA assets
         .route("/robots.txt", get(robots_handler))
-        .route("/sitemap.xml", get(sitemap_handler))
-        .route("/llms.txt", get(llms_handler))
+        .route("/sitemap.xml", get(ssr::sitemap))
         .route("/ads.txt", get(ads_txt_handler))
         .route("/og-card.svg", get(og_card_handler))
         .route("/favicon.svg", get(favicon_handler))
         .route("/manifest.webmanifest", get(manifest_handler))
-        // Static Vite assets
+        // Static Vite assets, editorial covers & open-source MIT icons
         .nest_service("/assets", ServeDir::new(assets_dir))
+        .nest_service("/icons", ServeDir::new(state.cfg.static_dir.join("icons")))
+        .nest_service("/images", ServeDir::new(state.cfg.static_dir.join("images")))
         // SSR meta-injected HTML routes (for KakaoTalk OG preview & SEO)
-        .route("/", get(ssr_index_handler))
+        .route("/", get(ssr::page))
+        .route("/llms.txt", get(ssr::llms))
+        .route("/cost/{slug}", get(ssr::page))
+        .route("/recipes", get(ssr::page))
+        .route("/recipes/{slug}", get(ssr::page))
+        .route("/twins", get(ssr::page))
+        .route("/twins/{slug}", get(ssr::page))
+        .route("/factories", get(ssr::page))
+        .route("/factories/{slug}", get(ssr::page))
+        .route("/coupang/{category}", get(ssr::page))
+        .route("/bulk/{slug}", get(ssr::page))
+        .route("/factory/{key}", get(ssr::page))
+        .route("/methodology", get(ssr::page))
+        .route("/terms", get(ssr::page))
         .route("/menu/{id}", get(ssr_menu_handler))
         .route("/share/{code}", get(ssr_share_handler))
         .route("/ledger", get(ssr_index_handler))
         .route("/menus", get(ssr_index_handler))
-        .route("/privacy", get(ssr_index_handler))
-        .route("/about", get(ssr_index_handler))
-        .fallback(get(ssr_index_handler))
+        .route("/calculator", get(ssr_index_handler))
+        .route("/privacy", get(ssr::page))
+        .route("/about", get(ssr::page))
+        .fallback(get(ssr::page))
         .layer(DefaultBodyLimit::max(64 * 1024))
         .layer(middleware::from_fn_with_state(
             state.clone(),
@@ -216,7 +238,7 @@ async fn security_and_csrf_middleware(
         && !matches!(method, Method::GET | Method::HEAD | Method::OPTIONS)
     {
         if let Err(resp) = verify_csrf(&state.cfg, req.headers()) {
-            return resp;
+            return resp.into_response();
         }
     }
 
@@ -261,7 +283,7 @@ async fn security_and_csrf_middleware(
     resp
 }
 
-fn verify_csrf(cfg: &AppConfig, headers: &HeaderMap) -> Result<(), Response> {
+fn verify_csrf(cfg: &AppConfig, headers: &HeaderMap) -> Result<(), (StatusCode, Json<Value>)> {
     // 1. Require custom header (prevents simple cross-site HTML form submissions)
     let xrw = headers
         .get("x-requested-with")
@@ -271,8 +293,7 @@ fn verify_csrf(cfg: &AppConfig, headers: &HeaderMap) -> Result<(), Response> {
         return Err((
             StatusCode::FORBIDDEN,
             Json(json!({ "error": "잘못된 요청 헤더입니다." })),
-        )
-            .into_response());
+        ));
     }
 
     // 2. Verify Origin or Referer matches our public host (or localhost in dev)
@@ -295,8 +316,7 @@ fn verify_csrf(cfg: &AppConfig, headers: &HeaderMap) -> Result<(), Response> {
             return Err((
                 StatusCode::FORBIDDEN,
                 Json(json!({ "error": "허용되지 않은 출처(Origin)의 요청입니다." })),
-            )
-                .into_response());
+            ));
         }
     }
 
@@ -374,9 +394,9 @@ async fn bootstrap_handler(
 
     Json(json!({
         "brand": {
-            "name": "밀위키 · MealWiki",
+            "name": "밀위키 / MealWiki",
             "domain": state.cfg.public_base_url,
-            "tagline": "예산 맞춤 밀프랩 계산기 · 밀키트 가격 비교 · 요리가계부",
+            "tagline": "예산 맞춤 밀프랩 계산기 / 밀키트 가격 비교 / 요리가계부",
             "kakao_js_key": state.cfg.kakao_js_key,
         },
         "analytics": {
@@ -1155,73 +1175,6 @@ async fn robots_handler(State(state): State<Arc<AppState>>) -> impl IntoResponse
     )
 }
 
-async fn sitemap_handler(State(state): State<Arc<AppState>>) -> impl IntoResponse {
-    let base = &state.cfg.public_base_url;
-    let today = Utc::now().format("%Y-%m-%d").to_string();
-    let mut urls = format!(
-        "  <url><loc>{base}/</loc><lastmod>{today}</lastmod><priority>1.0</priority></url>\n\
-         <url><loc>{base}/menus</loc><lastmod>{today}</lastmod><priority>0.9</priority></url>\n\
-         <url><loc>{base}/ledger</loc><lastmod>{today}</lastmod><priority>0.8</priority></url>\n\
-         <url><loc>{base}/about</loc><lastmod>{today}</lastmod><priority>0.5</priority></url>\n\
-         <url><loc>{base}/privacy</loc><lastmod>{today}</lastmod><priority>0.5</priority></url>\n"
-    );
-    for menu in &state.catalog.menus {
-        urls.push_str(&format!(
-            "  <url><loc>{base}/menu/{}</loc><lastmod>{today}</lastmod><priority>0.85</priority></url>\n",
-            escape_html(&menu.id)
-        ));
-    }
-
-    let xml = format!(
-        r#"<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-{urls}</urlset>"#
-    );
-    (
-        [(header::CONTENT_TYPE, "application/xml; charset=utf-8")],
-        xml,
-    )
-}
-
-async fn llms_handler(State(state): State<Arc<AppState>>) -> impl IntoResponse {
-    let base = &state.cfg.public_base_url;
-    let mut lines = vec![
-        "# 밀위키 (MealWiki)".to_string(),
-        String::new(),
-        "> 몇 끼를 만들지 선택하면 재료 그램 수를 실제 판매 단위(팩/봉)로 환산하고, 같은 메뉴 밀키트·배달 가격과 1끼 단가를 나란히 비교해 주는 한국어 밀프랩 계산기 및 요리가계부 서비스.".to_string(),
-        String::new(),
-        "## 주요 페이지".to_string(),
-        String::new(),
-        format!("- [홈 · 밀프랩 계산기]({base}/): 인분·끼니 수별 재료 장보기 단위 환산 및 밀키트 비교"),
-        format!("- [전체 메뉴 목록]({base}/menus): 밀프랩·자취 요리 메뉴별 단가와 영양 정보"),
-        format!("- [요리가계부]({base}/ledger): 직접 요리 기록 및 절약액 누적 관리"),
-        format!("- [서비스 소개]({base}/about): 밀위키 계산 기준 및 안내"),
-        format!("- [개인정보처리방침]({base}/privacy): 저장 항목, 분석 도구 및 제휴 안내"),
-        format!("- [사이트맵]({base}/sitemap.xml): 크롤러용 전체 공개 URL 목록"),
-        String::new(),
-        "## 메뉴별 밀프랩 계산 · 밀키트 비교".to_string(),
-        String::new(),
-    ];
-
-    for menu in &state.catalog.menus {
-        lines.push(format!(
-            "- [{}]({base}/menu/{}): {} (조리 약 {}분, 1끼 약 {}kcal, 단백질 {}g)",
-            menu.name,
-            menu.id,
-            menu.subtitle,
-            menu.cook_time_min,
-            menu.kcal_per_serving,
-            menu.protein_g_per_serving
-        ));
-    }
-    lines.push(String::new());
-
-    (
-        [(header::CONTENT_TYPE, "text/plain; charset=utf-8")],
-        lines.join("\n"),
-    )
-}
-
 async fn ads_txt_handler(State(state): State<Arc<AppState>>) -> impl IntoResponse {
     if state.cfg.ads_txt_content.trim().is_empty() {
         return (StatusCode::NOT_FOUND, "Not found").into_response();
@@ -1234,29 +1187,7 @@ async fn ads_txt_handler(State(state): State<Arc<AppState>>) -> impl IntoRespons
 }
 
 async fn og_card_handler() -> impl IntoResponse {
-    let svg = r##"<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#ECFDF5"/>
-      <stop offset="100%" stop-color="#F0FDF4"/>
-    </linearGradient>
-  </defs>
-  <rect width="1200" height="630" fill="url(#bg)"/>
-  <rect x="64" y="64" width="1072" height="502" rx="32" fill="#FFFFFF" stroke="#D1FAE5" stroke-width="2"/>
-  <rect x="112" y="118" width="190" height="44" rx="22" fill="#0F766E"/>
-  <text x="207" y="147" text-anchor="middle" font-family="sans-serif" font-size="22" font-weight="700" fill="#FFFFFF">MEALWIKI</text>
-  <text x="112" y="255" font-family="sans-serif" font-size="60" font-weight="800" fill="#191F28">밀프랩 계산기 &amp; 밀키트 비교</text>
-  <text x="112" y="330" font-family="sans-serif" font-size="32" font-weight="500" fill="#4E5968">몇 끼 만들지 → 쿠팡 구매 단위 환산 → 요리가계부까지 한 번에</text>
-  <rect x="112" y="405" width="300" height="84" rx="18" fill="#F2F4F6"/>
-  <text x="140" y="442" font-family="sans-serif" font-size="20" fill="#6B7684">재료 그램 → 실제 팩 환산</text>
-  <text x="140" y="472" font-family="sans-serif" font-size="24" font-weight="700" fill="#0F766E">최저가 장보기 계산</text>
-  <rect x="438" y="405" width="300" height="84" rx="18" fill="#FFFBEB"/>
-  <text x="466" y="442" font-family="sans-serif" font-size="20" fill="#92400E">밀키트 vs 직접 만들기</text>
-  <text x="466" y="472" font-family="sans-serif" font-size="24" font-weight="700" fill="#B45309">1끼 단가·절약액 비교</text>
-  <rect x="764" y="405" width="310" height="84" rx="18" fill="#F2F4F6"/>
-  <text x="792" y="442" font-family="sans-serif" font-size="20" fill="#6B7684">mealwiki.wingcraft.co</text>
-  <text x="792" y="472" font-family="sans-serif" font-size="24" font-weight="700" fill="#191F28">식단 캘린더 · 카톡 공유</text>
-</svg>"##;
+    let svg = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630"><rect width="1200" height="630" fill="#FFD400"/><g fill="#191F28" font-family="sans-serif" font-weight="bold"><text x="72" y="124" font-size="40">M / MEALWIKI</text><text x="72" y="320" font-size="78">같은 공장,</text><text x="72" y="420" font-size="78">다른 브랜드</text><text x="72" y="550" font-size="32">식약처 신고 원재료 1:1 비교</text></g></svg>"##;
     (
         [
             (header::CONTENT_TYPE, "image/svg+xml; charset=utf-8"),
@@ -1268,8 +1199,8 @@ async fn og_card_handler() -> impl IntoResponse {
 
 async fn favicon_handler() -> impl IntoResponse {
     let svg = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="16" fill="#0F766E"/>
-  <text x="32" y="41" text-anchor="middle" font-family="sans-serif" font-size="24" font-weight="800" fill="#FFFFFF">MW</text>
+  <rect width="64" height="64" rx="16" fill="#FFD400"/>
+  <text x="32" y="41" text-anchor="middle" font-family="sans-serif" font-size="24" font-weight="800" fill="#191F28">M</text>
 </svg>"##;
     (
         [
@@ -1282,13 +1213,13 @@ async fn favicon_handler() -> impl IntoResponse {
 
 async fn manifest_handler() -> impl IntoResponse {
     let body = json!({
-        "name": "밀위키 · MealWiki",
+        "name": "밀위키 / MealWiki",
         "short_name": "밀위키",
-        "description": "예산 맞춤 밀프랩 계산기 · 밀키트 가격 비교 · 요리가계부",
+        "description": "같은 공장, 다른 브랜드",
         "start_url": "/",
         "display": "standalone",
         "background_color": "#ffffff",
-        "theme_color": "#0F766E",
+        "theme_color": "#FFD400",
         "icons": [
             {
                 "src": "/favicon.svg",
@@ -1310,8 +1241,8 @@ async fn manifest_handler() -> impl IntoResponse {
 async fn ssr_index_handler(State(state): State<Arc<AppState>>) -> impl IntoResponse {
     render_html_with_meta(
         &state.cfg,
-        "밀위키 · MealWiki — 예산 맞춤 밀프랩 계산기 · 밀키트 가격 비교 · 요리가계부",
-        "몇 끼를 만들지 선택하면 재료 그램 수를 쿠팡 실제 판매 단위(팩/봉)로 환산하고, 같은 메뉴 밀키트 가격과 나란히 비교해 주는 무료 장보기·요리가계부 도구입니다.",
+        "밀위키 / MealWiki — 예산 맞춤 밀프랩 계산기 / 밀키트 가격 비교 / 요리가계부",
+        "몇 끼를 만들지 선택하면 재료 그램 수를 쿠팡 실제 판매 단위(팩/봉)로 환산하고, 같은 메뉴 밀키트 가격과 나란히 비교해 주는 무료 장보기, 요리가계부 도구입니다.",
         &format!("{}/", state.cfg.public_base_url),
     )
 }
@@ -1322,7 +1253,7 @@ async fn ssr_menu_handler(
 ) -> impl IntoResponse {
     if let Some(menu) = state.catalog.menus_by_id.get(&id) {
         let title = format!(
-            "{} 밀프랩 장보기 계산 · 밀키트 가격 비교 | 밀위키",
+            "{} 밀프랩 장보기 계산 / 밀키트 가격 비교 | 밀위키",
             menu.name
         );
         let desc = format!(
@@ -1338,12 +1269,7 @@ async fn ssr_menu_handler(
         let url = format!("{}/menu/{}", state.cfg.public_base_url, menu.id);
         render_html_with_meta(&state.cfg, &title, &desc, &url)
     } else {
-        render_html_with_meta(
-            &state.cfg,
-            "밀위키 · MealWiki — 밀프랩 계산기 & 밀키트 비교",
-            "예산에 맞춘 밀프랩 장보기 계산과 밀키트 가격 비교.",
-            &format!("{}/", state.cfg.public_base_url),
-        )
+        ssr::not_found(&state.cfg,&format!("/menu/{id}")).await
     }
 }
 
@@ -1354,7 +1280,7 @@ async fn ssr_share_handler(
     if let Ok(Some(snap)) = db::get_shared_plan(&state.pool, &code, false).await {
         let title = format!("{} — 밀위키 장보기 리스트 공유", snap.title);
         let desc = format!(
-            "총 {}끼 · 직접 장보기 {}원 (1끼 {}원) · 밀키트 대비 {}원, 배달 대비 {}원 절약!",
+            "총 {}끼 / 직접 장보기 {}원 (1끼 {}원) / 밀키트 대비 {}원, 배달 대비 {}원 절약!",
             snap.calculation.total_servings,
             format_krw(snap.calculation.total_diy_cost),
             format_krw(snap.calculation.diy_per_serving),
@@ -1365,12 +1291,7 @@ async fn ssr_share_handler(
         return render_html_with_meta(&state.cfg, &title, &desc, &url);
     }
 
-    render_html_with_meta(
-        &state.cfg,
-        "공유된 밀프랩 장보기 리스트 | 밀위키",
-        "밀위키에서 공유된 예산 맞춤 밀프랩 장보기 리스트입니다.",
-        &format!("{}/", state.cfg.public_base_url),
-    )
+    ssr::not_found(&state.cfg, &format!("/share/{code}")).await
 }
 
 fn render_html_with_meta(
@@ -1393,12 +1314,12 @@ fn render_html_with_meta(
     let meta_block = format!(
         r##"<title>{safe_title}</title>
     <meta name="description" content="{safe_desc}" />
-    <meta name="theme-color" content="#0F766E" />
+    <meta name="theme-color" content="#FFD400" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="canonical" href="{safe_url}" />
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="밀위키 · MealWiki" />
+    <meta property="og:site_name" content="밀위키 / MealWiki" />
     <meta property="og:title" content="{safe_title}" />
     <meta property="og:description" content="{safe_desc}" />
     <meta property="og:url" content="{safe_url}" />
@@ -1410,7 +1331,7 @@ fn render_html_with_meta(
     );
 
     let html = if template.contains("<!--META_TAGS-->") {
-        template.replace("<!--META_TAGS-->", &meta_block)
+        template.replace("<title>밀위키 | 같은 공장, 다른 브랜드</title>", "").replace("<!--META_TAGS-->", &meta_block)
     } else {
         template.replace("</head>", &format!("{meta_block}\n</head>"))
     };
@@ -1446,6 +1367,10 @@ fn format_krw(amount: i32) -> String {
 
 #[cfg(test)]
 mod integration_tests {
+    mod direction_c_http {
+        use super::*;
+        include!("direction_c_http_tests.rs");
+    }
     use super::*;
     use axum::body::Body;
     use axum::http::Request as HttpRequest;
@@ -1455,6 +1380,9 @@ mod integration_tests {
     async fn test_app() -> (Router, Arc<AppState>, std::path::PathBuf) {
         let db_path = std::env::temp_dir().join(format!("mw_test_{}.db", db::random_id(8)));
         let cfg = AppConfig {
+            coupang_access_key: None,
+            coupang_secret_key: None,
+            coupang_sub_id: "mealwiki".into(),
             app_port: 8000,
             public_base_url: "https://mealwiki.wingcraft.co".to_string(),
             is_https: true,
@@ -1679,8 +1607,9 @@ mod integration_tests {
             resp.into_body().collect().await.unwrap().to_bytes().to_vec(),
         )
         .unwrap();
-        assert!(llms.contains("# 밀위키 (MealWiki)"));
-        assert!(llms.contains("/menu/chicken-rice-bowl"));
+        assert!(llms.contains("# 밀위키"));
+        assert!(llms.contains("/twins/"));
+        assert!(llms.contains("/recipes"));
 
         // 6. Unauthenticated ledger returns 401
         let resp = app

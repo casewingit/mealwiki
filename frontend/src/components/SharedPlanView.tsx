@@ -35,11 +35,11 @@ export function SharedPlanView({
 
       <section className="rounded-3xl bg-[#191F28] p-6 text-white sm:p-8">
         <span className="inline-block rounded-full bg-emerald-500/20 px-3 py-1 text-xs font-bold text-emerald-200">
-          공유된 밀프랩 장보기 플랜 · 조회 {snapshot.view_count}회
+          공유된 밀프랩 장보기 플랜 / 조회 {snapshot.view_count}회
         </span>
         <h1 className="mt-3 text-2xl font-extrabold sm:text-3xl">{snapshot.title}</h1>
         <p className="mt-2 text-sm text-slate-300">
-          {snapshot.people}인 기준 · 총 {calc.total_servings}끼 · 목표 예산{" "}
+          {snapshot.people}인 기준 / 총 {calc.total_servings}끼 / 목표 예산{" "}
           {formatKrw(snapshot.budget_krw)}
         </p>
 

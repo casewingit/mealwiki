@@ -164,6 +164,7 @@ async fn run_migrations(pool: &SqlitePool) -> Result<(), sqlx::Error> {
     .execute(pool)
     .await?;
 
+    sqlx::raw_sql(include_str!("price_cache.sql")).execute(pool).await?;
     Ok(())
 }
 
@@ -635,3 +636,6 @@ pub async fn top_affiliate_clicks(pool: &SqlitePool) -> Result<Vec<ClickStat>, s
         })
         .collect())
 }
+
+pub mod prices;
+pub use prices::*;

@@ -1,8 +1,8 @@
 # 밀위키 (`mealwiki.wingcraft.co`) Setup & 배포 운영 가이드
 
-> **서비스 주소**: https://mealwiki.wingcraft.co  
-> **서버 경로 / 포트**: `/srv/users/hyojin/mealwiki` · `127.0.0.1:9004` → 컨테이너 `8000`  
-> **컨테이너명 / DB**: `hyojin-mealwiki` · SQLite WAL (`/srv/users/hyojin/mealwiki/data/mealwiki.db`)  
+> **서비스 주소**: https://mealwiki.wingcraft.co
+> **서버 경로 / 포트**: `/srv/users/hyojin/mealwiki` / `127.0.0.1:9004` → 컨테이너 `8000`
+> **컨테이너명 / DB**: `hyojin-mealwiki` / SQLite WAL (`/srv/users/hyojin/mealwiki/data/mealwiki.db`)
 > **최종 갱신**: 2026-12-01
 
 ---
@@ -36,7 +36,7 @@ cargo run
 # 프론트엔드 타입체크 + 번들 빌드
 cd mealwiki/frontend && npm run build
 
-# 백엔드 단위·통합 테스트 (보안 헤더, CSRF, 계산기, 공유 SSR, 계정 삭제 연쇄 파기)
+# 백엔드 단위, 통합 테스트 (보안 헤더, CSRF, 계산기, 공유 SSR, 계정 삭제 연쇄 파기)
 cd ../backend && cargo test --locked
 ```
 
@@ -70,6 +70,7 @@ fi'
 # 3. 코드 동기화 (.env, data/, 빌드 산출물은 서버 것을 유지)
 rsync -a --delete \
   --exclude='.git/' --exclude='.env' --exclude='data/' \
+  --exclude='config/affiliates.json' \
   --exclude='frontend/node_modules/' --exclude='frontend/dist/' --exclude='backend/target/' \
   /tmp/mealwiki-export/ home-server:/srv/users/hyojin/mealwiki/
 
@@ -120,6 +121,9 @@ curl -fsS https://mealwiki.wingcraft.co/api/health
 | `GOOGLE_CLIENT_SECRET` | 선택 | Google OAuth 2.0 클라이언트 시크릿 |
 | `KAKAO_JS_KEY` | 선택 | Kakao Developers JavaScript 키 (미설정 시 모바일 네이티브 공유 + 카톡용 요약 복사로 동작) |
 | `ADS_TXT_CONTENT` | 선택 | Google AdSense 승인 후 `/ads.txt` 응답 내용 |
+| `COUPANG_ACCESS_KEY` | 선택 | 쿠팡 파트너스 OpenAPI 액세스 키 (서버 전용) |
+| `COUPANG_SECRET_KEY` | 선택 | CEA HMAC 서명 키 (서버 전용) |
+| `COUPANG_SUB_ID` | 선택 | 서브 ID. 기본값 `mealwiki` |
 
 ### `.env` 수정 후 반영
 ```bash
@@ -129,11 +133,19 @@ ssh home-server "cd /srv/users/hyojin/mealwiki && docker compose up -d"
 ### Google OAuth 2.0 등록 값
 - **승인된 자바스크립트 원본**: `https://mealwiki.wingcraft.co`
 - **승인된 리디렉션 URI**: `https://mealwiki.wingcraft.co/api/auth/google/callback`
-- **요청 스코프**: `openid email profile` *(DB에는 표시 이름·프로필 사진·마스킹된 이메일 `ab***@gmail.com`·HMAC-SHA256 키만 저장하며 원문 이메일·OAuth 토큰은 저장하지 않음)*
+- **요청 스코프**: `openid email profile` *(DB에는 표시 이름, 프로필 사진, 마스킹된 이메일 `ab***@gmail.com`, HMAC-SHA256 키만 저장하며 원문 이메일, OAuth 토큰은 저장하지 않음)*
 
 ---
 
-## 5. 쿠팡 파트너스 링크 관리 (`config/affiliates.json`)
+## 5. 쿠팡 파트너스 링크 관리
+
+`config/direction_c_affiliates.json`의 `twins.<slug>` 및 `bulk.<slug>`만 가격 트래커와 연결됩니다. 키가 하나라도 없으면 요청하지 않습니다. 두 키가 있으면 `track_via_api: true` 슬롯의 검색어를 순환합니다. 모든 상품과 PB/NB 양쪽을 합쳐 최소 600초 간격, 시간당 최대 6회입니다. 429 또는 403이면 전체 호출을 24시간 중단합니다. 다음 허용 시각과 확인 가격은 SQLite에 보존되며, 조회 화면은 외부 API를 호출하지 않습니다. 가격은 확인 시점의 참고값입니다.
+
+수동 딥링크는 `pb_url`, `nb_url` 또는 업소용 `url`에 검수된 `https://link.coupang.com/...`을 입력하세요. API 결과가 없어도 유효한 링크와 수수료 고지는 표시하지만 확인하지 않은 가격은 표시하지 않습니다. 중량을 검증할 수 없으면 100g 단가를 계산하지 않습니다. API 대상에서 빼려면 `track_via_api: false`로 설정합니다. 이미지가 없으면 로컬 카테고리 아이콘을 표시합니다.
+
+기존 계산기의 `config/affiliates.json`은 별개입니다. 배포 시 두 파일 모두 기존 운영본이 보존됩니다. 이전 버전의 방향 C 설정이 있는 서버는 자동 덮어쓰기되지 않으므로 운영자가 백업 후 승인된 v2 슬롯으로 이관해야 합니다. 키와 비밀값은 저장소에 넣지 마세요.
+
+기존 계산기 설정:
 
 - 위치: `/srv/users/hyojin/mealwiki/config/affiliates.json`
 - **제자리 수정(`nano` 등)** 시 매 요청마다 다시 읽으므로 **재빌드/재시작 없이 즉시 반영**됩니다.
@@ -151,7 +163,7 @@ ssh home-server "cd /srv/users/hyojin/mealwiki && docker compose up -d"
 
 ## 6. DB 백업 & 복구 (`db-backup` 통합 허브 연동)
 
-- `mealwiki.db`는 `/Users/case/Documents/my-project/home-server/db-backup` 컨테이너가 매일 새벽 `04:00 KST`에:
+- `mealwiki.db`는 홈서버 `db-backup` 컨테이너가 매일 새벽 `04:00 KST`에:
   1. `sqlite3 .backup` 온라인 스냅샷 → `PRAGMA integrity_check` 검증
   2. `age` 공개키 종단간 암호화 (비밀키는 개인 맥북 오프라인 보관)
   3. 로컬 7일 보관 + **Google Drive(`drive.file` 최소 권한) 30일 자동 복제**

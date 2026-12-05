@@ -53,13 +53,13 @@ export function MenuDirectoryView({
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-xs font-extrabold text-[var(--mw-brand)]">
-            자취생 · 다이어터 · 4인 가족 검증 레시피
+            자취생 / 다이어터 / 4인 가족 검증 레시피
           </p>
           <h1 className="mt-1 text-2xl font-extrabold text-[var(--mw-ink)] sm:text-3xl">
             밀프랩 메뉴 도감 ({menus.length}선)
           </h1>
           <p className="mt-1 text-sm text-[var(--mw-muted)]">
-            메뉴를 눌러 1인분 재료 그램 수·보관 기간·밀키트 단가를 확인하고 바로 장보기 계산을
+            메뉴를 눌러 1인분 재료 그램 수, 보관 기간, 밀키트 단가를 확인하고 바로 장보기 계산을
             시작해 보세요.
           </p>
         </div>
@@ -150,7 +150,7 @@ export function MenuDirectoryView({
             </div>
 
             <div className="rounded-2xl bg-white p-4 shadow-2xs">
-              <h3 className="text-xs font-extrabold text-[var(--mw-muted)]">조리 · 보관 팁</h3>
+              <h3 className="text-xs font-extrabold text-[var(--mw-muted)]">조리 / 보관 팁</h3>
               <p className="mt-2.5 text-sm font-semibold text-[var(--mw-ink)]">
                 <Refrigerator className="mr-1.5 inline h-4 w-4 text-[var(--mw-brand)]" />
                 {focused.storage_note}
@@ -159,18 +159,18 @@ export function MenuDirectoryView({
                 💡 {focused.prep_tip}
               </p>
               <p className="mt-3 text-[11.5px] text-[var(--mw-muted)]">
-                영양 참고치(1인분): 약 {focused.kcal_per_serving}kcal · 단백질{" "}
+                영양 참고치(1인분): 약 {focused.kcal_per_serving}kcal / 단백질{" "}
                 {focused.protein_g_per_serving}g
               </p>
             </div>
 
             <div className="rounded-2xl bg-amber-50/70 p-4">
-              <h3 className="text-xs font-extrabold text-amber-900">비교 밀키트 · 배달가</h3>
+              <h3 className="text-xs font-extrabold text-amber-900">비교 밀키트 / 배달가</h3>
               <p className="mt-2.5 text-sm font-extrabold text-[var(--mw-ink)]">
                 {focused.mealkit.name}
               </p>
               <p className="mt-1 tabular-nums text-sm font-bold text-[var(--mw-amber)]">
-                {formatKrw(focused.mealkit.price)} ({focused.mealkit.servings}인분 · 1끼{" "}
+                {formatKrw(focused.mealkit.price)} ({focused.mealkit.servings}인분 / 1끼{" "}
                 {formatKrw(Math.round(focused.mealkit.price / focused.mealkit.servings))})
               </p>
               <p className="mt-2 text-xs text-[var(--mw-muted)]">
@@ -213,7 +213,7 @@ export function MenuDirectoryView({
                   <Clock className="h-3.5 w-3.5 text-[var(--mw-brand)]" /> {m.cook_time_min}분
                 </span>
                 <span className="inline-flex items-center gap-1">
-                  <Flame className="h-3.5 w-3.5 text-amber-600" /> {m.kcal_per_serving}kcal · 단백질{" "}
+                  <Flame className="h-3.5 w-3.5 text-amber-600" /> {m.kcal_per_serving}kcal / 단백질{" "}
                   {m.protein_g_per_serving}g
                 </span>
               </div>
@@ -225,7 +225,7 @@ export function MenuDirectoryView({
                 onClick={() => onFocusMenu(m.id)}
                 className="text-xs font-bold text-[var(--mw-muted)] hover:text-[var(--mw-ink)]"
               >
-                재료·보관 팁 보기
+                재료, 보관 팁 보기
               </button>
               <button
                 type="button"

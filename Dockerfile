@@ -8,13 +8,14 @@ RUN npm run build
 
 # Stage 2: Build Rust Axum + SQLite backend
 FROM rust:1-slim-bookworm AS backend-builder
-WORKDIR /build
+WORKDIR /build/backend
 COPY backend/Cargo.toml backend/Cargo.lock ./
 RUN mkdir -p src && echo "fn main() {}" > src/main.rs \
     && cargo build --release \
     && rm -rf src
 
 COPY backend/src ./src
+COPY frontend/src/constants/brand.json /build/frontend/src/constants/brand.json
 RUN touch src/main.rs && cargo build --release
 
 # Stage 3: Minimal hardened runtime
@@ -34,7 +35,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 WORKDIR /app
 
-COPY --from=backend-builder /build/target/release/mealwiki-backend /app/mealwiki-backend
+COPY --from=backend-builder /build/backend/target/release/mealwiki-backend /app/mealwiki-backend
 COPY --from=frontend-builder /build/dist /app/static
 COPY config /app/config
 RUN mkdir -p /app/data && chown -R 1000:1000 /app

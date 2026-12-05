@@ -67,7 +67,7 @@ export function AccountModal({
         <div className="flex items-start justify-between gap-3">
           <div>
             <h2 id="account-modal-title" className="text-xl font-extrabold text-[var(--mw-ink)]">
-              {auth.authenticated ? "계정 · 프라이버시 관리" : "Google 캘린더 동기화"}
+              {auth.authenticated ? "계정 / 프라이버시 관리" : "Google 캘린더 동기화"}
             </h2>
             <p className="mt-1 text-xs text-[var(--mw-muted)]">
               계산기와 로컬 요리가계부는 로그인 없이도 100% 이용 가능합니다.
@@ -91,11 +91,11 @@ export function AccountModal({
           </div>
           <ul className="space-y-1 leading-relaxed text-emerald-900">
             <li>
-              • Google 로그인 시 표시 이름·프로필 사진·<strong>마스킹된 이메일(예: ab***@gmail.com)</strong>만
+              • Google 로그인 시 표시 이름, 프로필 사진, <strong>마스킹된 이메일(예: ab***@gmail.com)</strong>만
               계정 확인용으로 저장합니다.
             </li>
             <li>
-              • <strong>원문 이메일·Google 고유 ID·OAuth 토큰은 DB에 저장하지 않으며</strong>,
+              • <strong>원문 이메일, Google 고유 ID, OAuth 토큰은 DB에 저장하지 않으며</strong>,
               계정 식별자는 HMAC-SHA256 단방향 해시로 보호됩니다.
             </li>
             <li>

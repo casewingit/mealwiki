@@ -1,0 +1,9 @@
+.git
+.local
+.pi
+.env
+**/node_modules
+**/target
+frontend/dist
+data
+**/*.db*
