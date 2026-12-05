@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Check the built binary and Vite output on a temporary loopback port, without live integrations."""
+from collections import Counter
 import json
 import os
 from pathlib import Path
@@ -39,6 +40,11 @@ def run(extra_check=None):
                         break
                 except OSError:
                     time.sleep(.1)
+            twins = json.loads((BACKEND / 'src/data/direction_c_seed.json').read_text())['twins']
+            types = Counter(row['product_type'] for row in twins)
+            categories = Counter(row['category_id'] for row in twins)
+            counts = {row['slug']: n if (n := types[row['product_type']]) >= 2 else categories[row['category_id']]
+                      for row in twins}
             for path in ['/', '/twins', '/twins/gomgom-roast-ham', '/twins/gomgom-namdo-tteokgalbi',
                          '/factories', '/factories/maniker', '/coupang/meat', '/bulk/momstouch-cajun-fries',
                          '/about', '/methodology', '/privacy', '/terms', '/recipes',
@@ -50,6 +56,11 @@ def run(extra_check=None):
                                                    'mw-' + 'versus', '>' + 'vs' + '<', '100%' + ' 일치',
                                                    '쌍' + '둥이', '족' + '보', '쟁여' + '템', '전수' + '조사', '12' + '선',
                                                    '검증' + '된', '원' + '조', '대조' + '군']), path
+                if path in ('/', '/twins'):
+                    for card in html.split('class="mw-find-card" href="/twins/')[1:]:
+                        slug, body = card.split('"', 1)
+                        glass = body.split('</a>', 1)[0].split('class="mw-find-glass">', 1)[1]
+                        assert '<time' not in glass and f'class="mw-find-label">비슷한 제품 {counts[slug]}종</span>' in glass, slug
                 if path == '/':
                     assert 'id="bulk"' not in html and '/#bulk' not in html
                     assert html.count('class="mw-find-card"') == 16

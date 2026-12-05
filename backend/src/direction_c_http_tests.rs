@@ -259,7 +259,7 @@ async fn comparison_reads_price_cache_without_network() {
     let (_, html) = read_page(&app, &format!("/twins/{slug}")).await;
     assert!(html.contains("100g당 800원") && html.contains("20% 저렴") && html.contains("수수료"));
     let (_, home) = read_page(&app, "/").await;
-    assert!(home.contains("100g당 800원"));
+    assert!(home.contains(r#"class="mw-find-label">100g당 800원</span>"#));
     let base =
         r#"<img class="mw-studio-photo" src="/images/foods/food-ham.jpg" alt="" loading="lazy">"#;
     assert!(home.contains(&format!(r#"{base}<img class="mw-find-photo" data-photo"#)));
@@ -286,6 +286,12 @@ async fn comparison_reads_price_cache_without_network() {
     assert!(retail_card.contains(
         r#"class="mw-find-photo" data-photo src="https://thumbnail.coupangcdn.com/retail-nb.jpg""#
     ));
+    let glass = retail_card
+        .split_once(r#"class="mw-find-glass">"#)
+        .unwrap()
+        .1;
+    assert!(glass.contains(r#"class="mw-find-label">비슷한 제품 4종</span>"#));
+    assert!(!glass.contains("<time"));
     assert!(!home.contains("retail-pb.jpg"));
     for (side, home_class) in [("nb", "mw-find-photo"), ("pb", "mw-product-photo")] {
         let image = format!("https://thumbnail.coupangcdn.com/test-{side}.jpg");

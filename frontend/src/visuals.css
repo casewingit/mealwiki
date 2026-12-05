@@ -87,7 +87,6 @@
 }
 .mw-find-thumbs .mw-product-art + .mw-product-art { margin-left: -8px; transform: rotate(5deg); }
 .mw-find-glass > [aria-hidden="true"] { font-size: 12px; }
-.mw-find-label time { white-space: nowrap; font-variant-numeric: tabular-nums; letter-spacing: -0.025em; }
 .mw-find-label { flex: 1; min-width: 0; font-size: 10px; font-weight: 800; line-height: 1.2; }
 
 .mw-twin-layout { max-width: var(--mw-twin-max); margin-inline: auto; }

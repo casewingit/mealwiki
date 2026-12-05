@@ -129,10 +129,22 @@ fn pair_card(v: &V, prices: &Prices, slot: &V, index: usize) -> String {
     };
     let label = match price("pb").and_then(|p| p.unit_price_100g) {
         Some(unit) => format!("100g당 {unit}원"),
-        None => format!(
-            r#"<time datetime="{0}">{0}</time>"#,
-            esc(&DATA.api_synced_at)
-        ),
+        None => {
+            let matching_count = |key: &str| {
+                let value = text(v, key);
+                DATA.twins
+                    .iter()
+                    .filter(|row| text(row, key) == value)
+                    .count()
+            };
+            let same_type = matching_count("product_type");
+            let count = if same_type >= 2 {
+                same_type
+            } else {
+                matching_count("category_id").max(1)
+            };
+            format!("비슷한 제품 {count}종")
+        }
     };
     format!(
         r#"<a class="mw-find-card" href="{}" style="--mw-find-ratio:{}"><span class="mw-find-media" aria-hidden="true">{}</span><span class="mw-find-title"><small>{category} / 기준 브랜드</small><strong>{}</strong></span><span class="mw-find-glass"><span class="mw-find-thumbs">{}{}</span><span class="mw-find-label">{label}</span><span aria-hidden="true">↗</span></span></a>"#,
