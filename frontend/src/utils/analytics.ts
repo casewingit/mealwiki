@@ -22,10 +22,16 @@ export function initAnalytics(config: {
   if (ga4Id && initializedGa4 !== ga4Id && /^G-[A-Z0-9]+$/i.test(ga4Id)) {
     initializedGa4 = ga4Id;
     window.dataLayer = window.dataLayer || [];
-    window.gtag = function gtag(...args: unknown[]) {
-      window.dataLayer?.push(args);
+    // gtag.js only processes `Arguments` objects from dataLayer (Google's snippet is
+    // `function gtag(){dataLayer.push(arguments);}`); pushing a rest-args array is ignored.
+    window.gtag = function gtag() {
+      // eslint-disable-next-line prefer-rest-params
+      window.dataLayer?.push(arguments);
     };
     window.gtag("js", new Date());
+    // send_page_view counts the first page; SPA route changes (pushState/popstate) are
+    // counted by GA4 enhanced measurement ("page changes based on browser history events"),
+    // so no manual page_view events are sent to avoid double counting.
     window.gtag("config", ga4Id, {
       anonymize_ip: true,
       send_page_view: true,
@@ -51,15 +57,6 @@ export function initAnalytics(config: {
     script.async = true;
     script.src = `https://www.clarity.ms/tag/${encodeURIComponent(clarityId)}`;
     document.head.appendChild(script);
-  }
-}
-
-export function trackPageView(path: string, title?: string): void {
-  if (initializedGa4 && typeof window.gtag === "function") {
-    window.gtag("event", "page_view", {
-      page_path: path,
-      page_title: title || document.title,
-    });
   }
 }
 
