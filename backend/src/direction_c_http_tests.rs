@@ -122,7 +122,36 @@ async fn option_c_documents_and_catalog() {
     assert_eq!(home.matches("class=\"mw-find-lane\"").count(), 4);
     assert_eq!(home.matches("class=\"mw-card mw-pick\"").count(), 3);
     assert!(!home.contains("class=\"mw-find-photo\""));
-    assert!(home.contains("/icons/food/meat.svg"));
+    assert!(home.contains("대표 식품 예시 이미지"));
+    for (slug, food) in [
+        ("gomgom-flat-tteokgalbi", "tteokgalbi"),
+        ("gomgom-prebiotics-milk", "milk"),
+        ("gomgom-galbi-mandu", "mandu"),
+        ("gomgom-bear-nugget", "nugget"),
+        ("gomgom-roast-ham", "ham"),
+        ("gomgom-cheddar-cheese", "cheese"),
+        ("gomgom-buffalo-wings", "wings"),
+        ("gomgom-milk-bread", "bread"),
+        ("gomgom-brunch-wurst", "sausage"),
+        ("sevenselect-strawberry-milk", "milk"),
+        ("gomgom-beef-tteokbokki", "tteokbokki"),
+        ("gomgom-namdo-tteokgalbi", "tteokgalbi"),
+        ("gomgom-frank-sausage", "sausage"),
+        ("gomgom-kimchi-udon-pot", "udon"),
+        ("gomgom-garlic-ham", "ham"),
+        ("gomgom-gimmari", "gimmari"),
+    ] {
+        let card = home
+            .split_once(&format!(r#"class="mw-find-card" href="/twins/{slug}""#))
+            .unwrap()
+            .1
+            .split_once("</a>")
+            .unwrap()
+            .0;
+        let img = format!(r#"class="mw-studio-photo" src="/images/foods/food-{food}.jpg""#);
+        assert_eq!(card.matches(&img).count(), 3, "{slug}");
+        assert!(!card.contains(".svg"));
+    }
     assert!(home.contains("식약처 자료 확인 2026-12-02"));
     let (_, listing) = read_page(&app, "/twins").await;
     assert_eq!(listing.matches("class=\"mw-find-card\"").count(), 77);
@@ -231,6 +260,12 @@ async fn comparison_reads_price_cache_without_network() {
     assert!(html.contains("100g당 800원") && html.contains("20% 저렴") && html.contains("수수료"));
     let (_, home) = read_page(&app, "/").await;
     assert!(home.contains("100g당 800원"));
+    let base =
+        r#"<img class="mw-studio-photo" src="/images/foods/food-ham.jpg" alt="" loading="lazy">"#;
+    assert!(home.contains(&format!(r#"{base}<img class="mw-find-photo" data-photo"#)));
+    assert!(html.contains(&format!(
+        r#"{base}<img class="mw-product-photo" data-photo"#
+    )));
     let retail_slug = "sevenselect-strawberry-milk";
     let (_, retail_api) = read_page(&app, &format!("/api/v2/twins/{retail_slug}")).await;
     let retail: Value = serde_json::from_str(&retail_api).unwrap();
@@ -279,9 +314,53 @@ async fn comparison_reads_price_cache_without_network() {
 async fn homepage_serves_editorial_jpegs() {
     let (app, state, path) = test_app().await;
     let (_, home) = read_page(&app, "/").await;
+    let (_, listing) = read_page(&app, "/twins").await;
+    let (_, detail) = read_page(&app, "/twins/gomgom-flat-tteokgalbi").await;
+    let panel = detail
+        .split_once("mw-anchor-media")
+        .unwrap()
+        .1
+        .split_once("mw-anchor-copy")
+        .unwrap()
+        .0;
+    let results = detail
+        .split_once("mw-alternative-grid")
+        .unwrap()
+        .1
+        .split_once("mw-hero-note")
+        .unwrap()
+        .0;
+    let studio = r#"class="mw-studio-photo" src="/images/foods/food-tteokgalbi.jpg""#;
+    assert!(panel.contains(studio) && !panel.contains(".svg"));
+    assert_eq!(results.matches(studio).count(), 2);
+    assert!(!results.contains(".svg"));
+    let mut urls = Vec::new();
     for cover in ["meat", "match", "diff"] {
         let url = format!("/images/picks/pick-{cover}.jpg");
         assert!(home.contains(&format!(r#"<img src="{url}" alt="" loading="lazy">"#)));
+        urls.push(url);
+    }
+    for food in [
+        "tteokgalbi",
+        "milk",
+        "mandu",
+        "nugget",
+        "ham",
+        "cheese",
+        "wings",
+        "bread",
+        "sausage",
+        "soymilk",
+        "tteokbokki",
+        "udon",
+        "gimmari",
+        "bacon",
+    ] {
+        let url = format!("/images/foods/food-{food}.jpg");
+        assert!(listing.contains(&format!(r#"class="mw-studio-photo" src="{url}""#)));
+        urls.push(url);
+    }
+    for url in urls {
         let response = app
             .clone()
             .oneshot(with_conn_info(

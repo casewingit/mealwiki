@@ -48,12 +48,12 @@
 .mw-find-lane { display: contents; }
 .dc-page main .mw-find-card {
   display: block; position: relative; isolation: isolate;
-  aspect-ratio: var(--mw-find-ratio); min-height: 180px; max-height: 262px;
+  aspect-ratio: var(--mw-find-ratio);
   border-radius: var(--mw-find-radius); text-decoration: none;
   border: 0; box-shadow: none; background: var(--mw-wash);
 }
 .mw-find-card:hover .mw-find-glass { background: var(--mw-ink); }
-.mw-find-media, .mw-product-art, .mw-product-art [data-photo] {
+.mw-find-media, .mw-product-art, .mw-product-art > img {
   position: absolute; inset: 0; width: 100%; height: 100%;
 }
 .mw-find-media, .mw-product-art { border-radius: inherit; }
@@ -61,23 +61,22 @@
   display: grid; place-items: center; overflow: clip;
   background: linear-gradient(140deg, var(--mw-wash-soft), var(--mw-wash));
 }
-.mw-product-art > img:not([data-photo]) { width: 46%; height: auto; max-width: 112px; }
-.mw-product-art [data-photo] { display: block; object-fit: cover; }
+.mw-product-art > .mw-studio-photo, .mw-product-art > [data-photo] { display: block; object-fit: cover; }
 .mw-find-media::after {
   content: ''; position: absolute; inset: 0; border-radius: inherit;
-  background: linear-gradient(to bottom, transparent calc(100% - 112px), var(--mw-media-shade) calc(100% - 66px));
+  background: linear-gradient(to bottom, transparent 75%, color-mix(in srgb, var(--mw-ink) 15%, transparent));
 }
 .mw-find-title {
   position: absolute; inset: 0 0 auto; display: grid; gap: 1px;
   padding: 9px 10px 15px; border-radius: var(--mw-find-radius) var(--mw-find-radius) 0 0;
-  background: linear-gradient(var(--mw-media-label) 75%, transparent);
+  background: linear-gradient(var(--mw-media-label) calc(100% - 14px), transparent);
   color: var(--mw-ink); font-size: 14px; line-height: 1.25;
 }
 .mw-find-title small { color: var(--mw-body); font-size: 10px; font-weight: 700; }
 .mw-find-glass {
   position: absolute; inset: auto 0 0; margin: 12px; min-height: 40px;
   display: flex; align-items: center; gap: 4px; padding: 4px 5px;
-  border-radius: var(--mw-glass-radius); background: var(--mw-glass);
+  border-radius: var(--mw-glass-radius); background: color-mix(in srgb, var(--mw-ink) 68%, transparent);
   backdrop-filter: blur(var(--mw-glass-blur)); color: var(--mw-paper);
 }
 .mw-find-thumbs { display: flex; flex: none; padding-left: 2px; }
@@ -87,7 +86,6 @@
   transform: rotate(-5deg);
 }
 .mw-find-thumbs .mw-product-art + .mw-product-art { margin-left: -8px; transform: rotate(5deg); }
-.mw-find-thumbs .mw-product-art > img:not([data-photo]) { width: 80%; }
 .mw-find-glass > [aria-hidden="true"] { font-size: 12px; }
 .mw-find-label time { white-space: nowrap; font-variant-numeric: tabular-nums; letter-spacing: -0.025em; }
 .mw-find-label { flex: 1; min-width: 0; font-size: 10px; font-weight: 800; line-height: 1.2; }
@@ -117,7 +115,6 @@
 .mw-item-buy .mw-qchip { white-space: normal; }
 @media (min-width: 768px) {
   .mw-find-grid { --mw-find-gap: var(--mw-find-gap-wide); --mw-find-radius: var(--mw-find-radius-wide); }
-  .dc-page main .mw-find-card { min-height: 240px; max-height: 370px; }
   .mw-find-stack { display: contents; }
   .mw-find-lane { display: flex; flex-direction: column; gap: var(--mw-find-gap); }
   .mw-find-glass { min-height: 48px; }

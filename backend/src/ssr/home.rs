@@ -31,7 +31,49 @@ fn food_icon(id: &str) -> String {
         esc(id)
     )
 }
-// Same local, licensed art remains behind the photo if the CDN fails.
+// Specific preparations win over broad reporting types: a chicken nugget and a
+// hamburger patty can both be registered as minced meat products.
+fn food_photo(v: &V) -> &'static str {
+    let names = [text(v, "slug"), text(v, "pb_name"), text(v, "nb_name")];
+    let named = |words: &[&str]| names.iter().any(|n| words.iter().any(|w| n.contains(w)));
+    if named(&["nugget", "너겟", "텐더"]) {
+        return "/images/foods/food-nugget.jpg";
+    }
+    if named(&["우동", "전골", "삼계탕", "찌개"]) {
+        return "/images/foods/food-udon.jpg";
+    }
+    if named(&["떡볶이", "볶음", "마라샹궈", "제육", "감바스", "장조림"]) {
+        return "/images/foods/food-tteokbokki.jpg";
+    }
+    if named(&["닭다리"]) {
+        return "/images/foods/food-wings.jpg";
+    }
+    match text(v, "product_type") {
+        "프레스햄" | "햄" => "/images/foods/food-ham.jpg",
+        "소시지" => "/images/foods/food-sausage.jpg",
+        "베이컨류" => "/images/foods/food-bacon.jpg",
+        "분쇄가공육제품" => "/images/foods/food-tteokgalbi.jpg",
+        "양념육" => "/images/foods/food-wings.jpg",
+        "만두" => "/images/foods/food-mandu.jpg",
+        "가공유" | "발효유" | "농후발효유" => "/images/foods/food-milk.jpg",
+        "가공두유" | "혼합음료" | "탄산음료" => "/images/foods/food-soymilk.jpg",
+        "가공치즈" => "/images/foods/food-cheese.jpg",
+        "빵류" => "/images/foods/food-bread.jpg",
+        "김치" => "/images/foods/food-udon.jpg",
+        "소스" => "/images/foods/food-tteokbokki.jpg",
+        "즉석조리식품" | "어묵" => "/images/foods/food-gimmari.jpg",
+        _ => match text(v, "category_id") {
+            "meat" => "/images/foods/food-ham.jpg",
+            "dairy" => "/images/foods/food-milk.jpg",
+            "chicken" => "/images/foods/food-wings.jpg",
+            "bakery" => "/images/foods/food-bread.jpg",
+            "drink" => "/images/foods/food-soymilk.jpg",
+            _ => "/images/foods/food-gimmari.jpg",
+        },
+    }
+}
+
+// The local representative photo stays beneath the optional package image.
 pub(super) fn product_visual(v: &V, image: &str, class: &str) -> String {
     let photo = if safe_image(image) {
         format!(
@@ -42,8 +84,8 @@ pub(super) fn product_visual(v: &V, image: &str, class: &str) -> String {
         String::new()
     };
     format!(
-        r#"<span class="mw-product-art" aria-hidden="true">{}{photo}</span>"#,
-        icon("twins", v)
+        r#"<span class="mw-product-art" aria-hidden="true"><img class="mw-studio-photo" src="{}" alt="" loading="lazy">{photo}</span>"#,
+        food_photo(v)
     )
 }
 
@@ -65,9 +107,10 @@ const FEATURED: [&str; 16] = [
     "gomgom-garlic-ham",
     "gomgom-gimmari",
 ];
+// Row-major cycle; each desktop lane receives one long, two medium and one square.
 const ASPECTS: [&str; 16] = [
-    "2/3", "1/1", "4/5", "3/4", "5/6", "4/5", "2/3", "1/1", "1/1", "3/4", "4/5", "5/6", "5/6",
-    "4/5", "1/1", "3/4",
+    "2/3", "1/1", "4/5", "4/5", "1/1", "4/5", "2/3", "1/1", "4/5", "2/3", "1/1", "4/5", "4/5",
+    "4/5", "4/5", "2/3",
 ];
 
 fn pair_card(v: &V, prices: &Prices, slot: &V, index: usize) -> String {
@@ -338,7 +381,7 @@ pub(super) async fn listing(path: &str, f: &Filters, pool: &sqlx::SqlitePool) ->
         b += &section("통합 검색 결과", hits);
     }
     let mut pairs = format!(
-        r#"<div class="mw-filter-bar">{}<span class="mw-pill mw-pill-neutral">식약처 자료 확인 {}</span></div>"#,
+        r#"<p class="mw-card-meta">대표 식품 예시 이미지 (쿠팡 API 연동 시 실물 상품 사진 자동 반영)</p><div class="mw-filter-bar">{}<span class="mw-pill mw-pill-neutral">식약처 자료 확인 {}</span></div>"#,
         chips(path, f),
         esc(&DATA.api_synced_at)
     );
