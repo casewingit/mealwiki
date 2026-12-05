@@ -168,37 +168,6 @@ fn discovery_with_slots<'a>(
     format!(r#"<div class="mw-find-grid">{stacks}</div>"#)
 }
 
-fn picks() -> String {
-    let mut cards = String::new();
-    for (href, title, desc, cover) in [
-        (
-            "/coupang/meat",
-            "쿠팡 곰곰 육가공",
-            "쿠팡 육가공을 만드는 제조사를 확인하세요.",
-            "pick-meat.jpg",
-        ),
-        (
-            "/twins?filter=twin",
-            "목우촌과 파스퇴르 원재료 목록 일치",
-            "두 브랜드의 신고 목록이 일치하는 대체품부터 살펴보세요.",
-            "pick-match.jpg",
-        ),
-        (
-            "/twins?filter=diff",
-            "같은 제조사, 다른 레시피",
-            "신고 원재료 차이를 먼저 확인할 품목을 모았어요.",
-            "pick-diff.jpg",
-        ),
-    ] {
-        cards += &format!(
-            r#"<a class="mw-card mw-pick" href="{href}"><span class="mw-pick-visual" aria-hidden="true"><img src="/images/picks/{cover}" alt="" loading="lazy"></span><span class="mw-pick-copy"><strong class="mw-card-title">{title}</strong><span class="mw-card-meta">{desc}</span></span></a>"#
-        );
-    }
-    section(
-        "장보기 모음",
-        format!(r#"<div class="mw-pick-grid">{cards}</div>"#),
-    )
-}
 pub(super) fn grid(
     kind: &str,
     rows: impl IntoIterator<Item = impl std::borrow::Borrow<V>>,
@@ -324,7 +293,7 @@ pub(super) async fn listing(path: &str, f: &Filters, pool: &sqlx::SqlitePool) ->
         esc(&f.q)
     );
     if home {
-        b += &picks();
+        b += &recipes::home_picks();
     }
     let mut rows = DATA.twins_filtered(f);
     if home && f.q.trim().is_empty() && f.filter.is_empty() && f.category.is_empty() {
@@ -381,7 +350,7 @@ pub(super) async fn listing(path: &str, f: &Filters, pool: &sqlx::SqlitePool) ->
         b += &section("통합 검색 결과", hits);
     }
     let mut pairs = format!(
-        r#"<p class="mw-card-meta">대표 식품 예시 이미지 (쿠팡 API 연동 시 실물 상품 사진 자동 반영)</p><div class="mw-filter-bar">{}<span class="mw-pill mw-pill-neutral">식약처 자료 확인 {}</span></div>"#,
+        r#"<p class="mw-card-meta">대표 식품 예시 이미지: 생성형 이미지 (쿠팡 API 연동 시 실물 상품 사진 자동 반영)</p><div class="mw-filter-bar">{}<span class="mw-pill mw-pill-neutral">식약처 자료 확인 {}</span></div>"#,
         chips(path, f),
         esc(&DATA.api_synced_at)
     );

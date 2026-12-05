@@ -197,6 +197,8 @@ fn build_app(state: Arc<AppState>) -> Router {
         .route("/", get(ssr::page))
         .route("/llms.txt", get(ssr::llms))
         .route("/cost/{slug}", get(ssr::page))
+        .route("/recipes", get(ssr::page))
+        .route("/recipes/{slug}", get(ssr::page))
         .route("/twins", get(ssr::page))
         .route("/twins/{slug}", get(ssr::page))
         .route("/factories", get(ssr::page))

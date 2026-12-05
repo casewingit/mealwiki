@@ -3,6 +3,7 @@ mod detail;
 mod flags;
 mod home;
 mod policies;
+mod recipes;
 use super::{escape_html as esc, AppState};
 use crate::direction_c::{array, find, text, Filters, DATA};
 use axum::{
@@ -118,7 +119,7 @@ fn document(p: Page, path: &str, base: &str, template: &str) -> String {
         .to_string()
         .replace('<', "\\u003c");
     let meta = format!(
-        r##"<title>{title}</title><meta name="description" content="{desc}"><meta name="theme-color" content="#FFD400"><link rel="icon" href="/favicon.svg"><link rel="canonical" href="{url}"><meta property="og:type" content="website"><meta property="og:site_name" content="{}"><meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:url" content="{url}"><meta property="og:image" content="{}/og-card.svg"><meta name="twitter:card" content="summary_large_image"><script type="application/ld+json">{ld}</script>"##,
+        r##"<title>{title}</title><meta name="description" content="{desc}"><meta name="theme-color" content="rgb(255, 212, 0)"><link rel="icon" href="/favicon.svg"><link rel="canonical" href="{url}"><meta property="og:type" content="website"><meta property="og:site_name" content="{}"><meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:url" content="{url}"><meta property="og:image" content="{}/og-card.svg"><meta name="twitter:card" content="summary_large_image"><script type="application/ld+json">{ld}</script>"##,
         brand("name"),
         esc(base)
     );
@@ -159,8 +160,10 @@ pub async fn page(State(state): State<Arc<AppState>>, OriginalUri(uri): Original
             };
             Some(home::listing(path, &f, &state.pool).await)
         }
+        "/recipes" => Some(recipes::listing()),
         "/about" | "/methodology" | "/privacy" | "/terms" => policies::policy(path),
         _ => match path.trim_start_matches('/').split_once('/') {
+            Some(("recipes", slug)) => recipes::detail(slug),
             Some(("twins", id)) => match DATA.detail_record("twins", id) {
                 Some(mut v) => {
                     let slots = crate::direction_c::slots().await;
@@ -225,6 +228,8 @@ pub async fn sitemap(State(s): State<Arc<AppState>>) -> impl IntoResponse {
     for (kind, rows) in collections() {
         paths.extend(rows.iter().map(|v| path_for(kind, v)));
     }
+    paths.push("/recipes".into());
+    paths.extend(recipes::all().iter().map(recipes::Recipe::path));
     let urls = paths
         .iter()
         .map(|p| format!("<url><loc>{base}{}</loc></url>\n", esc(p)))
@@ -244,6 +249,10 @@ pub async fn llms(State(s): State<Arc<AppState>>) -> String {
         for v in rows {
             out += &format!("- [{}]({b}{})\n", title(kind, v), path_for(kind, v));
         }
+    }
+    out += &format!("\n## 장보기 모음\n- [레시피 전체 보기]({b}/recipes)\n");
+    for recipe in recipes::all() {
+        out += &format!("- [{}]({b}{})\n", recipe.title, recipe.path());
     }
     out
 }

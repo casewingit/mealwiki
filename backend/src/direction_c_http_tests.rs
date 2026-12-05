@@ -94,7 +94,7 @@ async fn option_c_documents_and_catalog() {
                 .unwrap()
         })
         .collect();
-    assert_eq!(urls.len(), 141);
+    assert_eq!(urls.len(), 148);
     for url in urls {
         let (status, html) = read_page(&app, url).await;
         assert_eq!(status, StatusCode::OK, "{url}");
@@ -334,10 +334,61 @@ async fn homepage_serves_editorial_jpegs() {
     assert!(panel.contains(studio) && !panel.contains(".svg"));
     assert_eq!(results.matches(studio).count(), 2);
     assert!(!results.contains(".svg"));
+    let (_, recipes) = read_page(&app, "/recipes").await;
+    let llms = read_page(&app, "/llms.txt").await.1;
+    let cases = [
+        ("edward-lee-shin-ramen", 8, &["gomgom-cheddar-cheese"][..]),
+        ("ryu-galbae-jeyuk", 5, &[][..]),
+        ("yano-shiokonbu-egg", 5, &[][..]),
+        ("ottogi-sundubu-yeulramen", 4, &[][..]),
+        ("ryu-manwon-dakbokkeumtang", 6, &[][..]),
+        (
+            "nongshim-shin-toowoomba",
+            6,
+            &[
+                "gomgom-prebiotics-milk",
+                "gomgom-cheddar-cheese",
+                "gomgom-samgyeop-bacon",
+            ][..],
+        ),
+    ];
+    assert_eq!(
+        recipes.matches("class=\"mw-card mw-pick\"").count(),
+        cases.len()
+    );
+    assert!(home.contains("href=\"/recipes\">전체 6개 보기"));
+    assert_eq!(
+        read_page(&app, "/recipes/missing").await.0,
+        StatusCode::NOT_FOUND
+    );
     let mut urls = Vec::new();
-    for cover in ["meat", "match", "diff"] {
-        let url = format!("/images/picks/pick-{cover}.jpg");
-        assert!(home.contains(&format!(r#"<img src="{url}" alt="" loading="lazy">"#)));
+    for (index, (slug, count, expected_links)) in cases.iter().enumerate() {
+        let route = format!("/recipes/{slug}");
+        let url = format!("/images/recipes/recipe-{slug}.jpg");
+        assert!(recipes.contains(&url) && llms.contains(&route));
+        assert_eq!(home.contains(&url), index < 3);
+        let (status, page) = read_page(&app, &route).await;
+        assert_eq!(status, StatusCode::OK);
+        assert!(page.contains(&url) && page.contains("레시피 대표 표지는 생성형 이미지입니다."));
+        assert!(page.contains("2026-11-21 ~ 2026-12-04"));
+        assert_eq!(page.matches("type=\"checkbox\"").count(), *count);
+        assert_eq!(
+            page.matches("같은 제조사 원재료 대조 보기").count(),
+            expected_links.len()
+        );
+        for twin in *expected_links {
+            assert!(page.contains(&format!(r#"href="/twins/{twin}""#)));
+        }
+        let steps = page
+            .split_once("class=\"mw-recipe-steps\"")
+            .unwrap()
+            .1
+            .split_once("</ol>")
+            .unwrap()
+            .0;
+        assert_eq!(steps.matches("<li>").count(), 4);
+        assert_eq!(page.matches("class=\"mw-card mw-pick\"").count(), 3);
+        assert!(!page.contains(&format!(r#"class="mw-card mw-pick" href="{route}""#)));
         urls.push(url);
     }
     for food in [

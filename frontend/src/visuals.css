@@ -127,3 +127,43 @@
   .mw-find-title { padding: 12px 14px 18px; font-size: 16px; }
   .mw-find-title small { font-size: 11px; }
 }
+
+/* Recipe cards reuse the home editorial grid and TripWiki badge and type styles. */
+.mw-recipe-cards .mw-pick-copy { justify-items: start; }
+.mw-recipe-notice { margin-block-end: 12px; }
+.mw-recipe-detail { max-width: 900px; margin-inline: auto; }
+.mw-recipe-hero {
+  display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  align-items: center; gap: clamp(16px, 3vw, 28px);
+  background: var(--mw-wash-soft); border-radius: var(--mw-card); padding: clamp(12px, 2vw, 24px);
+}
+.mw-recipe-hero .mw-pick-visual { border-radius: var(--mw-card); }
+.mw-recipe-intro .mw-h1 { margin-top: 8px; }
+.mw-recipe-intro .mw-card-meta { margin-top: 10px; }
+.mw-recipe-intro .mw-kpi-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.mw-recipe-intro .mw-kpi { padding: 10px; }
+.mw-recipe-intro .mw-kpi-val { font-size: 17px; }
+.mw-recipe-checklist { border: var(--mw-rule); border-radius: var(--mw-card); }
+.mw-recipe-checklist li {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 0 16px; padding-inline: 14px;
+}
+.mw-recipe-checklist li + li { border-top: var(--mw-rule); }
+.mw-recipe-checklist label { display: flex; align-items: center; gap: 12px; min-height: 44px; cursor: pointer; }
+.mw-recipe-checklist input { width: 20px; height: 20px; margin: 0; flex: none; accent-color: var(--mw-ink); }
+.mw-recipe-checklist input:checked + span { text-decoration: line-through; }
+.mw-recipe-checklist a { font-size: 13px; font-weight: 700; }
+.mw-recipe-optional { margin-top: 10px; }
+.mw-recipe-pantry { display: flex; flex-wrap: wrap; gap: 6px; }
+.mw-recipe-pantry .mw-pill { white-space: normal; }
+.mw-recipe-steps {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px;
+  list-style: decimal inside;
+}
+.mw-recipe-steps li { background: var(--mw-wash-soft); border-radius: var(--mw-btn); padding: 12px 14px; }
+.mw-recipe-steps li::marker { font-weight: 800; color: var(--mw-ink); }
+@media (max-width: 640px) {
+  .mw-recipe-hero, .mw-recipe-steps, .mw-pick-grid.mw-recipe-list { grid-template-columns: minmax(0, 1fr); }
+  .mw-pick-grid.mw-recipe-list { grid-auto-flow: row; overflow: visible; }
+  .mw-recipe-checklist li > a { margin-inline-start: 32px; }
+}
