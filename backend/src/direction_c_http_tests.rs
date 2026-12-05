@@ -124,21 +124,21 @@ async fn option_c_documents_and_catalog() {
     assert!(!home.contains("class=\"mw-find-photo\""));
     assert!(home.contains("대표 식품 예시 이미지"));
     for (slug, food) in [
-        ("gomgom-flat-tteokgalbi", "tteokgalbi"),
-        ("gomgom-prebiotics-milk", "milk"),
+        ("gomgom-bite-tteokgalbi", "tteokgalbi"),
+        ("gomgom-samgyeop-bacon", "bacon"),
         ("gomgom-galbi-mandu", "mandu"),
-        ("gomgom-bear-nugget", "nugget"),
-        ("gomgom-roast-ham", "ham"),
+        ("gomgom-old-whole-chicken", "wings"),
+        ("gomgom-smoke-ham", "ham"),
         ("gomgom-cheddar-cheese", "cheese"),
         ("gomgom-buffalo-wings", "wings"),
         ("gomgom-milk-bread", "bread"),
         ("gomgom-brunch-wurst", "sausage"),
         ("sevenselect-strawberry-milk", "milk"),
-        ("gomgom-beef-tteokbokki", "tteokbokki"),
+        ("gomgom-vienna-sausage", "sausage"),
         ("gomgom-namdo-tteokgalbi", "tteokgalbi"),
         ("gomgom-frank-sausage", "sausage"),
-        ("gomgom-kimchi-udon-pot", "udon"),
-        ("gomgom-garlic-ham", "ham"),
+        ("gomgom-light-bacon", "bacon"),
+        ("gomgom-chicken-breast-ham", "ham"),
         ("gomgom-gimmari", "gimmari"),
     ] {
         let card = home
@@ -200,10 +200,10 @@ async fn option_c_documents_and_catalog() {
 async fn comparison_reads_price_cache_without_network() {
     let (app, state, path) = test_app().await;
     assert!(!state.cfg.coupang_api_enabled());
-    let slug = "gomgom-roast-ham";
+    let slug = "gomgom-smoke-ham";
     for (slug, side, keyword, unit, image) in [
-        (slug, "pb", "곰곰 로스구이 햄", 800, "test-pb.jpg"),
-        (slug, "nb", "목우촌 주부9단 로스구이햄", 1000, "test-nb.jpg"),
+        (slug, "pb", "곰곰 스모크햄", 800, "test-pb.jpg"),
+        (slug, "nb", "목우촌 알뜨레 불고기 스모크햄", 1000, "test-nb.jpg"),
         (
             "sevenselect-strawberry-milk",
             "nb",
@@ -488,13 +488,30 @@ async fn recipe_buy_buttons_and_product_fallback_links() {
     assert!(row["nb_fallback_url"].is_null());
     assert_eq!(row["nb_is_fallback"], true);
 
-    // 3. Fallback-only PB page clearly distinguishes search link from exact product link
+    // 3. Fallback-only PB page clearly distinguishes search link and shows stock status badge
     let (_, fallback_page) = read_page(&app, "/twins/gomgom-prebiotics-milk").await;
     assert!(fallback_page.contains("쿠팡에서 상품 검색 ↗"));
     assert!(fallback_page.contains("품절 시 다른 제조사 상품이 보일 수 있으니"));
+    assert!(fallback_page.contains("쿠팡 미판매 또는 품절 (2026-12-05 확인)"));
     let (_, exact_page) = read_page(&app, "/twins/gomgom-frank-sausage").await;
     assert!(exact_page.contains("쿠팡에서 가격 확인 ↗"));
     assert!(!exact_page.contains("쿠팡에서 상품 검색 ↗"));
+    assert!(!exact_page.contains("쿠팡 미판매 또는 품절"));
+
+    // 4. SQLite coupang_stock_status sync stores slot statuses cleanly
+    let live_slots = direction_c::slots().await;
+    let synced = db::sync_stock_status_from_slots(&state.pool, &live_slots)
+        .await
+        .unwrap();
+    assert!(synced >= 120, "expected >=120 synced stock rows, got {synced}");
+    let (status, streak): (String, i64) = sqlx::query_as(
+        "SELECT stock_status, miss_streak FROM coupang_stock_status WHERE cache_key = 'gomgom-prebiotics-milk:pb'",
+    )
+    .fetch_one(&state.pool)
+    .await
+    .unwrap();
+    assert_eq!(status, "not_found");
+    assert_eq!(streak, 1);
 
     drop(app);
     state.pool.close().await;

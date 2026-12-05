@@ -1,6 +1,7 @@
 {
   "schema_version": "mealwiki-option-c-plus-affiliates-v2",
   "updated_at": "2026-12-05",
+  "stock_checked_at": "2026-12-05",
   "disclosure": "이 페이지는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받을 수 있습니다.",
   "coupang_api_policy": {
     "endpoint": "/v2/providers/affiliate_open_api/apis/openapi/products/search",
@@ -21,7 +22,11 @@
       "pb_weight_g": null,
       "nb_weight_g": null,
       "track_via_api": true,
-      "status": "partial_product_linked"
+      "status": "partial_product_linked",
+      "pb_stock_status": "not_found",
+      "pb_miss_streak": 1,
+      "nb_stock_status": "in_stock",
+      "nb_miss_streak": 0
     },
     "gomgom-frank-sausage": {
       "pb_search_keyword": "곰곰 알찬 후랑크 소시지",
@@ -35,7 +40,11 @@
       "pb_weight_g": null,
       "nb_weight_g": null,
       "track_via_api": true,
-      "status": "product_linked"
+      "status": "product_linked",
+      "pb_stock_status": "in_stock",
+      "pb_miss_streak": 0,
+      "nb_stock_status": "in_stock",
+      "nb_miss_streak": 0
     },
     "gomgom-prebiotics-milk": {
       "pb_search_keyword": "곰곰 프리바이오틱스 건강한 우유",
@@ -49,7 +58,11 @@
       "pb_weight_g": null,
       "nb_weight_g": null,
       "track_via_api": true,
-      "status": "fallback_linked"
+      "status": "fallback_linked",
+      "pb_stock_status": "not_found",
+      "pb_miss_streak": 1,
+      "nb_stock_status": "not_found",
+      "nb_miss_streak": 1
     },
     "gomgom-samgyeop-bacon": {
       "pb_search_keyword": "곰곰 삼겹베이컨",
@@ -63,7 +76,11 @@
       "pb_weight_g": null,
       "nb_weight_g": null,
       "track_via_api": true,
-      "status": "product_linked"
+      "status": "product_linked",
+      "pb_stock_status": "in_stock",
+      "pb_miss_streak": 0,
+      "nb_stock_status": "in_stock",
+      "nb_miss_streak": 0
     },
     "gomgom-crab-stick": {
       "pb_search_keyword": "곰곰 바다향 듬뿍한 맛살",
@@ -77,7 +94,11 @@
       "pb_weight_g": null,
       "nb_weight_g": null,
       "track_via_api": true,
-      "status": "partial_product_linked"
+      "status": "partial_product_linked",
+      "pb_stock_status": "not_found",
+      "pb_miss_streak": 1,
+      "nb_stock_status": "in_stock",
+      "nb_miss_streak": 0
     },
     "gomgom-vienna-sausage": {
       "pb_search_keyword": "곰곰 비엔나소시지",
@@ -91,7 +112,11 @@
       "pb_weight_g": null,
       "nb_weight_g": null,
       "track_via_api": true,
-      "status": "product_linked"
+      "status": "product_linked",
+      "pb_stock_status": "in_stock",
+      "pb_miss_streak": 0,
+      "nb_stock_status": "in_stock",
+      "nb_miss_streak": 0
     },
     "gomgom-octopus-vienna": {
       "pb_search_keyword": "곰곰 바닷속문어다리모양 비엔나",
@@ -105,7 +130,11 @@
       "pb_weight_g": null,
       "nb_weight_g": null,
       "track_via_api": true,
-      "status": "fallback_linked"
+      "status": "fallback_linked",
+      "pb_stock_status": "not_found",
+      "pb_miss_streak": 1,
+      "nb_stock_status": "not_found",
+      "nb_miss_streak": 1
     },
     "gomgom-galbi-mandu": {
       "pb_search_keyword": "곰곰 갈비 만두",
@@ -119,7 +148,11 @@
       "pb_weight_g": null,
       "nb_weight_g": null,
       "track_via_api": true,
-      "status": "product_linked"
+      "status": "product_linked",
+      "pb_stock_status": "in_stock",
+      "pb_miss_streak": 0,
+      "nb_stock_status": "in_stock",
+      "nb_miss_streak": 0
     },
     "gomgom-flat-tteokgalbi": {
       "pb_search_keyword": "곰곰 납작한 떡갈비",
@@ -133,7 +166,11 @@
       "pb_weight_g": null,
       "nb_weight_g": null,
       "track_via_api": true,
-      "status": "partial_product_linked"
+      "status": "partial_product_linked",
+      "pb_stock_status": "not_found",
+      "pb_miss_streak": 1,
+      "nb_stock_status": "in_stock",
+      "nb_miss_streak": 0
     },
     "gomgom-cheddar-cheese": {
       "pb_search_keyword": "곰곰 올바른 치즈",
@@ -147,7 +184,11 @@
       "pb_weight_g": null,
       "nb_weight_g": null,
       "track_via_api": true,
-      "status": "partial_product_linked"
+      "status": "partial_product_linked",
+      "pb_stock_status": "in_stock",
+      "pb_miss_streak": 0,
+      "nb_stock_status": "not_found",
+      "nb_miss_streak": 1
     },
     "gomgom-almond-soymilk": {
       "pb_search_keyword": "곰곰 아몬드&잣 두유",
@@ -161,7 +202,11 @@
       "pb_weight_g": null,
       "nb_weight_g": null,
       "track_via_api": true,
-      "status": "partial_product_linked"
+      "status": "partial_product_linked",
+      "pb_stock_status": "not_found",
+      "pb_miss_streak": 1,
+      "nb_stock_status": "in_stock",
+      "nb_miss_streak": 0
     },
     "gomgom-donggeurangttaeng": {
       "pb_search_keyword": "곰곰 동그랑땡",
@@ -175,7 +220,11 @@
       "pb_weight_g": null,
       "nb_weight_g": null,
       "track_via_api": true,
-      "status": "partial_product_linked"
+      "status": "partial_product_linked",
+      "pb_stock_status": "in_stock",
+      "pb_miss_streak": 0,
+      "nb_stock_status": "not_found",
+      "nb_miss_streak": 1
     },
     "gomgom-buffalo-wings": {
       "pb_search_keyword": "곰곰 버팔로윙봉",
@@ -189,7 +238,11 @@
       "pb_weight_g": null,
       "nb_weight_g": null,
       "track_via_api": true,
-      "status": "product_linked"
+      "status": "product_linked",
+      "pb_stock_status": "in_stock",
+      "pb_miss_streak": 0,
+      "nb_stock_status": "in_stock",
+      "nb_miss_streak": 0
     },
     "gomgom-old-whole-chicken": {
       "pb_search_keyword": "곰곰 옛날통닭",
@@ -203,7 +256,11 @@
       "pb_weight_g": null,
       "nb_weight_g": null,
       "track_via_api": true,
-      "status": "partial_product_linked"
+      "status": "partial_product_linked",
+      "pb_stock_status": "in_stock",
+      "pb_miss_streak": 0,
+      "nb_stock_status": "not_found",
+      "nb_miss_streak": 1
     },
     "gomgom-chicken-breast-ham": {
       "pb_search_keyword": "곰곰 닭가슴살 슬라이스햄",
@@ -217,7 +274,11 @@
       "pb_weight_g": null,
       "nb_weight_g": null,
       "track_via_api": true,
-      "status": "partial_product_linked"
+      "status": "partial_product_linked",
+      "pb_stock_status": "in_stock",
+      "pb_miss_streak": 0,
+      "nb_stock_status": "not_found",
+      "nb_miss_streak": 1
     },
     "gomgom-brunch-wurst": {
       "pb_search_keyword": "곰곰 부어스트소시지",
@@ -231,7 +292,11 @@
       "pb_weight_g": null,
       "nb_weight_g": null,
       "track_via_api": true,
-      "status": "product_linked"
+      "status": "product_linked",
+      "pb_stock_status": "in_stock",
+      "pb_miss_streak": 0,
+      "nb_stock_status": "in_stock",
+      "nb_miss_streak": 0
     },
     "sevenselect-strawberry-milk": {
       "pb_search_keyword": "세븐셀렉트 딸기우유",
@@ -246,7 +311,11 @@
       "nb_weight_g": null,
       "track_via_api": false,
       "track_nb_via_api": true,
-      "status": "nb_product_linked"
+      "status": "nb_product_linked",
+      "pb_stock_status": "",
+      "pb_miss_streak": 0,
+      "nb_stock_status": "in_stock",
+      "nb_miss_streak": 0
     },
     "sevenselect-banana-milk": {
       "pb_search_keyword": "세븐셀렉트 바나나우유",
@@ -261,7 +330,11 @@
       "nb_weight_g": null,
       "track_via_api": false,
       "track_nb_via_api": true,
-      "status": "nb_product_linked"
+      "status": "nb_product_linked",
+      "pb_stock_status": "",
+      "pb_miss_streak": 0,
+      "nb_stock_status": "in_stock",
+      "nb_miss_streak": 0
     },
     "sevenselect-choco-milk": {
       "pb_search_keyword": "세븐셀렉트 초코우유",
@@ -276,7 +349,11 @@
       "nb_weight_g": null,
       "track_via_api": false,
       "track_nb_via_api": true,
-      "status": "nb_product_linked"
+      "status": "nb_product_linked",
+      "pb_stock_status": "",
+      "pb_miss_streak": 0,
+      "nb_stock_status": "in_stock",
+      "nb_miss_streak": 0
     },
     "gomgom-original-wurst": {
       "pb_search_keyword": "곰곰 오리지널부어스트",
@@ -290,7 +367,11 @@
       "pb_weight_g": null,
       "nb_weight_g": null,
       "track_via_api": true,
-      "status": "product_linked"
+      "status": "product_linked",
+      "pb_stock_status": "in_stock",
+      "pb_miss_streak": 0,
+      "nb_stock_status": "in_stock",
+      "nb_miss_streak": 0
     },
     "gomgom-bacon": {
       "pb_search_keyword": "곰곰 베이컨",
@@ -304,7 +385,11 @@
       "pb_weight_g": null,
       "nb_weight_g": null,
       "track_via_api": true,
-      "status": "product_linked"
+      "status": "product_linked",
+      "pb_stock_status": "in_stock",
+      "pb_miss_streak": 0,
+      "nb_stock_status": "in_stock",
+      "nb_miss_streak": 0
     },
     "gomgom-light-bacon": {
       "pb_search_keyword": "곰곰 담백한베이컨",
@@ -318,7 +403,11 @@
       "pb_weight_g": null,
       "nb_weight_g": null,
       "track_via_api": true,
-      "status": "product_linked"
+      "status": "product_linked",
+      "pb_stock_status": "in_stock",
+      "pb_miss_streak": 0,
+      "nb_stock_status": "in_stock",
+      "nb_miss_streak": 0
     },
     "gomgom-cut-vienna": {
       "pb_search_keyword": "곰곰 칼집비엔나소시지",
@@ -332,7 +421,11 @@
       "pb_weight_g": null,
       "nb_weight_g": null,
       "track_via_api": true,
-      "status": "product_linked"
+      "status": "product_linked",
+      "pb_stock_status": "in_stock",
+      "pb_miss_streak": 0,
+      "nb_stock_status": "in_stock",
+      "nb_miss_streak": 0
     },
     "gomgom-bite-tteokgalbi": {
       "pb_search_keyword": "곰곰 한입 떡갈비",
@@ -346,7 +439,11 @@
       "pb_weight_g": null,
       "nb_weight_g": null,
       "track_via_api": true,
-      "status": "product_linked"
+      "status": "product_linked",
+      "pb_stock_status": "in_stock",
+      "pb_miss_streak": 0,
+      "nb_stock_status": "in_stock",
+      "nb_miss_streak": 0
     },
     "gomgom-veggie-gyoza": {
       "pb_search_keyword": "곰곰 베지 교자",
@@ -360,7 +457,11 @@
       "pb_weight_g": null,
       "nb_weight_g": null,
       "track_via_api": true,
-      "status": "fallback_linked"
+      "status": "fallback_linked",
+      "pb_stock_status": "not_found",
+      "pb_miss_streak": 1,
+      "nb_stock_status": "not_found",
+      "nb_miss_streak": 1
     },
     "gomgom-bear-nugget": {
       "pb_search_keyword": "곰곰 곰돌이치킨너겟",
@@ -374,7 +475,11 @@
       "pb_weight_g": null,
       "nb_weight_g": null,
       "track_via_api": true,
-      "status": "fallback_linked"
+      "status": "fallback_linked",
+      "pb_stock_status": "not_found",
+      "pb_miss_streak": 1,
+      "nb_stock_status": "not_found",
+      "nb_miss_streak": 1
     },
     "gomgom-protein-drink": {
       "pb_search_keyword": "곰곰 마이 프로틴 드링크",
@@ -388,7 +493,11 @@
       "pb_weight_g": null,
       "nb_weight_g": null,
       "track_via_api": true,
-      "status": "fallback_linked"
+      "status": "fallback_linked",
+      "pb_stock_status": "not_found",
+      "pb_miss_streak": 1,
+      "nb_stock_status": "not_found",
+      "nb_miss_streak": 1
     },
     "tamsaa-blackbean-soymilk": {
       "pb_search_keyword": "탐사 국산콩두유 검은콩",
@@ -402,7 +511,11 @@
       "pb_weight_g": null,
       "nb_weight_g": null,
       "track_via_api": true,
-      "status": "partial_product_linked"
+      "status": "partial_product_linked",
+      "pb_stock_status": "not_found",
+      "pb_miss_streak": 1,
+      "nb_stock_status": "in_stock",
+      "nb_miss_streak": 0
     },
     "gomgom-milk-bread": {
       "pb_search_keyword": "곰곰 우유 가득 식빵",
@@ -416,7 +529,11 @@
       "pb_weight_g": null,
       "nb_weight_g": null,
       "track_via_api": true,
-      "status": "product_linked"
+      "status": "product_linked",
+      "pb_stock_status": "in_stock",
+      "pb_miss_streak": 0,
+      "nb_stock_status": "in_stock",
+      "nb_miss_streak": 0
     },
     "gomgom-gimmari": {
       "pb_search_keyword": "곰곰 김말이",
@@ -430,7 +547,11 @@
       "pb_weight_g": null,
       "nb_weight_g": null,
       "track_via_api": true,
-      "status": "partial_product_linked"
+      "status": "partial_product_linked",
+      "pb_stock_status": "in_stock",
+      "pb_miss_streak": 0,
+      "nb_stock_status": "not_found",
+      "nb_miss_streak": 1
     },
     "gomgom-redbean-bread": {
       "pb_search_keyword": "곰곰 단팥빵",
@@ -444,7 +565,11 @@
       "pb_weight_g": null,
       "nb_weight_g": null,
       "track_via_api": true,
-      "status": "partial_product_linked"
+      "status": "partial_product_linked",
+      "pb_stock_status": "not_found",
+      "pb_miss_streak": 1,
+      "nb_stock_status": "in_stock",
+      "nb_miss_streak": 0
     },
     "gomgom-beef-tteokbokki": {
       "pb_search_keyword": "곰곰 우삼겹 떡볶이",
@@ -458,7 +583,11 @@
       "pb_weight_g": null,
       "nb_weight_g": null,
       "track_via_api": true,
-      "status": "partial_product_linked"
+      "status": "partial_product_linked",
+      "pb_stock_status": "not_found",
+      "pb_miss_streak": 1,
+      "nb_stock_status": "in_stock",
+      "nb_miss_streak": 0
     },
     "gomgom-kimchi-udon-pot": {
       "pb_search_keyword": "곰곰 푸짐한 김치어묵 우동전골",
@@ -472,7 +601,11 @@
       "pb_weight_g": null,
       "nb_weight_g": null,
       "track_via_api": true,
-      "status": "partial_product_linked"
+      "status": "partial_product_linked",
+      "pb_stock_status": "not_found",
+      "pb_miss_streak": 1,
+      "nb_stock_status": "in_stock",
+      "nb_miss_streak": 0
     },
     "gomgom-okonomiyaki": {
       "pb_search_keyword": "곰곰 해물오꼬노미야끼",
@@ -486,7 +619,11 @@
       "pb_weight_g": null,
       "nb_weight_g": null,
       "track_via_api": true,
-      "status": "partial_product_linked"
+      "status": "partial_product_linked",
+      "pb_stock_status": "not_found",
+      "pb_miss_streak": 1,
+      "nb_stock_status": "in_stock",
+      "nb_miss_streak": 0
     },
     "gomgom-smoke-ham": {
       "pb_search_keyword": "곰곰 스모크햄",
@@ -500,7 +637,11 @@
       "pb_weight_g": null,
       "nb_weight_g": null,
       "track_via_api": true,
-      "status": "product_linked"
+      "status": "product_linked",
+      "pb_stock_status": "in_stock",
+      "pb_miss_streak": 0,
+      "nb_stock_status": "in_stock",
+      "nb_miss_streak": 0
     },
     "gomgom-garlic-ham": {
       "pb_search_keyword": "곰곰 마늘햄",
@@ -514,7 +655,11 @@
       "pb_weight_g": null,
       "nb_weight_g": null,
       "track_via_api": true,
-      "status": "partial_product_linked"
+      "status": "partial_product_linked",
+      "pb_stock_status": "not_found",
+      "pb_miss_streak": 1,
+      "nb_stock_status": "in_stock",
+      "nb_miss_streak": 0
     },
     "gomgom-sandwich-ham": {
       "pb_search_keyword": "곰곰 참나무 훈연 샌드위치 햄",
@@ -528,7 +673,11 @@
       "pb_weight_g": null,
       "nb_weight_g": null,
       "track_via_api": true,
-      "status": "partial_product_linked"
+      "status": "partial_product_linked",
+      "pb_stock_status": "in_stock",
+      "pb_miss_streak": 0,
+      "nb_stock_status": "not_found",
+      "nb_miss_streak": 1
     },
     "gomgom-tuna-extract": {
       "pb_search_keyword": "곰곰 훈연참치액",
@@ -542,7 +691,11 @@
       "pb_weight_g": null,
       "nb_weight_g": null,
       "track_via_api": true,
-      "status": "partial_product_linked"
+      "status": "partial_product_linked",
+      "pb_stock_status": "not_found",
+      "pb_miss_streak": 1,
+      "nb_stock_status": "in_stock",
+      "nb_miss_streak": 0
     },
     "gomgom-namdo-tteokgalbi": {
       "pb_search_keyword": "곰곰 남도식떡갈비",
@@ -556,7 +709,11 @@
       "pb_weight_g": null,
       "nb_weight_g": null,
       "track_via_api": true,
-      "status": "partial_product_linked"
+      "status": "partial_product_linked",
+      "pb_stock_status": "in_stock",
+      "pb_miss_streak": 0,
+      "nb_stock_status": "not_found",
+      "nb_miss_streak": 1
     },
     "gomgom-calcium-cheese": {
       "pb_search_keyword": "곰곰 고칼슘 치즈",
@@ -570,7 +727,11 @@
       "pb_weight_g": null,
       "nb_weight_g": null,
       "track_via_api": true,
-      "status": "fallback_linked"
+      "status": "fallback_linked",
+      "pb_stock_status": "not_found",
+      "pb_miss_streak": 1,
+      "nb_stock_status": "not_found",
+      "nb_miss_streak": 1
     },
     "yorihada-smoked-bacon": {
       "pb_search_keyword": "요리하다 참나무로 훈연한 베이컨",
@@ -585,7 +746,11 @@
       "nb_weight_g": null,
       "track_via_api": false,
       "track_nb_via_api": true,
-      "status": "nb_product_linked"
+      "status": "nb_product_linked",
+      "pb_stock_status": "",
+      "pb_miss_streak": 0,
+      "nb_stock_status": "in_stock",
+      "nb_miss_streak": 0
     },
     "youus-bacon": {
       "pb_search_keyword": "유어스 베이컨",
@@ -600,7 +765,11 @@
       "nb_weight_g": null,
       "track_via_api": false,
       "track_nb_via_api": true,
-      "status": "nb_product_linked"
+      "status": "nb_product_linked",
+      "pb_stock_status": "",
+      "pb_miss_streak": 0,
+      "nb_stock_status": "in_stock",
+      "nb_miss_streak": 0
     },
     "yorihada-garlic-wurst": {
       "pb_search_keyword": "요리하다 갈릭 부어스트",
@@ -615,7 +784,11 @@
       "nb_weight_g": null,
       "track_via_api": false,
       "track_nb_via_api": true,
-      "status": "nb_product_linked"
+      "status": "nb_product_linked",
+      "pb_stock_status": "",
+      "pb_miss_streak": 0,
+      "nb_stock_status": "in_stock",
+      "nb_miss_streak": 0
     },
     "youus-slice-ham": {
       "pb_search_keyword": "유어스 슬라이스햄",
@@ -630,7 +803,11 @@
       "nb_weight_g": null,
       "track_via_api": false,
       "track_nb_via_api": true,
-      "status": "nb_product_linked"
+      "status": "nb_product_linked",
+      "pb_stock_status": "",
+      "pb_miss_streak": 0,
+      "nb_stock_status": "in_stock",
+      "nb_miss_streak": 0
     },
     "yorihada-sandwich-ham": {
       "pb_search_keyword": "요리하다 샌드위치햄",
@@ -645,7 +822,11 @@
       "nb_weight_g": null,
       "track_via_api": false,
       "track_nb_via_api": true,
-      "status": "nb_product_linked"
+      "status": "nb_product_linked",
+      "pb_stock_status": "",
+      "pb_miss_streak": 0,
+      "nb_stock_status": "in_stock",
+      "nb_miss_streak": 0
     },
     "nobrand-big-grill-vienna": {
       "pb_search_keyword": "노브랜드 빅그릴비엔나",
@@ -660,7 +841,11 @@
       "nb_weight_g": null,
       "track_via_api": false,
       "track_nb_via_api": true,
-      "status": "nb_product_linked"
+      "status": "nb_product_linked",
+      "pb_stock_status": "",
+      "pb_miss_streak": 0,
+      "nb_stock_status": "in_stock",
+      "nb_miss_streak": 0
     },
     "goodtoday-greek-yogurt": {
       "pb_search_keyword": "오늘좋은 그릭요거트",
@@ -675,7 +860,11 @@
       "nb_weight_g": null,
       "track_via_api": false,
       "track_nb_via_api": true,
-      "status": "nb_product_linked"
+      "status": "nb_product_linked",
+      "pb_stock_status": "",
+      "pb_miss_streak": 0,
+      "nb_stock_status": "in_stock",
+      "nb_miss_streak": 0
     },
     "goodtoday-plain-yogurt": {
       "pb_search_keyword": "오늘좋은 플레인요거트",
@@ -690,7 +879,11 @@
       "nb_weight_g": null,
       "track_via_api": false,
       "track_nb_via_api": true,
-      "status": "nb_fallback_linked"
+      "status": "nb_fallback_linked",
+      "pb_stock_status": "",
+      "pb_miss_streak": 0,
+      "nb_stock_status": "not_found",
+      "nb_miss_streak": 1
     },
     "goodtoday-lowfat-yogurt": {
       "pb_search_keyword": "오늘좋은 플레인요거트 저지방",
@@ -705,7 +898,11 @@
       "nb_weight_g": null,
       "track_via_api": false,
       "track_nb_via_api": true,
-      "status": "nb_product_linked"
+      "status": "nb_product_linked",
+      "pb_stock_status": "",
+      "pb_miss_streak": 0,
+      "nb_stock_status": "in_stock",
+      "nb_miss_streak": 0
     },
     "goodtoday-bifidus-yogurt": {
       "pb_search_keyword": "오늘좋은 비피더스 요구르트",
@@ -720,7 +917,11 @@
       "nb_weight_g": null,
       "track_via_api": false,
       "track_nb_via_api": true,
-      "status": "nb_fallback_linked"
+      "status": "nb_fallback_linked",
+      "pb_stock_status": "",
+      "pb_miss_streak": 0,
+      "nb_stock_status": "not_found",
+      "nb_miss_streak": 1
     },
     "goodtoday-busan-eomuk": {
       "pb_search_keyword": "오늘좋은 부산어묵실속",
@@ -735,7 +936,11 @@
       "nb_weight_g": null,
       "track_via_api": false,
       "track_nb_via_api": true,
-      "status": "nb_fallback_linked"
+      "status": "nb_fallback_linked",
+      "pb_stock_status": "",
+      "pb_miss_streak": 0,
+      "nb_stock_status": "not_found",
+      "nb_miss_streak": 1
     },
     "goodtoday-gimbap-ham": {
       "pb_search_keyword": "오늘좋은 국산돈 김밥햄",
@@ -750,7 +955,11 @@
       "nb_weight_g": null,
       "track_via_api": false,
       "track_nb_via_api": true,
-      "status": "nb_product_linked"
+      "status": "nb_product_linked",
+      "pb_stock_status": "",
+      "pb_miss_streak": 0,
+      "nb_stock_status": "in_stock",
+      "nb_miss_streak": 0
     },
     "sevenselect-meat-bao-mandu": {
       "pb_search_keyword": "세븐셀렉트 한입포자만두",
@@ -765,7 +974,11 @@
       "nb_weight_g": null,
       "track_via_api": false,
       "track_nb_via_api": true,
-      "status": "nb_product_linked"
+      "status": "nb_product_linked",
+      "pb_stock_status": "",
+      "pb_miss_streak": 0,
+      "nb_stock_status": "in_stock",
+      "nb_miss_streak": 0
     },
     "sevenselect-kimchi-mandu": {
       "pb_search_keyword": "세븐셀렉트 한입김치만두",
@@ -780,7 +993,11 @@
       "nb_weight_g": null,
       "track_via_api": false,
       "track_nb_via_api": true,
-      "status": "nb_product_linked"
+      "status": "nb_product_linked",
+      "pb_stock_status": "",
+      "pb_miss_streak": 0,
+      "nb_stock_status": "in_stock",
+      "nb_miss_streak": 0
     },
     "yorihada-smoked-duck": {
       "pb_search_keyword": "요리하다 훈제오리 슬라이스",
@@ -795,7 +1012,11 @@
       "nb_weight_g": null,
       "track_via_api": false,
       "track_nb_via_api": true,
-      "status": "nb_fallback_linked"
+      "status": "nb_fallback_linked",
+      "pb_stock_status": "",
+      "pb_miss_streak": 0,
+      "nb_stock_status": "not_found",
+      "nb_miss_streak": 1
     },
     "yorihada-silbi-kimchi": {
       "pb_search_keyword": "요리하다 화끈하게 매운 실비김치",
@@ -810,7 +1031,11 @@
       "nb_weight_g": null,
       "track_via_api": false,
       "track_nb_via_api": true,
-      "status": "nb_product_linked"
+      "status": "nb_product_linked",
+      "pb_stock_status": "",
+      "pb_miss_streak": 0,
+      "nb_stock_status": "in_stock",
+      "nb_miss_streak": 0
     },
     "yorihada-chonggak-kimchi": {
       "pb_search_keyword": "요리하다 총각김치",
@@ -825,7 +1050,11 @@
       "nb_weight_g": null,
       "track_via_api": false,
       "track_nb_via_api": true,
-      "status": "nb_fallback_linked"
+      "status": "nb_fallback_linked",
+      "pb_stock_status": "",
+      "pb_miss_streak": 0,
+      "nb_stock_status": "not_found",
+      "nb_miss_streak": 1
     },
     "yorihada-garlic-kimchi": {
       "pb_search_keyword": "요리하다 알싸한 마늘김치",
@@ -840,7 +1069,11 @@
       "nb_weight_g": null,
       "track_via_api": false,
       "track_nb_via_api": true,
-      "status": "nb_product_linked"
+      "status": "nb_product_linked",
+      "pb_stock_status": "",
+      "pb_miss_streak": 0,
+      "nb_stock_status": "in_stock",
+      "nb_miss_streak": 0
     },
     "goodtoday-luncheon-meat": {
       "pb_search_keyword": "오늘좋은 런천미트",
@@ -855,7 +1088,11 @@
       "nb_weight_g": null,
       "track_via_api": false,
       "track_nb_via_api": true,
-      "status": "nb_fallback_linked"
+      "status": "nb_fallback_linked",
+      "pb_stock_status": "",
+      "pb_miss_streak": 0,
+      "nb_stock_status": "not_found",
+      "nb_miss_streak": 1
     },
     "yorihada-kimchi-fried-rice": {
       "pb_search_keyword": "요리하다 햄계란김치볶음밥",
@@ -870,7 +1107,11 @@
       "nb_weight_g": null,
       "track_via_api": false,
       "track_nb_via_api": true,
-      "status": "nb_product_linked"
+      "status": "nb_product_linked",
+      "pb_stock_status": "",
+      "pb_miss_streak": 0,
+      "nb_stock_status": "in_stock",
+      "nb_miss_streak": 0
     },
     "yorihada-gyoza-mandu": {
       "pb_search_keyword": "요리하다 교자만두",
@@ -885,7 +1126,11 @@
       "nb_weight_g": null,
       "track_via_api": false,
       "track_nb_via_api": true,
-      "status": "nb_fallback_linked"
+      "status": "nb_fallback_linked",
+      "pb_stock_status": "",
+      "pb_miss_streak": 0,
+      "nb_stock_status": "not_found",
+      "nb_miss_streak": 1
     },
     "yorihada-spicy-pork-bowl": {
       "pb_search_keyword": "요리하다 매콤제육덮밥",
@@ -900,7 +1145,11 @@
       "nb_weight_g": null,
       "track_via_api": false,
       "track_nb_via_api": true,
-      "status": "nb_fallback_linked"
+      "status": "nb_fallback_linked",
+      "pb_stock_status": "",
+      "pb_miss_streak": 0,
+      "nb_stock_status": "not_found",
+      "nb_miss_streak": 1
     },
     "yorihada-smoked-chicken-leg": {
       "pb_search_keyword": "요리하다 스모크닭다리",
@@ -915,7 +1164,11 @@
       "nb_weight_g": null,
       "track_via_api": false,
       "track_nb_via_api": true,
-      "status": "nb_fallback_linked"
+      "status": "nb_fallback_linked",
+      "pb_stock_status": "",
+      "pb_miss_streak": 0,
+      "nb_stock_status": "not_found",
+      "nb_miss_streak": 1
     },
     "yorihada-spicy-chicken-leg": {
       "pb_search_keyword": "요리하다 핫스파이시닭다리",
@@ -930,7 +1183,11 @@
       "nb_weight_g": null,
       "track_via_api": false,
       "track_nb_via_api": true,
-      "status": "nb_fallback_linked"
+      "status": "nb_fallback_linked",
+      "pb_stock_status": "",
+      "pb_miss_streak": 0,
+      "nb_stock_status": "not_found",
+      "nb_miss_streak": 1
     },
     "youus-half-samgyetang": {
       "pb_search_keyword": "유어스 반마리 삼계탕",
@@ -945,7 +1202,11 @@
       "nb_weight_g": null,
       "track_via_api": false,
       "track_nb_via_api": true,
-      "status": "nb_fallback_linked"
+      "status": "nb_fallback_linked",
+      "pb_stock_status": "",
+      "pb_miss_streak": 0,
+      "nb_stock_status": "not_found",
+      "nb_miss_streak": 1
     },
     "youus-kimchi-fried-rice": {
       "pb_search_keyword": "유어스 김치볶음밥",
@@ -960,7 +1221,11 @@
       "nb_weight_g": null,
       "track_via_api": false,
       "track_nb_via_api": true,
-      "status": "nb_fallback_linked"
+      "status": "nb_fallback_linked",
+      "pb_stock_status": "",
+      "pb_miss_streak": 0,
+      "nb_stock_status": "not_found",
+      "nb_miss_streak": 1
     },
     "youus-juicy-frank": {
       "pb_search_keyword": "유어스 육즙팡팡정통프랑크",
@@ -975,7 +1240,11 @@
       "nb_weight_g": null,
       "track_via_api": false,
       "track_nb_via_api": true,
-      "status": "nb_fallback_linked"
+      "status": "nb_fallback_linked",
+      "pb_stock_status": "",
+      "pb_miss_streak": 0,
+      "nb_stock_status": "not_found",
+      "nb_miss_streak": 1
     },
     "yorihada-pepper-fry": {
       "pb_search_keyword": "요리하다 매콤바삭 통고추튀김",
@@ -990,7 +1259,11 @@
       "nb_weight_g": null,
       "track_via_api": false,
       "track_nb_via_api": true,
-      "status": "nb_fallback_linked"
+      "status": "nb_fallback_linked",
+      "pb_stock_status": "",
+      "pb_miss_streak": 0,
+      "nb_stock_status": "not_found",
+      "nb_miss_streak": 1
     },
     "yorihada-chaltong-sundae": {
       "pb_search_keyword": "요리하다 찰통순대",
@@ -1005,7 +1278,11 @@
       "nb_weight_g": null,
       "track_via_api": false,
       "track_nb_via_api": true,
-      "status": "nb_fallback_linked"
+      "status": "nb_fallback_linked",
+      "pb_stock_status": "",
+      "pb_miss_streak": 0,
+      "nb_stock_status": "not_found",
+      "nb_miss_streak": 1
     },
     "yorihada-malaxiangguo": {
       "pb_search_keyword": "요리하다 사천식 마라샹궈",
@@ -1020,7 +1297,11 @@
       "nb_weight_g": null,
       "track_via_api": false,
       "track_nb_via_api": true,
-      "status": "nb_product_linked"
+      "status": "nb_product_linked",
+      "pb_stock_status": "",
+      "pb_miss_streak": 0,
+      "nb_stock_status": "in_stock",
+      "nb_miss_streak": 0
     },
     "peacock-malaxiangguo": {
       "pb_search_keyword": "피코크 마라샹궈",
@@ -1035,7 +1316,11 @@
       "nb_weight_g": null,
       "track_via_api": false,
       "track_nb_via_api": true,
-      "status": "nb_product_linked"
+      "status": "nb_product_linked",
+      "pb_stock_status": "",
+      "pb_miss_streak": 0,
+      "nb_stock_status": "in_stock",
+      "nb_miss_streak": 0
     },
     "yorihada-gambas": {
       "pb_search_keyword": "요리하다 감바스 알 아히요",
@@ -1050,7 +1335,11 @@
       "nb_weight_g": null,
       "track_via_api": false,
       "track_nb_via_api": true,
-      "status": "nb_product_linked"
+      "status": "nb_product_linked",
+      "pb_stock_status": "",
+      "pb_miss_streak": 0,
+      "nb_stock_status": "in_stock",
+      "nb_miss_streak": 0
     },
     "yorihada-redbean-bungeoppang": {
       "pb_search_keyword": "요리하다 방과후 단팥 붕어빵",
@@ -1065,7 +1354,11 @@
       "nb_weight_g": null,
       "track_via_api": false,
       "track_nb_via_api": true,
-      "status": "nb_product_linked"
+      "status": "nb_product_linked",
+      "pb_stock_status": "",
+      "pb_miss_streak": 0,
+      "nb_stock_status": "in_stock",
+      "nb_miss_streak": 0
     },
     "goodtoday-peach-icetea-zero": {
       "pb_search_keyword": "오늘좋은 복숭아 아이스티 제로",
@@ -1080,7 +1373,11 @@
       "nb_weight_g": null,
       "track_via_api": false,
       "track_nb_via_api": true,
-      "status": "nb_fallback_linked"
+      "status": "nb_fallback_linked",
+      "pb_stock_status": "",
+      "pb_miss_streak": 0,
+      "nb_stock_status": "not_found",
+      "nb_miss_streak": 1
     },
     "goodtoday-acv-sparkling": {
       "pb_search_keyword": "오늘좋은 애사비 스파클링",
@@ -1095,7 +1392,11 @@
       "nb_weight_g": null,
       "track_via_api": false,
       "track_nb_via_api": true,
-      "status": "nb_fallback_linked"
+      "status": "nb_fallback_linked",
+      "pb_stock_status": "",
+      "pb_miss_streak": 0,
+      "nb_stock_status": "not_found",
+      "nb_miss_streak": 1
     },
     "yorihada-beef-jangjorim": {
       "pb_search_keyword": "요리하다 쇠고기장조림",
@@ -1110,7 +1411,11 @@
       "nb_weight_g": null,
       "track_via_api": false,
       "track_nb_via_api": true,
-      "status": "nb_product_linked"
+      "status": "nb_product_linked",
+      "pb_stock_status": "",
+      "pb_miss_streak": 0,
+      "nb_stock_status": "in_stock",
+      "nb_miss_streak": 0
     },
     "peacock-carbonara-sauce": {
       "pb_search_keyword": "피코크 까르보나라소스",
@@ -1125,7 +1430,11 @@
       "nb_weight_g": null,
       "track_via_api": false,
       "track_nb_via_api": true,
-      "status": "nb_product_linked"
+      "status": "nb_product_linked",
+      "pb_stock_status": "",
+      "pb_miss_streak": 0,
+      "nb_stock_status": "in_stock",
+      "nb_miss_streak": 0
     }
   },
   "bulk": {
@@ -1136,7 +1445,9 @@
       "image_url": "",
       "weight_g": null,
       "track_via_api": true,
-      "status": "product_linked"
+      "status": "product_linked",
+      "stock_status": "in_stock",
+      "miss_streak": 0
     },
     "mcdonalds-hashbrown": {
       "search_keyword": "미국 맥케인 / 심플롯 냉동 해쉬브라운 (20입)",
@@ -1145,7 +1456,9 @@
       "image_url": "",
       "weight_g": null,
       "track_via_api": true,
-      "status": "product_linked"
+      "status": "product_linked",
+      "stock_status": "in_stock",
+      "miss_streak": 0
     },
     "cinema-nachos-ricos": {
       "search_keyword": "리코스 나초칩 454g + 구어메이 치즈소스",
@@ -1154,7 +1467,9 @@
       "image_url": "",
       "weight_g": null,
       "track_via_api": true,
-      "status": "fallback_linked"
+      "status": "fallback_linked",
+      "stock_status": "not_found",
+      "miss_streak": 1
     },
     "cafe-plain-croffle-bridor": {
       "search_keyword": "프랑스 브리도 냉동 크루아상 생지 (60g×35입)",
@@ -1163,7 +1478,9 @@
       "image_url": "",
       "weight_g": null,
       "track_via_api": true,
-      "status": "product_linked"
+      "status": "product_linked",
+      "stock_status": "in_stock",
+      "miss_streak": 0
     },
     "kfc-hotwing-sase-buffalo": {
       "search_keyword": "태국 사세 버팔로 윙봉 1kg",
@@ -1172,7 +1489,9 @@
       "image_url": "",
       "weight_g": null,
       "track_via_api": true,
-      "status": "fallback_linked"
+      "status": "fallback_linked",
+      "stock_status": "not_found",
+      "miss_streak": 1
     },
     "burgerking-onion-ring": {
       "search_keyword": "네덜란드 맥케인 브래디드 어니언링 1kg",
@@ -1181,7 +1500,9 @@
       "image_url": "",
       "weight_g": null,
       "track_via_api": true,
-      "status": "product_linked"
+      "status": "product_linked",
+      "stock_status": "in_stock",
+      "miss_streak": 0
     },
     "yoajung-yogurt-honey-granola": {
       "search_keyword": "대용량 요거트아이스크림 + 벌집꿀 + 그래놀라",
@@ -1190,7 +1511,9 @@
       "image_url": "",
       "weight_g": null,
       "track_via_api": true,
-      "status": "fallback_linked"
+      "status": "fallback_linked",
+      "stock_status": "not_found",
+      "miss_streak": 1
     },
     "greek-yogurt-bowl": {
       "search_keyword": "그릭데이 / 풀무원다논 대용량 그릭요거트",
@@ -1199,7 +1522,9 @@
       "image_url": "",
       "weight_g": null,
       "track_via_api": true,
-      "status": "product_linked"
+      "status": "product_linked",
+      "stock_status": "in_stock",
+      "miss_streak": 0
     },
     "starbucks-americano-tall": {
       "search_keyword": "스타벅스 홀빈 원두 1.13kg (미국 KENT WA)",
@@ -1208,7 +1533,9 @@
       "image_url": "",
       "weight_g": null,
       "track_via_api": true,
-      "status": "product_linked"
+      "status": "product_linked",
+      "stock_status": "in_stock",
+      "miss_streak": 0
     },
     "cafe-vanilla-latte": {
       "search_keyword": "모닌 / 지파드 바닐라 시럽 1L",
@@ -1217,7 +1544,9 @@
       "image_url": "",
       "weight_g": null,
       "track_via_api": true,
-      "status": "product_linked"
+      "status": "product_linked",
+      "stock_status": "in_stock",
+      "miss_streak": 0
     },
     "cafe-grapefruit-ade": {
       "search_keyword": "흥국에프엔비 자몽 베이스 1kg",
@@ -1226,7 +1555,9 @@
       "image_url": "",
       "weight_g": null,
       "track_via_api": true,
-      "status": "fallback_linked"
+      "status": "fallback_linked",
+      "stock_status": "not_found",
+      "miss_streak": 1
     },
     "myungrang-tongmozza-rmr": {
       "search_keyword": "명랑핫도그 공식 냉동 통모짜 8개입 (720g)",
@@ -1235,7 +1566,9 @@
       "image_url": "",
       "weight_g": null,
       "track_via_api": true,
-      "status": "product_linked"
+      "status": "product_linked",
+      "stock_status": "in_stock",
+      "miss_streak": 0
     }
   },
   "recipe_items": {

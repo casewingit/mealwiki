@@ -214,7 +214,7 @@ def strip_pack_tail(title: str) -> str:
     return " ".join(kept) if kept else title
 
 
-def match_candidate(keyword: str, cards: list[dict], debug: bool = False) -> dict | None:
+def match_candidate(keyword: str, cards: list[dict], debug: bool = False, allow_sold_out: bool = False) -> dict | None:
     kw_norm = norm_text(keyword)
     kw_tokens = [t for t in kw_norm.split() if t]
     if not kw_tokens:
@@ -233,7 +233,9 @@ def match_candidate(keyword: str, cards: list[dict], debug: bool = False) -> dic
     kw_compact = compact(keyword)
     scored = []
     for c in cards:
-        if c.get("isSoldOut") or not c.get("hasGenBtn") or not c.get("title"):
+        if not c.get("title"):
+            continue
+        if not allow_sold_out and (c.get("isSoldOut") or not c.get("hasGenBtn")):
             continue
         base_title = strip_pack_tail(c["title"])
         title_norm = norm_text(base_title)
@@ -359,7 +361,7 @@ class AgentBrowserCDP:
                 return fresh[-1]
         return None
 
-    def find_and_make_product_link(self, keyword: str, debug: bool = False) -> tuple[str | None, str | None]:
+    def find_and_make_product_link(self, keyword: str, debug: bool = False) -> tuple[str | None, str | None, str]:
         encoded = urllib.parse.quote(keyword, safe="")
         self.run("open", PRODUCT_SEARCH_BASE + encoded)
 
@@ -377,14 +379,19 @@ class AgentBrowserCDP:
         if not cards_state or cards_state.get("count", 0) == 0:
             if debug:
                 print(f"    [debug] no cards returned for {keyword}", flush=True)
-            return None, None
+            return None, None, "not_found"
 
         picked = match_candidate(keyword, cards_state["items"], debug=debug)
         if not picked:
+            sold_out = match_candidate(keyword, cards_state["items"], debug=False, allow_sold_out=True)
+            if sold_out and sold_out.get("isSoldOut"):
+                if debug:
+                    print(f"    [debug] sold out match for '{keyword}': {sold_out['title']}", flush=True)
+                return None, sold_out["title"], "out_of_stock"
             if debug:
                 top_titles = [c["title"] for c in cards_state["items"][:3]]
                 print(f"    [debug] no exact match for '{keyword}'; top3={top_titles}", flush=True)
-            return None, None
+            return None, None, "not_found"
 
         # Click the generate-link button inside the matched product card
         click_js = f"""(() => {{
@@ -398,7 +405,7 @@ class AgentBrowserCDP:
         }})()"""
         status = self.run("eval", click_js)
         if "CLICKED" not in status:
-            return None, None
+            return None, None, "not_found"
 
         # Wait for linkgeneration page to render the short link
         deadline = time.time() + 12.0
@@ -408,8 +415,8 @@ class AgentBrowserCDP:
             if "linkgeneration/PRODUCT" in out.get("href", ""):
                 links = LINK_RE.findall(out.get("text", ""))
                 if links:
-                    return links[0], picked["title"]
-        return None, None
+                    return links[0], picked["title"], "in_stock"
+        return None, None, "not_found"
 
 
 def api_auth(access_key: str, secret_key: str, method: str, path: str, query: str = "") -> str:
@@ -580,24 +587,38 @@ def main():
         matched_count = 0
         fallback_count = 0
         for idx, kw in enumerate(pending_kws, 1):
-            short, title = browser.find_and_make_product_link(kw, debug=args.debug)
-            cache["product_links"][kw] = {"url": short or "", "matched_title": title or ""}
+            short, title, stock_status = browser.find_and_make_product_link(kw, debug=args.debug)
+            cache["product_links"][kw] = {
+                "url": short or "",
+                "matched_title": title or "",
+                "stock_status": stock_status,
+            }
             save_cache(args.cache, cache)
             if short:
                 matched_count += 1
                 print(f"  [prod {idx}/{len(pending_kws)}] MATCH {kw} => {title} -> {short}", flush=True)
             else:
                 fallback_count += 1
-                print(f"  [prod {idx}/{len(pending_kws)}] FALLBACK {kw} (no exact in-stock match)", flush=True)
+                print(f"  [prod {idx}/{len(pending_kws)}] FALLBACK ({stock_status}) {kw}", flush=True)
             if idx < len(pending_kws):
                 time.sleep(args.delay)
 
-        # Apply product links to cfg
+        # Apply product links and stock status to cfg
         for section, slug, field, kw in prod_slots:
             rec = cache["product_links"].get(kw)
             if rec is None:
                 continue
-            cfg[section][slug][field] = rec.get("url", "")
+            entry = cfg[section][slug]
+            prefix = "" if field == "url" else field.removesuffix("url")
+            url_val = rec.get("url", "")
+            stock_val = rec.get("stock_status") or ("in_stock" if url_val else "not_found")
+            entry[field] = url_val
+            entry[f"{prefix}stock_status"] = stock_val
+            if stock_val == "in_stock":
+                entry[f"{prefix}miss_streak"] = 0
+            else:
+                entry[f"{prefix}miss_streak"] = int(entry.get(f"{prefix}miss_streak") or 0) + 1
+        cfg["stock_checked_at"] = datetime.now().strftime("%Y-%m-%d")
 
         # Update status fields cleanly
         for slug, entry in cfg["twins"].items():

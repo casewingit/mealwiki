@@ -225,12 +225,30 @@ pub fn apply_commerce(v: &mut V, kind: &str, cfg: &V, prices: &db::Prices) {
         let is_fallback = exact.is_none() && fallback_valid.is_some();
         let primary = exact.or(fallback_valid);
         let fallback_opt = fallback_valid.filter(|f| primary != Some(*f));
+        let stock_status = if exact.is_some() {
+            "in_stock"
+        } else {
+            text(slot, &format!("{prefix}stock_status"))
+        };
+        let miss_streak = if exact.is_some() {
+            0
+        } else {
+            slot[format!("{prefix}miss_streak")].as_i64().unwrap_or(0)
+        };
         v[format!("{side}_url")] = json!(primary);
         v[format!("{side}_fallback_url")] = json!(fallback_opt);
         v[format!("{side}_is_fallback")] = json!(is_fallback);
+        v[format!("{side}_stock_status")] = json!(stock_status);
+        v[format!("{side}_miss_streak")] = json!(miss_streak);
         v[format!("{side}_image_url")] = json!(product_image(price, image));
         v[format!("{side}_price")] = json!(price);
     }
+    let checked_at = text(cfg, "stock_checked_at");
+    v["stock_checked_at"] = json!(if checked_at.is_empty() {
+        text(cfg, "updated_at")
+    } else {
+        checked_at
+    });
     v["savings_pct"] = json!(v["pb_price"]["unit_price_100g"]
         .as_i64()
         .zip(v["nb_price"]["unit_price_100g"].as_i64())

@@ -272,7 +272,16 @@ async fn tick(
         } else if r.status().is_success() {
             if let Ok(body) = r.json::<V>().await {
                 if let Some(p) = select(&slot, &body) {
-                    db::upsert_coupang_price(pool, &p).await?
+                    db::upsert_coupang_price(pool, &p).await?;
+                    let _ = db::upsert_coupang_stock_status(
+                        pool,
+                        &slot.slug,
+                        &slot.side,
+                        "in_stock",
+                        0,
+                        &p.fetched_at,
+                    )
+                    .await;
                 }
             }
         }
