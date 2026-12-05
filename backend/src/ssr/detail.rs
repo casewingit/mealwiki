@@ -80,16 +80,8 @@ fn commerce(kind: &str, v: &V) -> String {
                 r#"<img data-photo src="{img}" width="64" height="64" alt="상품 사진" referrerpolicy="no-referrer">"#
             )
         };
-        let fallback = field(v, &format!("{side}_fallback_url"));
-        let fallback_html = if fallback.is_empty() {
-            String::new()
-        } else {
-            format!(
-                r#"<a class="mw-fallback-link" href="{fallback}" target="_blank" rel="sponsored noopener noreferrer">품절 시 쿠팡 검색 보기 →</a>"#
-            )
-        };
         boxes += &format!(
-            r#"<div class="mw-peer-box"><span class="mw-photo">{}{photo}</span><strong>{label}</strong>{details}<a class="mw-more" href="{url}" target="_blank" rel="sponsored noopener noreferrer">쿠팡에서 가격 확인 →</a>{fallback_html}</div>"#,
+            r#"<div class="mw-peer-box"><span class="mw-photo">{}{photo}</span><strong>{label}</strong>{details}<a class="mw-more" href="{url}" target="_blank" rel="sponsored noopener noreferrer">쿠팡에서 가격 확인 →</a></div>"#,
             icon(kind, v)
         );
     }
@@ -135,16 +127,8 @@ fn item_purchase(v: &V, side: &str) -> String {
     } else {
         price += "<small>현재 판매가는 쿠팡에서 확인하세요.</small>";
     }
-    let fallback = field(v, &format!("{side}_fallback_url"));
-    let fallback_html = if fallback.is_empty() {
-        String::new()
-    } else {
-        format!(
-            r#"<a class="mw-fallback-link" href="{fallback}" target="_blank" rel="sponsored noopener noreferrer">품절 시 쿠팡 검색 보기 →</a>"#
-        )
-    };
     format!(
-        r#"<div class="mw-item-buy">{price}<a class="mw-qchip" href="{url}" target="_blank" rel="sponsored noopener noreferrer">쿠팡에서 가격 확인 ↗</a>{fallback_html}</div>"#
+        r#"<div class="mw-item-buy">{price}<a class="mw-qchip" href="{url}" target="_blank" rel="sponsored noopener noreferrer">쿠팡에서 가격 확인 ↗</a></div>"#
     )
 }
 

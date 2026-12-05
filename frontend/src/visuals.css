@@ -112,8 +112,6 @@
 .mw-item-buy { display: grid; gap: 3px; justify-items: start; }
 .mw-item-buy small { color: var(--mw-muted); }
 .mw-item-buy .mw-qchip { white-space: normal; }
-.mw-fallback-link { font-size: 12px; font-weight: 600; color: var(--mw-muted); text-decoration: underline; text-underline-offset: 2px; margin-top: 2px; }
-.mw-fallback-link:hover { color: var(--mw-ink); }
 @media (min-width: 768px) {
   .mw-find-grid { --mw-find-gap: var(--mw-find-gap-wide); --mw-find-radius: var(--mw-find-radius-wide); }
   .mw-find-stack { display: contents; }
