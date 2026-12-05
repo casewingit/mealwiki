@@ -95,6 +95,11 @@ async fn main() {
         .await
         .expect("Failed to initialize SQLite database");
 
+    let initial_slots = direction_c::slots().await;
+    if let Err(err) = db::sync_stock_status_from_slots(&pool, &initial_slots).await {
+        warn!("Failed to sync initial stock status to SQLite: {}", err);
+    }
+
     let http = Client::builder()
         .timeout(Duration::from_secs(10))
         .retry(reqwest::retry::never())

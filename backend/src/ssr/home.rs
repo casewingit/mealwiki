@@ -90,21 +90,21 @@ pub(super) fn product_visual(v: &V, image: &str, class: &str) -> String {
 }
 
 const FEATURED: [&str; 16] = [
-    "gomgom-flat-tteokgalbi",
-    "gomgom-prebiotics-milk",
+    "gomgom-bite-tteokgalbi",
+    "gomgom-samgyeop-bacon",
     "gomgom-galbi-mandu",
-    "gomgom-bear-nugget",
-    "gomgom-roast-ham",
+    "gomgom-old-whole-chicken",
+    "gomgom-smoke-ham",
     "gomgom-cheddar-cheese",
     "gomgom-buffalo-wings",
     "gomgom-milk-bread",
     "gomgom-brunch-wurst",
     "sevenselect-strawberry-milk",
-    "gomgom-beef-tteokbokki",
+    "gomgom-vienna-sausage",
     "gomgom-namdo-tteokgalbi",
     "gomgom-frank-sausage",
-    "gomgom-kimchi-udon-pot",
-    "gomgom-garlic-ham",
+    "gomgom-light-bacon",
+    "gomgom-chicken-breast-ham",
     "gomgom-gimmari",
 ];
 // Row-major cycle; each desktop lane receives one long, two medium and one square.

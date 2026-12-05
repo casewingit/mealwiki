@@ -42,6 +42,31 @@ fn evidence(v: &V, fields: &[(&str, &str)]) -> String {
         esc(&DATA.recall_checked_at)
     )
 }
+fn stock_badge(v: &V, side: &str) -> String {
+    let status = text(v, &format!("{side}_stock_status"));
+    if status.is_empty() || status == "in_stock" {
+        return String::new();
+    }
+    let streak = v[format!("{side}_miss_streak")].as_i64().unwrap_or(0);
+    let checked = field(v, "stock_checked_at");
+    let suffix = if checked.is_empty() {
+        String::new()
+    } else {
+        format!(" ({checked} 확인)")
+    };
+    match status {
+        "out_of_stock" => format!(
+            r#"<span class="mw-pill mw-pill-amber">쿠팡 품절{suffix}</span>"#
+        ),
+        "not_found" if streak >= 4 => format!(
+            r#"<span class="mw-pill mw-pill-neutral">장기 미판매{suffix}</span>"#
+        ),
+        "not_found" => format!(
+            r#"<span class="mw-pill mw-pill-neutral">쿠팡 미판매 또는 품절{suffix}</span>"#
+        ),
+        _ => String::new(),
+    }
+}
 fn commerce(kind: &str, v: &V) -> String {
     let mut boxes = String::new();
     for (side, label) in if kind == "bulk" {
@@ -88,8 +113,9 @@ fn commerce(kind: &str, v: &V) -> String {
                 r#"<img data-photo src="{img}" width="64" height="64" alt="상품 사진" referrerpolicy="no-referrer">"#
             )
         };
+        let badge = stock_badge(v, side);
         boxes += &format!(
-            r#"<div class="mw-peer-box"><span class="mw-photo">{}{photo}</span><strong>{label}</strong>{details}<a class="mw-more" href="{url}" target="_blank" rel="sponsored noopener noreferrer">{cta}</a></div>"#,
+            r#"<div class="mw-peer-box"><span class="mw-photo">{}{photo}</span><strong>{label}</strong>{badge}{details}<a class="mw-more" href="{url}" target="_blank" rel="sponsored noopener noreferrer">{cta}</a></div>"#,
             icon(kind, v)
         );
     }
@@ -143,8 +169,9 @@ fn item_purchase(v: &V, side: &str) -> String {
     } else {
         "쿠팡에서 가격 확인 ↗"
     };
+    let badge = stock_badge(v, side);
     format!(
-        r#"<div class="mw-item-buy">{price}<a class="mw-qchip" href="{url}" target="_blank" rel="sponsored noopener noreferrer">{cta}</a></div>"#
+        r#"<div class="mw-item-buy">{badge}{price}<a class="mw-qchip" href="{url}" target="_blank" rel="sponsored noopener noreferrer">{cta}</a></div>"#
     )
 }
 
