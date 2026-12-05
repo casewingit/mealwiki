@@ -103,7 +103,7 @@ pub(super) fn listing() -> Page {
     )
 }
 
-pub(super) fn detail(slug: &str) -> Option<Page> {
+pub(super) fn detail(slug: &str, slots: &V) -> Option<Page> {
     let r = all().iter().find(|r| r.slug == slug)?;
     let mut body = format!(
         r#"<article class="mw-recipe-detail"><nav class="mw-crumb" aria-label="현재 위치"><a href="/">홈</a> / <a href="/recipes">장보기 모음</a> / <span aria-current="page">{title}</span></nav><header class="mw-recipe-hero"><div class="mw-pick-visual">{cover}</div><div class="mw-recipe-intro">{badge}<h1 class="mw-h1">{title}</h1><p class="mw-lead">{summary}</p><p class="mw-card-meta">1차 출처: {source}</p>{facts}</div></header>"#,
@@ -118,22 +118,33 @@ pub(super) fn detail(slug: &str) -> Option<Page> {
             ("핵심 구매 품목", format!("{}개", r.core_items.len()))
         ]),
     );
+    let mut has_partner_link = false;
     let items = r
         .core_items
         .iter()
         .map(|i| {
-            let link = i
-                .twin_slug
-                .as_ref()
-                .map(|slug| {
-                    format!(
-                        r#"<a href="/twins/{}">같은 제조사 원재료 대조 보기 →</a>"#,
-                        esc(slug)
-                    )
-                })
-                .unwrap_or_default();
+            let mut actions = String::new();
+            if let Some(slug) = i.twin_slug.as_ref() {
+                actions += &format!(
+                    r#"<a href="/twins/{}">같은 제조사 원재료 대조 보기 →</a>"#,
+                    esc(slug)
+                );
+            }
+            let raw_url = text(&slots["recipe_items"][&i.name], "url");
+            if crate::direction_c::partner(raw_url) {
+                has_partner_link = true;
+                actions += &format!(
+                    r#"<a class="mw-qchip mw-recipe-buy" href="{}" target="_blank" rel="sponsored noopener noreferrer">구매하기 ↗</a>"#,
+                    esc(raw_url)
+                );
+            }
+            let actions_html = if actions.is_empty() {
+                String::new()
+            } else {
+                format!(r#"<span class="mw-recipe-actions">{actions}</span>"#)
+            };
             format!(
-                r#"<li><label><input type="checkbox"><span>{}</span></label>{link}</li>"#,
+                r#"<li><label><input type="checkbox"><span>{}</span></label>{actions_html}</li>"#,
                 esc(&i.name)
             )
         })
@@ -174,13 +185,24 @@ pub(super) fn detail(slug: &str) -> Option<Page> {
                 .collect::<String>()
         ),
     );
+    let partner_notice = if has_partner_link {
+        let d = text(slots, "disclosure");
+        if d.is_empty() {
+            "이 페이지는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받을 수 있습니다."
+        } else {
+            d
+        }
+    } else {
+        "쿠팡 개별 상품 링크는 파트너스 발급 후 연동 예정입니다."
+    };
     body += &section(
         "출처 및 표지 안내",
         format!(
-            r#"<div class="mw-hero-note"><p><strong>1차 공식 출처:</strong> {}</p><p>{}</p><p>{}</p><p>쿠팡 개별 상품 링크는 파트너스 발급 후 연동 예정입니다.</p></div>"#,
+            r#"<div class="mw-hero-note"><p><strong>1차 공식 출처:</strong> {}</p><p>{}</p><p>{}</p><p>{}</p></div>"#,
             esc(&r.source),
             trend(),
-            esc(&RECIPES.image_notice)
+            esc(&RECIPES.image_notice),
+            esc(partner_notice)
         ),
     );
     body += &section(

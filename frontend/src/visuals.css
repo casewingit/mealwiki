@@ -112,6 +112,8 @@
 .mw-item-buy { display: grid; gap: 3px; justify-items: start; }
 .mw-item-buy small { color: var(--mw-muted); }
 .mw-item-buy .mw-qchip { white-space: normal; }
+.mw-fallback-link { font-size: 12px; font-weight: 600; color: var(--mw-muted); text-decoration: underline; text-underline-offset: 2px; margin-top: 2px; }
+.mw-fallback-link:hover { color: var(--mw-ink); }
 @media (min-width: 768px) {
   .mw-find-grid { --mw-find-gap: var(--mw-find-gap-wide); --mw-find-radius: var(--mw-find-radius-wide); }
   .mw-find-stack { display: contents; }
@@ -152,6 +154,8 @@
 .mw-recipe-checklist input { width: 20px; height: 20px; margin: 0; flex: none; accent-color: var(--mw-ink); }
 .mw-recipe-checklist input:checked + span { text-decoration: line-through; }
 .mw-recipe-checklist a { font-size: 13px; font-weight: 700; }
+.mw-recipe-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-block: 6px; }
+.mw-recipe-buy { white-space: nowrap; }
 .mw-recipe-optional { margin-top: 10px; }
 .mw-recipe-pantry { display: flex; flex-wrap: wrap; gap: 6px; }
 .mw-recipe-pantry .mw-pill { white-space: normal; }
@@ -164,5 +168,6 @@
 @media (max-width: 640px) {
   .mw-recipe-hero, .mw-recipe-steps, .mw-pick-grid.mw-recipe-list { grid-template-columns: minmax(0, 1fr); }
   .mw-pick-grid.mw-recipe-list { grid-auto-flow: row; overflow: visible; }
-  .mw-recipe-checklist li > a { margin-inline-start: 32px; }
+  .mw-recipe-checklist li > a,
+  .mw-recipe-checklist li > .mw-recipe-actions { margin-inline-start: 32px; }
 }
