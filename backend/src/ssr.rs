@@ -163,7 +163,10 @@ pub async fn page(State(state): State<Arc<AppState>>, OriginalUri(uri): Original
         "/recipes" => Some(recipes::listing()),
         "/about" | "/methodology" | "/privacy" | "/terms" => policies::policy(path),
         _ => match path.trim_start_matches('/').split_once('/') {
-            Some(("recipes", slug)) => recipes::detail(slug),
+            Some(("recipes", slug)) => {
+                let slots = crate::direction_c::slots().await;
+                recipes::detail(slug, &slots)
+            }
             Some(("twins", id)) => match DATA.detail_record("twins", id) {
                 Some(mut v) => {
                     let slots = crate::direction_c::slots().await;

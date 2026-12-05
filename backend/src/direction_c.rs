@@ -216,10 +216,17 @@ pub fn apply_commerce(v: &mut V, kind: &str, cfg: &V, prices: &db::Prices) {
             .get(&format!("{id}:{side}"))
             .filter(|p| tracked_price(p, slot, keyword));
         let manual = text(slot, &format!("{prefix}url"));
+        let fallback = text(slot, &format!("{prefix}fallback_url"));
         let image = text(slot, &format!("{prefix}image_url"));
-        v[format!("{side}_url")] = json!(price
+        let primary = price
             .map(|p| p.product_url.as_str())
-            .or_else(|| partner(manual).then_some(manual)));
+            .or_else(|| partner(manual).then_some(manual))
+            .or_else(|| partner(fallback).then_some(fallback));
+        let fallback_opt = partner(fallback)
+            .then_some(fallback)
+            .filter(|f| primary != Some(*f));
+        v[format!("{side}_url")] = json!(primary);
+        v[format!("{side}_fallback_url")] = json!(fallback_opt);
         v[format!("{side}_image_url")] = json!(product_image(price, image));
         v[format!("{side}_price")] = json!(price);
     }

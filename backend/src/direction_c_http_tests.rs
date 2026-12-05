@@ -437,3 +437,56 @@ async fn homepage_serves_editorial_jpegs() {
     state.pool.close().await;
     std::fs::remove_file(path).unwrap();
 }
+
+#[tokio::test]
+async fn recipe_buy_buttons_and_product_fallback_links() {
+    let (app, state, path) = test_app().await;
+
+    // 1. Every recipe page renders right-side Coupang buy buttons and disclosure
+    for (slug, expected_buy_count) in [
+        ("edward-lee-shin-ramen", 8),
+        ("ryu-galbae-jeyuk", 5),
+        ("yano-shiokonbu-egg", 5),
+        ("ottogi-sundubu-yeulramen", 4),
+        ("ryu-manwon-dakbokkeumtang", 6),
+        ("nongshim-shin-toowoomba", 6),
+    ] {
+        let (status, html) = read_page(&app, &format!("/recipes/{slug}")).await;
+        assert_eq!(status, StatusCode::OK, "{slug}");
+        assert_eq!(
+            html.matches("class=\"mw-qchip mw-recipe-buy\"").count(),
+            expected_buy_count,
+            "{slug}"
+        );
+        assert!(html.contains("구매하기 ↗"), "{slug}");
+        assert!(html.contains("https://link.coupang.com/"), "{slug}");
+        assert!(html.contains("수수료를 제공받을 수 있습니다"), "{slug}");
+        assert!(!html.contains("파트너스 발급 후 연동 예정"), "{slug}");
+    }
+
+    // 2. apply_commerce prefers exact product link and exposes fallback search link without duplication
+    let slots = json!({
+        "twins": {
+            "sample-pair": {
+                "pb_search_keyword": "곰곰 샘플",
+                "nb_search_keyword": "브랜드 샘플",
+                "pb_url": "https://link.coupang.com/a/exactPb1",
+                "pb_fallback_url": "https://link.coupang.com/a/fallbackPb1",
+                "nb_url": "",
+                "nb_fallback_url": "https://link.coupang.com/a/fallbackNb1",
+                "track_via_api": true
+            }
+        }
+    });
+    let mut row = json!({ "slug": "sample-pair" });
+    direction_c::apply_commerce(&mut row, "twins", &slots, &db::Prices::default());
+    assert_eq!(row["pb_url"], "https://link.coupang.com/a/exactPb1");
+    assert_eq!(row["pb_fallback_url"], "https://link.coupang.com/a/fallbackPb1");
+    // When nb_url is empty (sold out / unmatched), nb_url falls back to nb_fallback_url with no duplicate fallback
+    assert_eq!(row["nb_url"], "https://link.coupang.com/a/fallbackNb1");
+    assert!(row["nb_fallback_url"].is_null());
+
+    drop(app);
+    state.pool.close().await;
+    std::fs::remove_file(path).unwrap();
+}
